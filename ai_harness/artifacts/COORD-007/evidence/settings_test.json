@@ -1,0 +1,33 @@
+{
+  "selected": {
+    "task": "LOSSK-001",
+    "best_config": "w3_k512",
+    "adopted": "w3_k512",
+    "reconstruction_weight": 3.0,
+    "k": 512,
+    "atoms": 2048,
+    "lr": 0.0001,
+    "epochs": 20,
+    "switch_rule_met": true,
+    "retest_triggered": true,
+    "flags": [
+      "w edge"
+    ],
+    "gain_vs_baseline_pp": 0.7800000000000011
+  },
+  "levels": [
+    "source",
+    "L080",
+    "L090"
+  ],
+  "seeds": [
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "test": "ImageNetV2 matched-frequency, eval at source and at the training level"
+}

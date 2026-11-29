@@ -1,0 +1,27 @@
+{
+  "atoms": 2048,
+  "lr": 0.0001,
+  "epochs": 20,
+  "weights": [
+    0.1,
+    0.3,
+    1.0,
+    3.0
+  ],
+  "ks": [
+    256,
+    512,
+    1024
+  ],
+  "batch": 128,
+  "levels": [
+    "source",
+    "L090"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_evaluation": "none (validation only)"
+}

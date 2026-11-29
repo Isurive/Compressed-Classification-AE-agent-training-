@@ -1,8 +1,29 @@
 # Research handoff and next actions
 
-Updated: 2026-11-27 (COORD-005; wording fixes in COORD-006 for REVIEW-015 O-5: the review note above the 2026-11-27 table and the COORD-005 row). This is the coordinator's readable handoff; use `py ai_harness/harness.py status` for live task states. Reviewed research memos are not experimental results or finalized user decisions.
+Updated: 2026-11-28 (COORD-007); the 2026-11-27 update is from COORD-005, with wording fixes in COORD-006. This is the coordinator's readable handoff; use `py ai_harness/harness.py status` for live task states. Reviewed research memos are not experimental results or finalized user decisions.
 
-## Update 2026-11-27: weight-decay check done; draft write-up updated
+## Update 2026-11-28: sparse head's loss weight and k re-tuned
+
+**Start here:** as on 2026-11-26 below. [COORD-004/status.md](artifacts/COORD-004/status.md) is now at revision 4 (new B6), and the draft write-up [WRITE-001/report_draft.md](artifacts/WRITE-001/report_draft.md) at revision 5 (new section 7.5).
+
+**Accepted since 2026-11-27** (each reviewed by a different agent; REVIEW-016 was cross-reviewed by `reviewer-20261127-z`):
+
+| Task | What | Review |
+| --- | --- | --- |
+| LOSSK-001S | Selection lock for LOSSK-001, submitted before any ImageNetV2 run | REVIEW-016 |
+| LOSSK-001 | Re-tune the sparse M2048 head's reconstruction weight and k at lr 1e-4 (pre-registered; validation selection, then ImageNetV2 seeds 45–51) | REVIEW-016 |
+| COORD-007 | This update (status page B6, DECISIONS.md, this file, draft section 7.5) | REVIEW-017 (first verdict revise, wording only; revision 1 re-reviewed: see ledger) |
+
+**Headline from LOSSK-001 (measured; qualifiers in COORD-004/status.md B6):**
+- **Adopted on validation:** reconstruction weight 3 (was 1), k 512 unchanged; the best weight may be above 3.
+- **ImageNetV2:** +0.58 pp over the w-1 sparse head and **+0.60 pp over linear** [+0.30, +0.89], 7/7 seeds, both Holm-detected and below the 1.0 pp working tolerance (meaningful at 0.5 pp, both only on the point estimate: CIs down to +0.35 and +0.30).
+- **Caveat:** the sparse head had more tuning than linear or dense, so the +0.60 pp likely overstates the sparse dictionary's contribution.
+
+**Next:** a fairness check (linear's weight decay, the dense head's reconstruction weight, sparse w above 3; validation first) needs the user's OK; the team decisions in the draft are unchanged.
+
+**Not yet started:** REPRO-001, REVIEW-001, SYNTH-001, LIT-002. WD-001A is still an empty pending entry; ignore it.
+
+## Update 2026-11-27: weight-decay check done; draft write-up updated (historical; see the 2026-11-28 update)
 
 **Start here:** as on 2026-11-26 below. [COORD-004/status.md](artifacts/COORD-004/status.md) is now at revision 2, and the draft write-up is [WRITE-001/report_draft.md](artifacts/WRITE-001/report_draft.md) (revision 3).
 

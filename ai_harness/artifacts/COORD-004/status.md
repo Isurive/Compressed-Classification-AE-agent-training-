@@ -1,6 +1,6 @@
-# Accepted experiment results, as of 2026-11-27 (successor to COORD-002/status.md)
+# Accepted experiment results, as of 2026-11-28 (successor to COORD-002/status.md)
 
-**Coordinator:** `claude-orient-20261122-a`. **Requested by the user:** "Yes, refresh status" (2026-11-26). **Revision 2 (2026-11-27, task COORD-005, user: "Yes, update them")** adds the weight-decay check WD-001: section B5, the ABL-001 and compression-tolerance rows of C, D, E2b, E3 and F. Revision 3 (COORD-006) is wording only.
+**Coordinator:** `claude-orient-20261122-a`. **Requested by the user:** "Yes, refresh status" (2026-11-26). **Revision 2 (2026-11-27, task COORD-005, user: "Yes, update them")** adds the weight-decay check WD-001: section B5, the ABL-001 and compression-tolerance rows of C, D, E2b, E3 and F. Revisions 3 (COORD-006) and 5 (COORD-008) are wording only. **Revision 4 (2026-11-28, task COORD-007, user: "Yes, update them")** adds the loss-weight and k re-tune LOSSK-001: section B6, a note in B3, rows in C, items in D, E2c and F.
 **Replaces:** [COORD-002/status.md](../COORD-002/status.md) (2026-11-25) as the authoritative one-page list. That file is hash-locked and stays unchanged as history; its errata A–C are carried forward below.
 **Source of truth:** the accepted `report.md` of each task cited. Where this page and a report differ, the report wins, **except** for the errata in section E, which apply to the reports.
 
@@ -53,6 +53,7 @@ Every head at a validation-chosen lr (dictionary heads 1e-4, linear 3e-4) and 20
 
 - **Mean accuracy (source / L080 / L090, %):** sparse M2048 49.29 / 48.45 / 47.10; sparse M4096 49.90 / 49.11 / 47.72; dense 49.10 / 48.42 / 47.06; linear 48.94 / 48.42 / 47.43.
 - **The sparse-dictionary head (M2048/k512) is no better than a tuned linear head** (no detected difference; not an equivalence test), and top-k sparsity has no practically relevant effect at equal width (k = 512 of M = 2048, with MSE).
+- **Revision 4:** with its reconstruction weight re-tuned (w 3 instead of 1, k still 512; LOSSK-001, B6), the sparse M2048 head is **+0.60 pp above linear** (detected, below 1.0 pp, meaningful at 0.5 pp only on the point estimate) and +0.58 pp above its w-1 version. The sparse head had more tuning than linear or dense; read B6 before quoting this.
 - **The M4096/k1024 head is the most accurate**, but below the 1 pp tolerance, and M, k and the parameter count double together (no dense-M4096 or parameter-matched control), so the cause is not identified. Capacity is the simplest explanation (inference).
 - **Compression tolerance (exploratory):** no head reduces the compression cost. At level 90 the dictionary heads lose 0.5–0.7 pp more than linear (uncorrected), as already seen at lr 1e-3 (SEED-001 §3 / REVIEW-006), so their small edge over linear shrinks toward level 90.
 
@@ -90,6 +91,38 @@ Pre-registered; phase-A selection on validation only, locked in WD-001S before a
   - **Form and scope:** coupled L2, not AdamW; M = 2048 only; one frozen backbone.
 - **Exploratory (uncorrected):** compression costs of the CE heads are 0.73 / 2.24 pp (dense, L080 / L090) and 0.85 / 2.25 pp (sparse). Against the MSE heads the cost differences are within ±0.21 pp with every CI including 0: **no detected change** (not an equivalence result; e.g. dense at L090 [−0.51, +0.92]). Against linear both CE heads lose +0.74 pp more at L090 (sparse CI [+0.33, +1.16]; dense [−0.01, +1.48]). On top-5, dense-CE+wd is 0.05–0.16 pp below dense-MSE and sparse-CE+wd 0.72–0.84 pp below sparse-MSE; on top-1 at the training level the gaps are 0.12–0.30 pp (dense) and 1.47–1.70 pp (sparse).
 
+### B6. Re-tuning the sparse head's reconstruction weight and k ([LOSSK-001](../LOSSK-001/report.md); added in revision 4)
+
+Pre-registered; phase-A selection on validation only, locked in LOSSK-001S before any ImageNetV2 run; both accepted after [REVIEW-016](../REVIEW-016/report.md), cross-reviewed by `reviewer-20261127-z`.
+
+- **Design.** Sparse M2048 head at its tuned setting (lr 1e-4, 20 epochs, Xavier fc, He encoder; dependency and coherence 0). Only the reconstruction (feature-MSE) weight w and the active-atom budget k vary:
+  - phase A (validation only): w ∈ {0.1, 0.3, 1, 3} × k ∈ {256, 512, 1024} on seeds 42–44, levels source and L090 (72 runs);
+  - pre-declared rules: adopt the best setting only if it beats w1_k512 by ≥ 0.30 pp in ≥ 5/6 cells; re-test on ImageNetV2 only if the gain is ≥ 0.50 pp;
+  - phase B: the adopted setting on seeds 45–51 × source/L080/L090 (21 runs), against RETEST-001's runs on the same seeds, levels and splits.
+- **Phase A (validation):** **w 3, k 512** adopted, +0.78 pp over w1_k512 (CI [+0.57, +0.99], 6/6 cells); switch rule and re-test trigger met.
+  - Flag **w edge:** w = 3 is the largest weight tried, and accuracy rises with w at every k (means over k 59.06 / 59.70 / 60.41 / 61.08%), so the best weight is not located.
+  - The runner-up, w3_k1024, is 0.07 pp behind; k = 256 is worst at every w.
+  - The w1_k512 cells reproduce LR-002's runs exactly (6/6).
+- **Result** (ImageNetV2-source top-1, pooled over levels as the per-seed mean of the per-level differences, paired by seed, n = 7, Holm over 2 tests):
+
+| Test | Mean (pp) | 95% CI | Seeds positive | Holm p | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| K1 sparse w3_k512 − sparse w1_k512 | +0.58 | [+0.35, +0.82] | 7/7 | 0.0018 | detected; below 1.0 pp; meaningful at 0.5 pp (point estimate only) |
+| K2 sparse w3_k512 − linear | +0.60 | [+0.30, +0.89] | 7/7 | 0.0025 | detected; below 1.0 pp; meaningful at 0.5 pp (point estimate only) |
+
+- **Mean accuracy (source / L080 / L090, %):** sparse w3_k512 49.71 / 49.05 / 47.83 (compare B3).
+- **Readings (pre-declared):**
+  - K1: re-tuning w improves the sparse head on ImageNetV2. The gain is smaller than on validation (0.58 against 0.78), **consistent with** selection optimism (the two use different cells and seeds). At 0.5 pp it is meaningful, also only on the point estimate (CI down to +0.35; smallest seed +0.31; REVIEW-017 B-1).
+  - K2 at **1.0 pp:** not meaningful, and the whole CI lies below 1.0 pp, so "sparse is no better than linear within tolerance" stands.
+  - K2 at **0.5 pp:** meaningful by the pre-registered rule (detected, mean ≥ tolerance), so the re-tuned sparse head beats linear. This rests on the point estimate only: +0.60 clears 0.5 by 0.10, the CI goes down to +0.30, and one seed is +0.06 (cross-review F-3).
+- **Unequal tuning (main caveat).** The sparse head has now had two validation searches at the tuned lr (LR-002 for lr, LOSSK-001 for w × k). Linear's weight decay (1e-4) and init were chosen at lr 1e-3, and only its lr was re-tuned; the dense head's reconstruction weight was never re-tuned. The +0.60 pp gap therefore **likely overstates** the advantage attributable to the sparse dictionary head under equal tuning; it is not an estimate of it (REVIEW-016 O-1). The sparse − linear contrast also bundles the encoder, the reconstruction loss and extra parameters, not sparsity alone.
+- **Other caveats:** lr was not re-tuned jointly with w; for small w and k ≤ 512 the 20-epoch budget binds (median best epoch 18–20), so part of the w trend there may be slower convergence, though it also holds at k = 1024 where the budget does not bind (REVIEW-016 O-3); k = 1024 is nominal at large w (about 844–899 atoms active at the selected epoch for w 3; O-4 and F-1). The adopted head has the same parameters as the old one: only the loss weight differs.
+- **Exploratory (uncorrected):**
+  - against dense M2048 +0.67 pp [+0.40, +0.94] (7/7); against sparse M4096 −0.05 [−0.30, +0.20] (no detected difference);
+  - per level, the gain over w1_k512 is +0.42 / +0.60 / +0.73 and over linear +0.77 / +0.63 / +0.40 pp (source / L080 / L090);
+  - compression cost 0.66 [0.42, 0.91] (L080) and 1.88 [1.58, 2.18] pp (L090): **no detected change** against w1_k512 (−0.18, −0.31) or linear (+0.14, +0.37), every CI including 0 (not an equivalence result);
+  - top-5 (source evaluation) 74.77 / 74.13 / 73.48% against 74.30 / 73.46 / 72.76 (w1_k512) and 73.91 / 73.30 / 72.84 (linear).
+
 ## C. Earlier results: status after RETEST-001
 
 The lr-1e-3 measurements below remain correct **as measured**. What changes is the head-architecture generalization drawn from them.
@@ -100,16 +133,17 @@ The lr-1e-3 measurements below remain correct **as measured**. What changes is t
 | Xavier init: sparse ahead of linear at every level from source to 95, ≥ 1 pp only at source and 20 (GRID-002) | **Superseded:** lr-conditional; +0.02 pp at tuned rates (RETEST-001). |
 | Inherited fc worth 3.3–6.8 pp up to level 90 (GRID-002) | Holds as measured at lr 1e-3; not re-tested. lr-conditional on the Xavier side: probably smaller at tuned rates, where the Xavier heads gained 1.0–2.0 pp (inference; different seeds, inherited-fc heads not re-tuned). |
 | A 2048-wide head with CE only is 1.0 pp worse than linear; the feature-MSE loss adds +1.4 (dense) / +2.0 (sparse) pp; dependency/coherence regularizers ≈ 0 (ABL-001) | Holds as measured at lr 1e-3, but the comparison with linear used the under-tuned linear head. "MSE is what lets a wide head beat linear" is **superseded**: at tuned rates the MSE-trained sparse M2048 head shows no detected difference from linear (+0.02 pp; RETEST-001). **Revision 2:** the CE-only wide heads were re-tested at tuned rates with tuned weight decay (WD-001, B5). With weight decay, dense CE-only is 0.29 pp below its MSE version and 0.35 pp below linear (both detected, below tolerance); sparse CE-only stays 1.36 pp below its MSE version and 1.34 pp below linear (meaningful, within the grid and 20-epoch budget). So for the sparse head the MSE loss still matters; for neither head does it make the wide head beat linear. |
-| Sparse − dense +0.41 pp [0.29, 0.53], sparse − linear +0.97 pp [0.78, 1.15] (SEED-001, pre-registered, seeds 45–51) | **Superseded:** lr-conditional; +0.09 and +0.02 pp on the same seeds at tuned rates (RETEST-001). |
+| Sparse − dense +0.41 pp [0.29, 0.53], sparse − linear +0.97 pp [0.78, 1.15] (SEED-001, pre-registered, seeds 45–51) | **Superseded:** lr-conditional; +0.09 and +0.02 pp on the same seeds at tuned rates (RETEST-001). **Revision 4:** with its reconstruction weight re-tuned (w 3), sparse M2048 − linear is +0.60 pp (detected, below 1.0 pp) and − dense +0.67 pp (exploratory) on the same seeds (LOSSK-001, B6), after more tuning than linear or dense received. |
 | Bigger dictionary at k = M/4 helps: +1.14 pp per doubling of M (512 → 4096), +0.46 pp for 4096 vs 2048 (MSWEEP-001, pre-registered) | **Holds in direction.** At tuned rates 4096 vs 2048 is +0.63 pp. M = 512 and 1024 were not re-run at tuned rates; the lr-1e-3 sweep was unstable for M ≥ 2048. M, k and parameters are confounded throughout. |
-| No head type or loss term meaningfully reduced the compression drop (GRID-001, GRID-002, ABL-001, SEED-001) | **Still holds for the four heads re-tested at tuned rates** (exploratory, uncorrected; RETEST-001; see B3). Loss-term variants (ABL-001) not re-tested. **Revision 2:** replacing the MSE loss with tuned weight decay shows no detected change in the compression cost of either 2048-wide head (WD-001, exploratory; all CIs include 0; not an equivalence result). The dependency/coherence variants remain untested at tuned rates. |
+| No head type or loss term meaningfully reduced the compression drop (GRID-001, GRID-002, ABL-001, SEED-001) | **Still holds for the four heads re-tested at tuned rates** (exploratory, uncorrected; RETEST-001; see B3). Loss-term variants (ABL-001) not re-tested. **Revision 2:** replacing the MSE loss with tuned weight decay shows no detected change in the compression cost of either 2048-wide head (WD-001, exploratory; all CIs include 0; not an equivalence result). The dependency/coherence variants remain untested at tuned rates. **Revision 4:** re-tuning the sparse head's reconstruction weight (w 3) also shows no detected change in its compression cost (LOSSK-001, exploratory). |
 
 ## D. Unresolved
 
 - **Image-sampling error.** All test CIs cover seed variation on one fixed set of 10,000 images; per-image correctness was not saved, so the image-sampling component is not quantified (REVIEW-010 S-4). Rough estimate (inference): 0.2–0.3 pp per model pair. The most fragile result is sparse − dense.
 - **M vs k vs parameter count** in the M4096 result: no fixed-k arm or dense-M4096 control.
-- **Final accuracy tolerance:** 1.0 pp is the working tolerance of the approved REASON-002 plan; it has not been finalized.
-- **Settings chosen at lr 1e-3 and not re-tuned:** k = 512 (tuned) / 1024 (set by MSWEEP-001's k = M/4 rule), initialization, the MSE weight and the linear weight decay.
+- **Final accuracy tolerance:** 1.0 pp is the working tolerance of the approved REASON-002 plan; it has not been finalized. **Revision 4:** at 0.5 pp the re-tuned sparse head's leads over linear (+0.60) and over its w-1 version (+0.58) also become meaningful (B6), both only on the point estimate (CIs down to +0.30 and +0.35 respectively).
+- **Settings chosen at lr 1e-3 and not re-tuned:** k = 512 (tuned) / 1024 (set by MSWEEP-001's k = M/4 rule), initialization, the MSE weight and the linear weight decay. **Revision 4:** for sparse M2048, k and the MSE weight were re-tuned at lr 1e-4 (LOSSK-001: w 3, k 512). Still not re-tuned: initialization, linear's weight decay, the dense head's MSE weight, and M4096's k and MSE weight.
+- **New from LOSSK-001:** a fairness check (linear's weight decay at lr 3e-4; dense's MSE weight, e.g. w ∈ {1, 3, 10}) is needed before attributing the +0.60 pp to the sparse dictionary; the best sparse weight may be above 3 (w edge); lr was not re-tuned jointly with w.
 - **Test reuse.** ImageNetV2 has been scored many times, and its results informed which experiment was designed next; no setting was tuned on it.
 - **Claim scope.** No result shows learning from compressed data alone (frozen pretrained backbone).
 - ~~**Whether a weight-decay-tuned wide head would match the MSE head** (not run).~~ **Answered in revision 2** by WD-001 (B5): close but not all the way for the dense head (−0.29 pp, detected, below tolerance; post-hoc description); not for the sparse head within the grid and 20-epoch budget (−1.36 pp, meaningful; possibly under-trained).
@@ -153,6 +187,22 @@ Full wording: [COORD-002/status.md](../COORD-002/status.md) sections A–C.
 
 B5 above already uses the corrected wording. The WD-001 report itself is hash-locked and unchanged.
 
+### E2c. New, found on 2026-11-28 (revision 4; wording and housekeeping only, none changes a number or a decision)
+
+| Report | Says | Correct | Found by |
+| --- | --- | --- | --- |
+| LOSSK-001 §1, §5.1 (and its ledger summary) | the +0.6 pp gap "is an upper bound on what sparsity itself contributes" | An inference, not a bound: it "likely overstates the advantage attributable to the sparse dictionary head under equal tuning; it is not an estimate of it". The contrast also bundles encoder, reconstruction loss and parameters | `reviewer-20261127-y` (REVIEW-016 O-1) |
+| LOSSK-001 §1, §5.3 | the validation-to-test shrinkage is "as selection optimism predicts" | "consistent with selection optimism" (validation and test differ in cells, seeds and accuracy level) | REVIEW-016 O-2 |
+| LOSSK-001 §3 | "accuracy rises steadily with w" without qualifier | For small w and k ≤ 512 the 20-epoch budget binds (median best epoch 18–20); the trend also holds at k = 1024, where it does not bind | REVIEW-016 O-3 |
+| LOSSK-001 §5.5 | "k changes the active atoms only" | k is nominal at k = 1024 and large w: at w 3, about 844–899 atoms are active at the selected epoch (909–945 at epoch 20); k = 256 and 512 are exact | REVIEW-016 O-4, refined by `reviewer-20261127-z` (F-1) |
+| LOSSK-001 §7 | one test row was seen "after" analyze.py was written | The row existed in results.csv about 18 s before analyze.py was saved; file times cannot show when it was read. Judged harmless: the analysis is fixed by task.json, and analyze.py's diff from WD-001's is mechanical | REVIEW-016 O-5, confirmed by `reviewer-20261127-z` |
+| LOSSK-001 §3 | small-w k = 1024 runs peak at median epoch "7.5–8.5" | 7.5 (w 0.1) and 8 (w 0.3); 8.5 is w1_k1024 | REVIEW-016 O-7 |
+| LOSSK-001 folder, `runs/LOSSK-001` | (housekeeping) | A stray `__pycache__` was deleted by the coordinator after REVIEW-016 (O-6; its timestamp could then no longer be checked, F-2). `settings_val.json` / `settings_test.json` are git-ignored; copies are in [COORD-007/evidence](../COORD-007/evidence/) (O-8) | REVIEW-016 O-6, O-8; cross-review F-2 |
+| REVIEW-016 (and LOSSK-001 §1) | the 0.5 pp readings as the rule states them (point estimate ≥ tolerance), without noting where the CIs lie | Both K1 and K2 rest on the point estimate only (CI lower ends +0.35 and +0.30; smallest seeds +0.31 and +0.06) | `reviewer-20261127-z` (F-3), extended to K1 by `reviewer-20261128-a` (REVIEW-017 B-1) |
+| REVIEW-016 O-4 | w 0.3 k1024 active atoms "1014–1018" | 1013.5–1018.1 | `reviewer-20261127-z` |
+
+B6 above already uses the corrected wording. The LOSSK-001 report itself is hash-locked and unchanged.
+
 ### E3. Process notes
 
 - `reviewer-20261126-i` accepted LR-002's revision 46 s after resubmission, after verifying hashes and post-hoc numbers against its own earlier recompute. The revised text was not independently re-checked, but `reviewer-20261126-j`'s cross-review of REVIEW-009 (event 143) recomputed the same post-hoc numbers two minutes later.
@@ -165,8 +215,9 @@ B5 above already uses the corrected wording. The WD-001 report itself is hash-lo
 - **Plain-language account:** [WORK_SUMMARY.md](../../../WORK_SUMMARY.md).
 - **Confirmatory head and cost results:** [RETEST-001 report](../RETEST-001/report.md) and [analysis.md](../RETEST-001/analysis.md).
 - **Weight decay instead of the reconstruction loss:** [WD-001 report](../WD-001/report.md) and [analysis.md](../WD-001/analysis.md), read with E2b.
+- **Re-tuned reconstruction weight and k:** [LOSSK-001 report](../LOSSK-001/report.md) and [analysis.md](../LOSSK-001/analysis.md), read with E2c.
 - **Draft write-up:** [WRITE-001/report_draft.md](../WRITE-001/report_draft.md).
-- **Settled choices:** [DECISIONS.md](../../DECISIONS.md), "Update, 2026-11-27" and "Current state, 2026-11-26".
+- **Settled choices:** [DECISIONS.md](../../DECISIONS.md), "Update, 2026-11-28", "Update, 2026-11-27" and "Current state, 2026-11-26".
 
 ## Revision log
 
@@ -188,3 +239,11 @@ B5 above already uses the corrected wording. The WD-001 report itself is hash-lo
   - **O-3:** the REVIEW-014 parenthetical in E2b's REVIEW-013 row moved to its own row, credited to the coordinator, with REVIEW-015's same line added;
   - **O-7:** B5 "Design" gives the CE-only reconstruction weight (1e-6, effectively off);
   - **cross-review (b):** the C ABL-001 row says the dense gaps are "detected, below tolerance".
+- **Revision 4 (2026-11-28, task [COORD-007](../COORD-007/task.json); user: "Yes, update them")**, after LOSSK-001 and LOSSK-001S were accepted (REVIEW-016, cross-reviewed by `reviewer-20261127-z`). Numbers from LOSSK-001's `analysis.md` and `analysis_val.md`; wording follows REVIEW-016 and its cross-review:
+  - title date; new **B6** (design, K1/K2, both tolerance readings, the unequal-tuning caveat, exploratory results); a note in **B3**;
+  - section C: the SEED-001 row and the compression-tolerance row;
+  - section D: the tolerance item, the "not re-tuned" item, and new open items from LOSSK-001;
+  - new **E2c** (wording and housekeeping points from REVIEW-016 and its cross-review); F links.
+  - No earlier number or verdict changed.
+  - **Revised once after [REVIEW-017](../REVIEW-017/report.md)** (verdict revise, wording only, no number changed): B-1 (the 0.5 pp point-estimate caveat applies to K1 as well as K2: D, B6 table and K1 reading); O-1 (the C SEED-001 row qualifies +0.60); O-7 (the E2c F-3 row).
+- **Revision 5 (2026-11-28, task [COORD-008](../COORD-008/task.json))**, wording only, no number changed, for the cross-review of REVIEW-017 by `reviewer-20261128-b` (m-1): section D now gives the two CI lower ends in the same order as the two comparisons (+0.30 for linear, +0.35 for the w-1 head).

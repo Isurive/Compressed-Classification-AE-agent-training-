@@ -1,6 +1,6 @@
 # DRAFT: Training an image classifier on heavily JPEG-compressed images: how much storage can we save, and does a sparse dictionary help?
 
-> **Draft for the team, written by the AI agent `claude-orient-20261122-a` (task WRITE-001, 2026-11-26; revision 1 after [REVIEW-012](../REVIEW-012/report.md); revision 2, task WRITE-002, after REVIEW-012's cross-review; revision 3, task COORD-005, 2026-11-27, adds the weight-decay check WD-001 as section 7.4; revision 4, task COORD-006, wording fixes after REVIEW-015).**
+> **Draft for the team, written by the AI agent `claude-orient-20261122-a` (task WRITE-001, 2026-11-26; revision 1 after [REVIEW-012](../REVIEW-012/report.md); revision 2, task WRITE-002, after REVIEW-012's cross-review; revision 3, task COORD-005, 2026-11-27, adds the weight-decay check WD-001 as section 7.4; revision 4, task COORD-006, wording fixes after REVIEW-015; revision 5, task COORD-007, 2026-11-28, adds the loss-weight and k re-tune LOSSK-001 as section 7.5; revision 6, task COORD-008, wording fixes).**
 > - **Sources:** every result comes from accepted, independently reviewed artifacts. The authoritative list is [`ai_harness/artifacts/COORD-004/status.md`](../COORD-004/status.md); per-task reports are linked in the text. Hardware and timing figures come from `WORK_SUMMARY.md` and the pilot reports; parameter counts and method details come from `src/`.
 > - **Layout:** sections 1–6 follow the order of `AI360_Project_Proposal_Template.tex`. Sections 7–10 (results, discussion, limitations, conclusion) are for the final report. The template limits the proposal to 4 pages, so the proposal version must be cut down from this.
 > - **Citations:** keys like `[nayak2023deep]` are BibTeX keys. Keys marked † are not in `references.bib` yet; proposed entries are in [`proposed_references.bib`](proposed_references.bib) and must be verified before use.
@@ -107,11 +107,12 @@ Because the backbone is frozen, features are extracted once per compression leve
   - **Dictionary heads:** LR-002's rule adopted 10 epochs for them: sparse M2048 at 3e-4, and M4096 and dense at 1e-4 (following [LR-001](../LR-001/report.md)).
   - **The final 20-epoch, lr 1e-4 setting** is a post-hoc equal-budget choice, disclosed before the confirmatory test. It departs from LR-002 in epochs for all three dictionary heads, and in lr for sparse M2048. On validation it was never worse: +0.28 (sparse M2048), +0.02 (M4096) and +0.11 pp (dense).
 - **Checkpoint selection:** the epoch with the best validation top-1 (ties broken by lower validation cross-entropy).
-- **Chosen earlier, at lr 1e-3, and not re-tuned:**
+- **Chosen earlier, at lr 1e-3, and not re-tuned** (for the experiments of sections 7.2 and 7.3; section 7.4 kept k and initialization but chose its own learning rate and weight decay, see below):
   - k (512 tuned; 1024 follows a k = M/4 rule);
   - initialization;
   - the reconstruction weight (1);
   - weight decay (1e-4 for linear, 0 for the dictionary heads).
+- **Follow-up re-tune ([LOSSK-001](../LOSSK-001/report.md), section 7.5):** for the sparse M2048 head only, the reconstruction weight and k were re-tuned at lr 1e-4 on validation, from w ∈ {0.1, 0.3, 1, 3} × k ∈ {256, 512, 1024}: w 3, k 512 was adopted. The other heads kept their settings.
 - **Follow-up check ([WD-001](../WD-001/report.md), section 7.4):** the two 2048-wide heads were also trained with cross-entropy only (reconstruction weight 1e-6, effectively off, as in ABL-001's cross-entropy-only setting) and with tuned weight decay instead. Weight decay was coupled L2 through Adam, on the encoder and classifier weights and biases. Learning rate, weight decay and budget were chosen on validation from 3 lr × 4 weight decays × {10, 20} epochs: lr 1e-4 (dense) and 3e-5 (sparse), weight decay 1e-3, 20 epochs for both.
 
 ### 6.3 Baselines and evaluation
@@ -125,7 +126,7 @@ Because the backbone is frozen, features are extracted once per compression leve
   - Comparisons are paired by seed: mean difference, paired-t 95% confidence interval and sign count.
   - A difference is **detected** if its CI excludes 0 and **meaningful** if, in addition, its mean is at least the tolerance.
   - Holm correction [holm1979simple†] is applied across each pre-registered test family.
-- **Pre-registration.** For the main experiments, the design and decision rule were recorded in a task ledger before the first run (SEED-001, MSWEEP-001, LR-001, LR-002, RETEST-001, WD-001); for SEED-001, MSWEEP-001, RETEST-001 and WD-001 this included the test family. The confirmatory experiments, RETEST-001 and WD-001, used seeds 45–51, which were never used to choose learning rates or weight decay. WD-001's validation choice was locked in the ledger before any of its ImageNetV2 runs.
+- **Pre-registration.** For the main experiments, the design and decision rule were recorded in a task ledger before the first run (SEED-001, MSWEEP-001, LR-001, LR-002, RETEST-001, WD-001, LOSSK-001); for SEED-001, MSWEEP-001, RETEST-001, WD-001 and LOSSK-001 this included the test family. The confirmatory experiments, RETEST-001, WD-001 and LOSSK-001, used seeds 45–51, which were never used to choose learning rates, weight decay, the reconstruction weight or k. The validation choices of WD-001 and LOSSK-001 were locked in the ledger before any of their ImageNetV2 runs.
 - **Independent review.** Each experiment was independently reviewed, with numbers recomputed from logs, before acceptance. Section 8 describes how this changed our conclusions.
 
 ### 6.4 Accuracy tolerance
@@ -141,6 +142,7 @@ Because the backbone is frozen, features are extracted once per compression leve
 >   - The exploratory finding that the dictionary heads lose 0.5–0.7 pp more than linear at level 90 would also reach the tolerance.
 >   - The level-90 costs and the sparse − linear and sparse − dense results are unchanged.
 >   - The weight-decay results (section 7.4) are unchanged: the dense gaps (−0.29, −0.35) are below 0.5 pp and the sparse gaps (−1.36, −1.34) are above 1.0 pp.
+>   - The re-tuned sparse head (section 7.5) becomes meaningfully better than linear (+0.60) and than its old setting (+0.58). Both rest on the point estimate only: their CIs go down to +0.30 and +0.35 respectively. Rewrite section 7.5 too.
 >   - Rewrite sections 7.2, 7.3, 8 and 10, including the "under 1 pp" wording for level 80, which becomes "a meaningful loss for every head".
 
 ## 7. Results
@@ -201,7 +203,7 @@ Pre-registered comparisons, pooled over the three training levels (pp):
 | Sparse M4096 − sparse M2048 | +0.63 | [+0.47, +0.80] | 7/7 | detected | robust, below 1 pp |
 | Sparse M4096 − linear | +0.65 | [+0.45, +0.85] | 7/7 | detected | robust, below 1 pp |
 
-- **The sparse-dictionary head (M2048/k512) is no better than a linear classifier** (+0.02 pp, CI [−0.25, +0.29]: no detected difference; this is not an equivalence test).
+- **The sparse-dictionary head (M2048/k512) is no better than a linear classifier** with the reconstruction weight of 1 (+0.02 pp, CI [−0.25, +0.29]: no detected difference; this is not an equivalence test). Section 7.5 re-tunes that weight.
 - **Sparsity at equal width:** sparse minus dense is +0.09 pp on average (CI [+0.002, +0.17]) and not robust to multiplicity. We find no practically relevant effect of top-k sparsity (k = 512 of M = 2048, with the MSE loss).
 - **The 4096-atom head has the highest mean at every level.** Pooled over levels it leads the 2048-atom head by 0.63 pp and the linear head by 0.65 pp (7/7 seeds). Its lead over linear shrinks from +0.96 pp at source to +0.29 pp at level 90, where the CI includes 0. It doubles the available atoms, the active atoms and the parameter count at once, so we cannot say which causes the gain; extra capacity is the simplest explanation (an inference).
 - **No head reduces the cost of compression** (exploratory). At level 90 the sparse heads lose 0.68 and 0.67 pp more than the linear head (detected, uncorrected; dense +0.53), so the dictionary heads' advantage shrinks toward level 90. This should not be read as the linear head being more compression-tolerant: its smaller absolute cost goes with lower accuracy on the original images.
@@ -227,6 +229,26 @@ Mean accuracy (source / level 80 / level 90, %): dense with weight decay 48.90 /
 - **Compression cost** (exploratory): replacing the reconstruction loss with weight decay showed no detected change in how much compression costs (all differences within ±0.21 pp, CIs including 0; not an equivalence result).
 - **Tuning effort** favoured the weight-decay heads: each chose among 24 settings, while the reconstruction-loss heads had only a learning-rate check. So unequal tuning does not explain why they fall short.
 
+### 7.5 Re-tuning the sparse head's reconstruction weight and k
+
+The sparse head's reconstruction weight (1) and its number of active atoms (k = 512) were chosen at the old learning rate. Section 7.4 showed the reconstruction loss matters for this head, so a pre-registered follow-up, [LOSSK-001](../LOSSK-001/report.md), re-tuned both at lr 1e-4 on validation (section 6.2) and re-tested the chosen setting on the same seeds, levels and splits as section 7.2.
+
+- **Validation:** accuracy rose with the reconstruction weight at every k, and w 3, k 512 was best (+0.78 pp over w 1). Since 3 was the largest weight tried, the best weight may be higher. For small weights with k ≤ 512 the 20-epoch budget was binding, so part of that trend may be slower convergence; the trend also holds at k = 1024, where the budget was not binding.
+
+Pre-registered comparisons, pooled over the three training levels (pp; Holm over these 2 tests):
+
+| Comparison | Mean | 95% CI | Seeds positive | Holm | Verdict (1 pp tolerance) |
+| --- | --- | --- | --- | --- | --- |
+| Sparse, w 3 − sparse, w 1 | +0.58 | [+0.35, +0.82] | 7/7 | detected | below tolerance |
+| Sparse, w 3 − linear | +0.60 | [+0.30, +0.89] | 7/7 | detected | below tolerance |
+
+Mean accuracy (source / level 80 / level 90, %): sparse with w 3 49.71 / 49.05 / 47.83.
+
+- **A small, consistent gain.** Raising the reconstruction weight improves the sparse head in every seed, by less than on validation, which is consistent with selection optimism.
+- **Against linear,** the re-tuned head is +0.60 pp ahead in all 7 seeds. The whole CI lies below 1 pp, so at our working tolerance the conclusion of section 7.3 stands: the sparse head is not meaningfully better than linear. At a 0.5 pp tolerance it would count as better, though only on the point estimate (section 6.4).
+- **Unequal tuning.** The sparse head has now had a learning-rate search and a reconstruction-weight and k search; the linear head's weight decay was set at the old learning rate, and the dense head's reconstruction weight was never re-tuned. The +0.60 pp therefore likely overstates what the sparse dictionary itself contributes; equal tuning of the baselines would be needed to estimate it.
+- **Other comparisons** (exploratory): +0.67 pp over the dense head, and no detected difference from the 4096-atom head (−0.05 pp). Its compression cost (0.66 pp at level 80, 1.88 at level 90) shows no detected change from the old setting or from linear.
+
 ## 8. Discussion: a head advantage that depended on the learning rate
 
 Our earlier experiments used Adam with lr 1e-3 for 10 epochs for every head. At that setting the sparse head beat the linear head by +0.97 pp [0.78, 1.15] on these same seeds, in all 7 seeds ([SEED-001](../SEED-001/report.md), pre-registered). Sparsity appeared to add +0.41 pp over the dense head.
@@ -239,6 +261,8 @@ Every head was then re-trained at a validation-chosen learning rate and a common
 
 The earlier measurements were correct as measured; the head comparison drawn from them depended on the learning rate. A practical lesson for comparing architectures is to **tune the baseline as carefully as the proposed model, and confirm small effects with a pre-registered test on held-out seeds.**
 
+The same lesson applies in the other direction. Re-tuning only the sparse head's reconstruction weight brought back a smaller advantage over linear, +0.60 pp (detected, below our 1 pp tolerance; section 7.5), after the sparse head had received more tuning than the baseline.
+
 The storage result held up through the same process. At lr 1e-3 the costs were about 0.5–1.2 pp at level 80 and 1.5–2.3 pp at level 90; at tuned rates they are 0.53–0.85 pp and 1.51–2.19 pp.
 
 ## 9. Limitations
@@ -246,7 +270,8 @@ The storage result held up through the same process. At lr 1e-3 the costs were a
 - **Frozen pretrained backbone.** Only the head is trained on compressed images. The backbone learned from original ImageNet images, so we do not show that a model can be learned from compressed data alone. End-to-end fine-tuning is a different and larger claim.
 - **One test set, reused.** ImageNetV2 was scored many times during the project, and its results guided which experiment we ran next, although no setting was tuned on it. Confidence intervals cover seed-to-seed variation on one fixed set of 10,000 images. The extra uncertainty from the choice of test images was not quantified; REVIEW-010's rough estimate (an inference, not measured) is about 0.2–0.3 pp per model pair, the same order as the smallest effects above.
 - **Confounded dictionary size.** The 4096-atom result changes M, k and the parameter count together, with no dense M4096 or parameter-matched control.
-- **Settings not re-tuned at the final learning rate:** k, initialization, the reconstruction weight, and weight decay for the linear head and the reconstruction-loss heads. Weight decay was tuned only for the cross-entropy-only heads of section 7.4, with coupled L2 (not AdamW), at M = 2048 only; the sparse one may be under-trained.
+- **Settings not re-tuned at the final learning rate:** initialization, and weight decay for the linear head and the reconstruction-loss heads. Weight decay was tuned only for the cross-entropy-only heads of section 7.4, with coupled L2 (not AdamW), at M = 2048 only; the sparse one may be under-trained. The reconstruction weight and k were re-tuned only for the sparse M2048 head (section 7.5), with the learning rate held fixed and the best weight possibly above the largest tried; the dense and M4096 heads keep weight 1, and M4096 keeps its k.
+- **Unequal tuning effort.** After section 7.5 the sparse M2048 head has had more tuning than the linear and dense heads, so its +0.60 pp lead over linear is not a fair estimate of the sparse dictionary's contribution.
 - **Small per-class training set.** With 45 training images per class, results may differ from training on the full ImageNet training set (about 1,280 images per class on average; 1.28 M images).
 - **Absolute accuracy and the 98% target.** The proposal's stretch target of 98% absolute accuracy above 50:1 is not met. At level 80 (50.3:1) the heads reach about 48.4–49.1% on ImageNetV2; the original classifier, trained on the full 1.28 M-image ImageNet training set, reaches 57.28%. A different criterion, retention relative to each head's accuracy when trained on the original files, gives 98.3–98.9% at level 80.
 - **One codec and one setting:** Pillow 13.0.0 JPEG with 4:2:0 chroma subsampling, encoded at each image's native resolution. The model sees 224-px centre crops of the decoded images. Other codecs, resolutions or encoders were not tested.
@@ -255,8 +280,8 @@ The storage result held up through the same process. At lr 1e-3 the costs were a
 ## 10. Conclusion
 
 - **Storage.** Storing the training images as JPEG quality 20 shrinks them about 50-fold against raw pixels (50.3:1). That is 89.8% smaller than the original files, a saving that includes metadata stripped on re-encoding. A classifier head trained on them, on frozen ImageNet-pretrained ResNet-18 features, loses on average 0.53–0.85 pp of ImageNetV2 accuracy. The 95% CIs stay below 1 pp for the linear and dense heads but reach 1.08–1.17 pp for the sparse heads, so this is not an equivalence result. At quality 10 (86:1) it loses 1.5–2.2 pp.
-- **Sparse dictionary.** At properly tuned learning rates it does not beat a linear classifier (no detected difference) and does not make the head more tolerant of compression. Only the M4096/k1024 head is slightly more accurate (+0.6 pp pooled, below our tolerance). It doubles the available atoms, the active atoms and the parameters at once, so the cause is not identified.
-- **Reconstruction loss.** For the sparse head it is not replaceable by tuned weight decay within our grid and budget (−1.36 pp without it); for the dense head weight decay comes close but not all the way (−0.29 pp, detected, below our tolerance). Either way, no 2048-wide head beats the linear classifier.
+- **Sparse dictionary.** With its original reconstruction weight, at properly tuned learning rates it does not beat a linear classifier (no detected difference), and no dictionary head is more tolerant of compression than the linear head. The M4096/k1024 head is slightly more accurate (+0.6 pp pooled, below our tolerance); it doubles the available atoms, the active atoms and the parameters at once, so the cause is not identified. Re-tuning the 2048-atom head's reconstruction weight (1 → 3) also makes it +0.6 pp better than linear (detected in all 7 seeds; below our 1 pp tolerance, meaningful at 0.5 pp only on the point estimate), but after more tuning than the linear and dense heads received, so this likely overstates the dictionary's contribution.
+- **Reconstruction loss.** For the sparse head it is not replaceable by tuned weight decay within our grid and budget (−1.36 pp without it); for the dense head weight decay comes close but not all the way (−0.29 pp, detected, below our tolerance). Either way, no 2048-wide head is meaningfully better than the linear classifier at our 1 pp tolerance (see also section 7.5).
 - **Method.** An apparent 1-pp advantage of the sparse head at a shared learning rate (Adam 1e-3, 10 epochs) did not survive validation-chosen learning rates, mainly because the linear baseline had been under-tuned. A pre-registered re-test on ImageNetV2 confirmed this.
 
 ⚠ **TEAM:** adjust the conclusion wording if the tolerance changes (section 6.4).
@@ -277,7 +302,7 @@ The storage result held up through the same process. At lr 1e-3 the costs were a
 
 ## Appendix B. Reproducibility
 
-- **Code:** `src/` (the user's model code, unchanged) and the runners `run_grid.py`, `run_grid_xavier.py`, `run_ablation.py`, `run_seeds.py`, `run_msweep.py`, `run_lrcheck.py`, `run_lrcheck2.py`, `run_retest.py`, `run_wdcheck.py`.
+- **Code:** `src/` (the user's model code, unchanged) and the runners `run_grid.py`, `run_grid_xavier.py`, `run_ablation.py`, `run_seeds.py`, `run_msweep.py`, `run_lrcheck.py`, `run_lrcheck2.py`, `run_retest.py`, `run_wdcheck.py`, `run_losskcheck.py`.
 - **Commands and runtimes:** `WORK_SUMMARY.md` section 4.
 - **Records:** every experiment's pre-registration (`task.json`), analysis script, logs and independent review are in `ai_harness/artifacts/<TASK>/`.
 - **Results tables:** `runs/<TASK>/results.csv`.
@@ -315,3 +340,15 @@ The storage result held up through the same process. At lr 1e-3 the costs were a
   - **O-2:** section 10's dense clause says "close but not all the way (−0.29 pp, detected, below our tolerance)";
   - **O-4:** section 6.3 says seeds 45–51 were never used to choose "learning rates or weight decay". Revision 3 had widened this to "settings"; seeds 45–51 were also MSWEEP-001's test seeds, and its results informed which heads RETEST-001 included;
   - **O-7:** section 6.2's follow-up bullet gives the cross-entropy-only reconstruction weight (1e-6, effectively off).
+- **Revision 5 (2026-11-28, task [COORD-007](../COORD-007/task.json); user: "Yes, update them")**, after the loss-weight and k re-tune LOSSK-001 was accepted (REVIEW-016, cross-reviewed by `reviewer-20261127-z`). Numbers from LOSSK-001's `analysis.md`; wording follows REVIEW-016 and its cross-review ("likely overstates", "consistent with selection optimism", the point-estimate caveat at 0.5 pp):
+  - new **section 7.5**;
+  - section 6.2: the "not re-tuned" list is limited to sections 7.2–7.3 and a follow-up re-tune bullet added; section 6.3: LOSSK-001 added to the pre-registered and confirmatory experiments;
+  - section 6.4: the tolerance box covers section 7.5;
+  - section 8: a closing paragraph; section 9: the "not re-tuned" limitation updated and an unequal-tuning limitation added;
+  - section 10: a sentence in the "Sparse dictionary" bullet; Appendix B: `run_losskcheck.py`.
+  - No earlier number or verdict changed.
+  - **Revised once after [REVIEW-017](../REVIEW-017/report.md)** (verdict revise, wording only, no number changed): B-1 (section 6.4: both 0.5 pp readings rest on the point estimate); B-2 (section 10's "Sparse dictionary" bullet no longer contradicts section 7.5, and gives both tolerance readings and the "likely overstates" qualifier); O-1 (section 8 qualifies +0.60); O-3 (section 7.5 budget qualifier); O-4 (section 7.3 points to 7.5); O-5 (section 6.2 scope covers 7.4); O-6 (section 9: M4096 keeps its k).
+- **Revision 6 (2026-11-28, task [COORD-008](../COORD-008/task.json))**, wording only, no number changed, for the cross-review of REVIEW-017 by `reviewer-20261128-b` and REVIEW-017's re-review notes:
+  - **m-1:** section 6.4 gives the two CI lower ends in the same order as the two comparisons;
+  - **m-2:** section 10's "Reconstruction loss" bullet says no 2048-wide head is *meaningfully* better than linear at the 1 pp tolerance, which no longer clashes with section 7.5;
+  - section 7.3's double parenthetical and section 10's "makes the head more tolerant" phrase reworded (REVIEW-017 re-review).

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-11-27T22:50:08+00:00",
+  "generated_at": "2026-11-29T05:01:26+00:00",
   "project_root": "C:\\Users\\ericw\\OneDrive\\Documents\\AI 360 (DeepLearning\\Final Project",
   "tasks": [
     {
@@ -2483,6 +2483,357 @@
       "created": "2026-11-27T22:47:51+00:00",
       "updated": "2026-11-27T22:49:50+00:00",
       "stale": false
+    },
+    {
+      "id": "LOSSK-001",
+      "spec": {
+        "id": "LOSSK-001",
+        "title": "Validation-only re-tune of the sparse head's reconstruction-loss weight and k at the tuned lr (ImageNetV2 re-test only if a pre-declared margin is met)",
+        "role": "engineer",
+        "description": "User approved (2026-11-27, 'Yes, run it', answering 'Run the loss-weight and k check next?' after WORK_SUMMARY.md proposed it as the rest of roadmap step 3). Pre-registered before any run. QUESTION: the sparse M2048 head's reconstruction-loss weight (1) and active-atom budget k (512 of M = 2048 available atoms) were chosen at lr 1e-3 (GRID-001 tuning / ABL-001), which LR-001/LR-002 showed was a poor lr for every head; they were never re-tuned at the adopted lr 1e-4 (draft section 9 limitation). WD-001 showed the reconstruction loss matters for this head (-1.36 pp without it), so its weight is a live setting. HEAD: sparse, M = 2048 atoms, Xavier fc, He encoder, batch 128, Adam lr 1e-4 constant, per-epoch reseeding, 20 epochs, dependency 0, coherence 0, best.pt by validation top-1 then lower CE; cached GRID-001 features; reconstruction target = backbone features of the same (decoded, compressed at the training level) image, as in all earlier runs. Only the reconstruction weight w and k vary; lr is held at 1e-4 (disclosed: lr is not re-tuned jointly). GRID: w in {0.1, 0.3, 1, 3} x k in {256, 512, 1024} = 12 configs; seeds 42, 43, 44 x levels source and L090 (the LR-001/LR-002 validation cells) = 72 runs. VALIDATION ONLY in phase A: no ImageNetV2 or other test evaluation. New wrapper src/run_losskcheck.py (full per-epoch history in done.json; last.pt deleted); user src/ files and earlier runs unchanged. Estimated GPU time about 45 min (about 37 s per run on the laptop). PRE-DECLARED ANALYSIS (metric: validation top-1 of the selected epoch; 6 cells, paired by cell; budget fixed at 20 epochs, matching RETEST-001). (1) Baseline b = (w 1, k 512), the current setting. (2) c* = the config with the highest mean validation top-1 over the 6 cells, ties by lower mean validation CE. (3) Switch rule (as LR-001/LR-002): adopt c* only if c* != b, mean(A(c*) - A(b)) >= 0.30 pp and positive in >= 5/6 cells; otherwise keep b. (4) RE-TEST TRIGGER: phase B runs only if c* is adopted AND its mean validation gain over b is >= 0.50 pp. Otherwise no test data are touched and the reading is 'the old setting is within 0.5 pp of the best setting in this grid on validation (near-optimal within the grid)'. (5) Flags (reported, do not change the selection): 'w edge' if the adopted w is 0.1 or 3; 'k edge' if the adopted k is 256 or 1024; 'budget binds' if the median best epoch of the adopted config is >= 19. (6) Report every config vs b descriptively (mean, sd, paired-t 95% CI df 5, sign count), plus marginal means over w and over k. (7) Sanity: the (w 1, k 512) cells must reproduce runs/LR-002/sparse-M2048/lr1e-4 seeds 42-44 source/L090 exactly (val top-1, best epoch, split digest; 6 cells). (8) Instability count (training loss rises > 5% between consecutive epochs). EXPLORATORY (labeled; validation only; selection on the same cells): the adopted config vs LR-002's dense M2048 lr 1e-4 and linear lr 3e-4 validation numbers at 20 epochs. PHASE B (only if triggered; selection recorded in selected.json and locked in a separate submitted task before any test run, as WD-001S): the adopted config trained on seeds 45-51 x levels source/L080/L090 (21 runs, about 15 min), ImageNetV2-source top-1 once per run (training-level score recorded, exploratory). Comparisons against RETEST-001's existing runs on the same seeds, levels and splits. CONFIRMATORY FAMILY (2 tests, pooled over the 3 levels as per-seed mean of per-level differences, paired by seed, n = 7, df 6, t = 2.447, Holm over the 2): K1 adopted - sparse M2048 (w 1, k 512); K2 adopted - linear (lr 3e-4). Detected = CI excludes 0; meaningful = detected and |mean| >= tolerance; tolerance not finalized, so report at 1.0 pp and 0.5 pp. Pre-declared reading: K1 detected positive -> 're-tuning w/k improves the sparse head on ImageNetV2'; K2 detected positive and meaningful -> 'the re-tuned sparse head beats linear', otherwise the head conclusion (sparse ~ linear) stands. DISCLOSURES: the comparison runs' test results are already known; ImageNetV2 has been reused many times; lr, M, init and batch are not re-tuned jointly with w and k; changing k changes the number of active atoms, not the number of available atoms or parameters.",
+        "depends_on": [],
+        "write_paths": [
+          "src/run_losskcheck.py",
+          "runs/LOSSK-001",
+          "ai_harness/artifacts/LOSSK-001"
+        ],
+        "acceptance": [
+          "task.json and ledger add predate the first run",
+          "No test data touched in phase A (and none at all unless the trigger is met)",
+          "72/72 runs with 20-epoch histories; one split digest per seed; 6 sanity cells reproduce LR-002",
+          "Report applies the switch rule, trigger and flags first; exploratory labeled; disclosures stated",
+          "User src/ unchanged; harness.py check passes"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/LOSSK-001/task.json",
+          "sha256": "8876352f682ad36cb7bfb8e45bd58905f8ff377f4002ae05528b214d23301c64",
+          "bytes": 4941
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001/report.md",
+          "sha256": "869513f74c2f8d619ddab03e9d6d8271550569f9ee976a6e18a1a4b1221b01a0",
+          "bytes": 13524
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001/analyze_val.py",
+          "sha256": "b5b2caef3e97c36f9d5ba4b691c8c36fc9d807cc0ce60fd76576b198719cdc4e",
+          "bytes": 10015
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001/analysis_val.md",
+          "sha256": "88b51e0ede03a21c6821e7c53605fad518be64bbd9654480b25255eb5dbeb458",
+          "bytes": 2607
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001/analysis_val.json",
+          "sha256": "3554d32af03edf1f588df9e693f13b85a3a08756d1f6e9d95b411dd71d08db19",
+          "bytes": 9670
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001/selected.json",
+          "sha256": "a2b0e215bcd3db333c0d90eaaa2ccc50c44506c57e655a583cd4edd7f479f418",
+          "bytes": 318
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001/analyze.py",
+          "sha256": "e5c7401580b883b89bebb78f58d0f1e64830de5b9cce8ccd073791d9ef2f824e",
+          "bytes": 10345
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001/analysis.md",
+          "sha256": "398f708d0cfe4705ed56007d0d3ca7d492ece97cf9c626485ab88290bb132080",
+          "bytes": 4698
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001/analysis.json",
+          "sha256": "58cd23461796dca6de46db30438bd8c0b2f169c0fb2b4b46365e391263497712",
+          "bytes": 24018
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001/val_log.txt",
+          "sha256": "28174e4d85417fc81bc6f063ef3f6832b43ff1a2aca7ea1e80a1ac81503f922c",
+          "bytes": 699140
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001/test_log.txt",
+          "sha256": "e67bc97ce861c89f8a89155bc06f187a9c697c2448fa6cc302d485997a01bf7c",
+          "bytes": 203929
+        },
+        {
+          "path": "src/run_losskcheck.py",
+          "sha256": "d057eedc86585bce7e10f9e4ff7e76a91c345b3dbbfe66fce0823aa4cdce640d",
+          "bytes": 6072
+        },
+        {
+          "path": "runs/LOSSK-001/results.csv",
+          "sha256": "a10977d4f3507a8fa732112442706d978560bb423dec321bddb8c58b914dfa58",
+          "bytes": 8525
+        }
+      ],
+      "summary": "Pre-registered w/k re-tune of sparse M2048 at lr 1e-4. Phase A (72 val runs): w3_k512 adopted (+0.78 pp, 6/6; flag w edge); trigger met. Phase B (ImageNetV2, seeds 45-51): K1 vs old sparse +0.58 [+0.35,+0.82], K2 vs linear +0.60 [+0.30,+0.89], both detected (Holm), meaningful at 0.5 pp, not at 1.0 pp. Tuning budgets unequal (linear wd and dense w not re-tuned): gap is an upper bound on what sparsity contributes.",
+      "created": "2026-11-28T01:19:34+00:00",
+      "updated": "2026-11-28T02:49:25+00:00",
+      "stale": false
+    },
+    {
+      "id": "LOSSK-001S",
+      "spec": {
+        "id": "LOSSK-001S",
+        "title": "Selection lock for LOSSK-001 phase B (copy of the phase-A selection, submitted before any ImageNetV2 run)",
+        "role": "engineer",
+        "description": "Pre-registered in LOSSK-001 task.json: 'selection recorded in selected.json and locked in a separate submitted task before any test run, as WD-001S'. Phase A (72 validation-only runs) finished; analyze_val.py applied the pre-declared rules: c* = w3_k512 (reconstruction weight 3, k 512), +0.78 pp over w1_k512 (CI [+0.57, +0.99], 6/6 cells); switch rule met; re-test trigger (>= 0.50 pp) met; flag 'w edge' (w 3 is the largest weight tried). This task holds byte copies of LOSSK-001's selected.json, analysis_val.md/json and analyze_val.py so their hashes are fixed in the ledger before phase B starts. No test data touched.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/LOSSK-001S"
+        ],
+        "acceptance": [
+          "Files are byte copies of LOSSK-001's phase-A outputs",
+          "Submitted before the first phase-B run (results.csv absent at submit time)",
+          "selected.json matches the pre-declared rules applied to the 72 runs"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/LOSSK-001S/selected.json",
+          "sha256": "a2b0e215bcd3db333c0d90eaaa2ccc50c44506c57e655a583cd4edd7f479f418",
+          "bytes": 318
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001S/analysis_val.md",
+          "sha256": "88b51e0ede03a21c6821e7c53605fad518be64bbd9654480b25255eb5dbeb458",
+          "bytes": 2607
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001S/analysis_val.json",
+          "sha256": "3554d32af03edf1f588df9e693f13b85a3a08756d1f6e9d95b411dd71d08db19",
+          "bytes": 9670
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001S/analyze_val.py",
+          "sha256": "b5b2caef3e97c36f9d5ba4b691c8c36fc9d807cc0ce60fd76576b198719cdc4e",
+          "bytes": 10015
+        },
+        {
+          "path": "ai_harness/artifacts/LOSSK-001S/task.json",
+          "sha256": "3a1537307bbdff46f1a5cbbbe06b7b2878b242d65db5fbfde2b7cbdaf1498057",
+          "bytes": 1096
+        }
+      ],
+      "summary": "Selection lock for LOSSK-001 phase B: w3_k512 adopted (+0.78 pp on validation, 6/6 cells, CI [+0.57,+0.99]); re-test trigger met; flag w edge. Byte copies of LOSSK-001 phase-A outputs; submitted before any ImageNetV2 run (runs/LOSSK-001/results.csv absent).",
+      "created": "2026-11-28T02:24:52+00:00",
+      "updated": "2026-11-28T02:49:24+00:00",
+      "stale": false
+    },
+    {
+      "id": "REVIEW-016",
+      "spec": {
+        "id": "REVIEW-016",
+        "title": "Independent review of LOSSK-001 (w/k re-tune, validation selection and ImageNetV2 re-test) and its selection lock LOSSK-001S",
+        "role": "reviewer",
+        "description": "Submit-then-independent-review protocol. Check: (1) timing: LOSSK-001 task.json and ledger add predate the first phase-A run; analyze_val.py was written before the first phase-A result; the LOSSK-001S submit precedes runs/LOSSK-001/settings_test.json and the first results.csv row; analyze.py was written before phase-B results were read (report section 7 discloses one row seen afterwards; judge it). (2) LOSSK-001S files are byte-identical to LOSSK-001's selected.json, analysis_val.md/json, analyze_val.py. (3) analyze_val.py and analyze.py implement the pre-registered rules exactly (baseline, c*, switch rule, re-test trigger, flags, sanity reproduction of LR-002, 2-test family with Holm, tolerances 1.0 and 0.5 pp). (4) Independently recompute, without importing the task's scripts: the phase-A table, c*, the switch rule, trigger and flags from runs/LOSSK-001/val/**/done.json; the LR-002 sanity (6 cells); K1 and K2 (mean, CI, Holm) from runs/LOSSK-001/results.csv and runs/RETEST-001/results.csv; spot-check the exploratory numbers. (5) No test data touched in phase A; user src/ files unchanged (git status/diff of src/); src/run_losskcheck.py does what the report says. (6) Judge whether the report's readings and caveats are adequate, especially the unequal-tuning-budget caveat, the w-edge flag, and the statement that the 1.0 pp head conclusion stands while the 0.5 pp reading differs. Read-only outside this folder; no training or GPU. Record a verdict on LOSSK-001S and on LOSSK-001.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/REVIEW-016"
+        ],
+        "acceptance": [
+          "Verdicts on LOSSK-001S and LOSSK-001 recorded with notes citing the checks",
+          "Selection, trigger and K1/K2 independently recomputed",
+          "Timing verified"
+        ]
+      },
+      "state": "done",
+      "owner": "reviewer-20261127-y",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/REVIEW-016/report.md",
+          "sha256": "bb92ab86b974e15c8c4f691ee9ecaa6685c1afdab9476e98ded06a12c472e4be",
+          "bytes": 17604
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-016/check_numbers.py",
+          "sha256": "0f334c2f0bf62c84f7c0105425ae089f2bda18aaf9820bfe22dc8a97c4bf69d7",
+          "bytes": 14067
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-016/task.json",
+          "sha256": "dcbbf321c3224e8ea15646800aa6e936c684d134c94da53457882d93099680ee",
+          "bytes": 1940
+        }
+      ],
+      "summary": "Independent review of LOSSK-001 and LOSSK-001S: both accepted. Timing verified, lock byte-identical, rules correctly implemented; stdlib recompute matches (c* w3_k512 +0.780 pp; K1 +0.581 [+0.347,+0.816] Holm 0.0018; K2 +0.599 [+0.304,+0.894] Holm 0.0025). No blocking findings; non-blocking O-1..O-8 (upper-bound wording, budget binding at low w/k, realized k<1024, row-before-analyze.py timing nuance, housekeeping).",
+      "created": "2026-11-28T02:45:16+00:00",
+      "updated": "2026-11-28T02:54:46+00:00",
+      "stale": false
+    },
+    {
+      "id": "COORD-007",
+      "spec": {
+        "id": "COORD-007",
+        "title": "Add LOSSK-001 (w/k re-tune of the sparse head) to the shared status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up",
+        "role": "coordinator",
+        "description": "User approved (2026-11-28, 'Yes, update them', answering 'Add LOSSK-001 to the shared status files and draft next?'). LOSSK-001 and LOSSK-001S were accepted in REVIEW-016 (reviewer-20261127-y), cross-reviewed and accepted by reviewer-20261127-z. Edit in place (harness supersession of COORD-006's copies): COORD-004/status.md revision 4 (new B6; B3 note; C and D updates; new E2c with REVIEW-016 O-1..O-8 and cross-review F-1..F-3 wording; F link; revision log); WRITE-001/report_draft.md revision 5 (new section 7.5; sections 6.2, 6.3, 6.4 box, 8, 9, 10, Appendix B; revision log); DECISIONS.md 'Update, 2026-11-28' section and change-log entry; RESEARCH_STATUS.md 'Update 2026-11-28'. Use the reviewers' wording: the +0.60 pp gap 'likely overstates' (not 'an upper bound on') the sparse dictionary's contribution under equal tuning; validation-to-test shrinkage 'consistent with' selection optimism; at 0.5 pp the 'beats linear' reading rests on the point estimate only (CI down to +0.30). Numbers from LOSSK-001 analysis.md / analysis_val.md only. Also copies runs/LOSSK-001/settings_val.json and settings_test.json into COORD-007/evidence/ (REVIEW-016 O-8: .gitignore keeps them off GitHub). No earlier number or verdict changed except where LOSSK-001 adds to it.",
+        "depends_on": [
+          "LOSSK-001",
+          "LOSSK-001S",
+          "REVIEW-016",
+          "COORD-006"
+        ],
+        "write_paths": [
+          "ai_harness/artifacts/COORD-004/status.md",
+          "ai_harness/artifacts/WRITE-001/report_draft.md",
+          "ai_harness/DECISIONS.md",
+          "ai_harness/RESEARCH_STATUS.md",
+          "ai_harness/artifacts/COORD-007"
+        ],
+        "acceptance": [
+          "Every LOSSK-001 number matches its analysis files",
+          "Reviewer wording points (O-1..O-8, F-1..F-3) reflected",
+          "Unequal-tuning caveat and both tolerance readings stated wherever the result appears",
+          "Logs record the changes; harness.py check passes with COORD-006's copies superseded"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/COORD-004/status.md",
+          "sha256": "2fadb6db6dbbddbebdeae6be65a181a182d751bb4951dc50f9edbaa47bbe7f0c",
+          "bytes": 34911
+        },
+        {
+          "path": "ai_harness/artifacts/WRITE-001/report_draft.md",
+          "sha256": "0956680a2c438ba92ba98d8e18bcd68e2f07595a6386837aa83dc72b426ac72e",
+          "bytes": 39803
+        },
+        {
+          "path": "ai_harness/DECISIONS.md",
+          "sha256": "4e592dafeb284e9e2f4213a3169a23db08605f8412a7bac121b7170512534bb5",
+          "bytes": 21076
+        },
+        {
+          "path": "ai_harness/RESEARCH_STATUS.md",
+          "sha256": "8cba7d6b01729a24e4acd426f71fd9f4f83375cc725a73ca5f762ff2a5a10c92",
+          "bytes": 14341
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-007/task.json",
+          "sha256": "faf22ad5ac37361b02d030bd74d3a530024085cd9da578d94ccb2f2a7e745630",
+          "bytes": 2052
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-007/report.md",
+          "sha256": "5fe9cf0cf15d49159e776453a433bf11facf2596278d2dfbe39c2a9e23a022b7",
+          "bytes": 3734
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-007/evidence/settings_val.json",
+          "sha256": "90a109ac1f1e05bc39717bb71e15699d21fd4c767a946515ac1a0fea8743793d",
+          "bytes": 322
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-007/evidence/settings_test.json",
+          "sha256": "a857ff581c6fdbeeb6691288d2dc912a400ef896fb7072314d81ed03673a8b73",
+          "bytes": 594
+        }
+      ],
+      "summary": "Revision 1 after REVIEW-017 (revise): B-1 point-estimate caveat for both K1 and K2; B-2 draft section 10 sparse bullet fixed; O-1..O-7 applied; wording only, no number changed.",
+      "created": "2026-11-29T04:44:57+00:00",
+      "updated": "2026-11-29T04:55:32+00:00",
+      "stale": false
+    },
+    {
+      "id": "REVIEW-017",
+      "spec": {
+        "id": "REVIEW-017",
+        "title": "Independent review of COORD-007 (LOSSK-001 added to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up)",
+        "role": "reviewer",
+        "description": "Submit-then-independent-review protocol. Check COORD-007 against its task.json: (1) every LOSSK-001 number in COORD-004/status.md (revision 4: B3 note, B6, C rows, D items, E2c, F), WRITE-001/report_draft.md (revision 5: sections 6.2, 6.3, 6.4 box, 7.5, 8, 9, 10, Appendix B), DECISIONS.md 'Update, 2026-11-28' and RESEARCH_STATUS.md 'Update 2026-11-28' matches ai_harness/artifacts/LOSSK-001/analysis.md / analysis_val.md / analysis_val.json (recompute where useful from runs/LOSSK-001 and runs/RETEST-001/results.csv); (2) REVIEW-016 O-1..O-8 and the cross-review points F-1..F-3 (ledger review note on REVIEW-016 by reviewer-20261127-z) are reflected accurately, especially 'likely overstates' (not 'upper bound'), 'consistent with selection optimism', and the point-estimate caveat at 0.5 pp; (3) the unequal-tuning caveat and both tolerance readings appear wherever the +0.60 pp result is stated; (4) no earlier number or verdict was changed (git diff HEAD of the four files: only additions or the stated edits); (5) COORD-007/evidence files are byte copies of runs/LOSSK-001/settings_*.json; (6) overstatements, inconsistencies between the four files, or missing qualifiers. Read-only outside this folder; no training or GPU. Record a verdict on COORD-007.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/REVIEW-017"
+        ],
+        "acceptance": [
+          "Verdict on COORD-007 recorded with a note citing the checks",
+          "Numbers checked against LOSSK-001's analysis files",
+          "Diff against HEAD inspected"
+        ]
+      },
+      "state": "done",
+      "owner": "reviewer-20261128-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/REVIEW-017/report.md",
+          "sha256": "5b48d34af74ed82280be358c60824ef8cc08c78a711cf5ba83d45888592db6d5",
+          "bytes": 14161
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-017/check_numbers.py",
+          "sha256": "767c1df0a240857549512a38dc8704f927da68f29465a4e9565e75c5dee8f65e",
+          "bytes": 7982
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-017/task.json",
+          "sha256": "9c6dc744026e054e77cfb4a99892ee228e8076e48b63ea63fed589c7a7bbb435",
+          "bytes": 1697
+        }
+      ],
+      "summary": "Independent review of COORD-007: revise. All LOSSK-001 numbers recomputed from raw runs and correct (K1 +0.581 [+0.347,+0.816], K2 +0.599 [+0.304,+0.894]); diff vs HEAD only additions/stated edits; evidence byte copies. Blocking B-1 (0.5 pp point-estimate caveat applied to K2 only, though K1 CI also below 0.5) and B-2 (draft section 10 self-contradiction, missing 0.5 pp reading); non-blocking O-1..O-8.",
+      "created": "2026-11-29T04:47:15+00:00",
+      "updated": "2026-11-29T04:57:41+00:00",
+      "stale": false
+    },
+    {
+      "id": "COORD-008",
+      "spec": {
+        "id": "COORD-008",
+        "title": "Wording fixes to COORD-007's status page and draft from the cross-review of REVIEW-017",
+        "role": "coordinator",
+        "description": "Follow-up to COORD-007 (accepted after REVIEW-017 revision; REVIEW-017 cross-reviewed and accepted by reviewer-20261128-b, who found m-1 and m-2). Under the user's 2026-11-28 'Yes, update them'. Apply in place: (m-1) COORD-004/status.md D and draft 6.4 give the CI lower ends in the same order as the comparisons (+0.30 for linear, +0.35 for the w-1 head); (m-2) draft section 10 'Reconstruction loss' bullet: 'no 2048-wide head is meaningfully better than the linear classifier at our 1 pp tolerance', removing the clash with section 7.5; plus REVIEW-017's two cosmetic re-review notes (draft 7.3 double parenthetical; section 10 'makes the head more tolerant'). Record in each file's revision log. Wording only: no number changes, no other content change. DECISIONS.md and RESEARCH_STATUS.md need no change (RESEARCH_STATUS's CI order is already correct).",
+        "depends_on": [
+          "COORD-007",
+          "REVIEW-017"
+        ],
+        "write_paths": [
+          "ai_harness/artifacts/COORD-004/status.md",
+          "ai_harness/artifacts/WRITE-001/report_draft.md",
+          "ai_harness/artifacts/COORD-008"
+        ],
+        "acceptance": [
+          "m-1, m-2 and the two cosmetic points applied as described; no other change",
+          "No number changed",
+          "Revision logs record the changes",
+          "harness.py check passes"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/COORD-004/status.md",
+          "sha256": "8d7745014b02ed4145ed4c2e9e59bdd2078a50d12cce9845a180b24be5b7b285",
+          "bytes": 35244
+        },
+        {
+          "path": "ai_harness/artifacts/WRITE-001/report_draft.md",
+          "sha256": "ee7c1b09380188a332f16fe52d62d8027b1f2334cc3968d7eda67084b1becf06",
+          "bytes": 40530
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-008/task.json",
+          "sha256": "c8857a98b505cc456e5100406928baa9db97898f3b3c29dcd1228cacf2c55733",
+          "bytes": 1388
+        }
+      ],
+      "summary": "Wording only for REVIEW-017 cross-review m-1 (CI order in status D and draft 6.4) and m-2 (draft section 10 reconstruction-loss bullet), plus two cosmetic points; no number changed.",
+      "created": "2026-11-29T04:58:34+00:00",
+      "updated": "2026-11-29T05:00:59+00:00",
+      "stale": false
     }
   ],
   "events": [
@@ -4157,6 +4508,214 @@
       "agent": "reviewer-20261127-x",
       "detail": "Independent review (reviewer-20261127-x, read-only, no GPU). Baselines: scratchpad coord005 copies sha256 = COORD-005 ledger artifacts (8efa0f2a status, 7dd15a40 draft, 8c819b3c DECISIONS, 39bab8c1 RESEARCH_STATUS); current files = COORD-006 artifacts (9b87531c, f0b7cd32, f5761c67, a31e97fb). git diff --no-index --word-diff of all four: hunks are only the listed points plus headers/logs. status.md: O-1 D line matches REVIEW-015 suggested wording; O-3 parenthetical removed from REVIEW-013 row and moved to a new REVIEW-014/REVIEW-015 row credited to the coordinator, quotes match REVIEW-014 report l.5 and REVIEW-015 report l.5, submit times match ledger (-t 20:49:50Z event on REVIEW-014; -v 22:45:13Z event 204); O-7 B5 'reconstruction weight 1e-6, effectively off' matches WD-001 task.json HEADS and report l.66 (abl-none); (b) C ABL-001 row now 'both detected, below tolerance'. Draft: O-2 sec 10 matches suggested wording; O-4 6.3 'learning rates or weight decay' is accurate (LR-001/LR-002/WD-001 phase A used seeds 42-44; MSWEEP-001 task.json confirms seeds 45-51 as test seeds, as the log says); O-7 6.2 bullet. DECISIONS: O-6 Still open adds SYNTH-001, intermediate lr, AdamW/all-parameter decay, M other than 2048, consistent with status D 'New from WD-001'. RESEARCH_STATUS: O-5 header now names REVIEW-012..015 as cross-reviewed (REVIEW-015 cross-reviewed by -w, event 205; WRITE-002's ledger review correctly excluded); COORD-005 row Review = REVIEW-015. No existing number changed; new figures (1e-6, times, seeds) are sourced facts. Logs record each change (status rev 3, draft rev 4, DECISIONS change log, RESEARCH_STATUS Updated line). harness check ok, COORD-005 copies superseded, no stale. Minor, non-blocking: (i) RESEARCH_STATUS Updated line does not mention the added COORD-006 row, and that row sits in the 'Accepted since' table while in review ('see ledger'; becomes true on acceptance, same pattern O-5 flagged); (ii) 'after each checked the saved transcription' for REVIEW-014/015 is the coordinator's own note and is not independently evidenced in the ledger submit details, though consistent with the submits following the saved reports.",
       "at": "2026-11-27T22:49:50+00:00"
+    },
+    {
+      "seq": 210,
+      "task": "LOSSK-001",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-28T01:19:34+00:00"
+    },
+    {
+      "seq": 211,
+      "task": "LOSSK-001",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "engineer",
+      "at": "2026-11-28T01:19:34+00:00"
+    },
+    {
+      "seq": 212,
+      "task": "LOSSK-001S",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-28T02:24:52+00:00"
+    },
+    {
+      "seq": 213,
+      "task": "LOSSK-001S",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "engineer",
+      "at": "2026-11-28T02:24:52+00:00"
+    },
+    {
+      "seq": 214,
+      "task": "LOSSK-001S",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Selection lock for LOSSK-001 phase B: w3_k512 adopted (+0.78 pp on validation, 6/6 cells, CI [+0.57,+0.99]); re-test trigger met; flag w edge. Byte copies of LOSSK-001 phase-A outputs; submitted before any ImageNetV2 run (runs/LOSSK-001/results.csv absent).",
+      "at": "2026-11-28T02:24:52+00:00"
+    },
+    {
+      "seq": 215,
+      "task": "LOSSK-001",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Pre-registered w/k re-tune of sparse M2048 at lr 1e-4. Phase A (72 val runs): w3_k512 adopted (+0.78 pp, 6/6; flag w edge); trigger met. Phase B (ImageNetV2, seeds 45-51): K1 vs old sparse +0.58 [+0.35,+0.82], K2 vs linear +0.60 [+0.30,+0.89], both detected (Holm), meaningful at 0.5 pp, not at 1.0 pp. Tuning budgets unequal (linear wd and dense w not re-tuned): gap is an upper bound on what sparsity contributes.",
+      "at": "2026-11-28T02:45:16+00:00"
+    },
+    {
+      "seq": 216,
+      "task": "REVIEW-016",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-28T02:45:16+00:00"
+    },
+    {
+      "seq": 217,
+      "task": "REVIEW-016",
+      "action": "claim",
+      "agent": "reviewer-20261127-y",
+      "detail": "reviewer",
+      "at": "2026-11-28T02:45:35+00:00"
+    },
+    {
+      "seq": 218,
+      "task": "LOSSK-001S",
+      "action": "review-accept",
+      "agent": "reviewer-20261127-y",
+      "detail": "REVIEW-016: 4 files byte-identical to LOSSK-001 (sha256 checked); ledger submit 02:24:52Z after last phase-A done.json 02:24:21Z and selected.json 02:24:29Z, before settings_test.json 02:25:01Z and first phase-B result ~02:25:56Z. Independent stdlib recompute of 72 done.json: c*=w3_k512, +0.780 pp CI [+0.565,+0.995] 6/6, switch rule and >=0.50 trigger met, flags [w edge], median best epoch 15; matches selected.json exactly.",
+      "at": "2026-11-28T02:49:24+00:00"
+    },
+    {
+      "seq": 219,
+      "task": "LOSSK-001",
+      "action": "review-accept",
+      "agent": "reviewer-20261127-y",
+      "detail": "REVIEW-016: timing verified (task.json 01:19:30, add 01:19:34 < phase A 01:20:13; analyze_val.py 01:20:47 < first result 01:21:08; lock before phase B). analyze_val.py/analyze.py implement the pre-registered rules. Independent recompute matches: phase-A table, LR-002 sanity 6/6 (incl. full val histories), K1 +0.581 [+0.347,+0.816] Holm p 0.0018, K2 +0.599 [+0.304,+0.894] Holm p 0.0025, exploratory spot checks. No test data in phase A; src/ only adds run_losskcheck.py; harness check ok. Readings correctly applied. Non-blocking O-1..O-8 in REVIEW-016 report (upper-bound wording, budget binding at low w/k, realized k<1024, row-before-analyze.py timing nuance).",
+      "at": "2026-11-28T02:49:25+00:00"
+    },
+    {
+      "seq": 220,
+      "task": "REVIEW-016",
+      "action": "submit",
+      "agent": "reviewer-20261127-y",
+      "detail": "Independent review of LOSSK-001 and LOSSK-001S: both accepted. Timing verified, lock byte-identical, rules correctly implemented; stdlib recompute matches (c* w3_k512 +0.780 pp; K1 +0.581 [+0.347,+0.816] Holm 0.0018; K2 +0.599 [+0.304,+0.894] Holm 0.0025). No blocking findings; non-blocking O-1..O-8 (upper-bound wording, budget binding at low w/k, realized k<1024, row-before-analyze.py timing nuance, housekeeping).",
+      "at": "2026-11-28T02:52:40+00:00"
+    },
+    {
+      "seq": 221,
+      "task": "REVIEW-016",
+      "action": "review-accept",
+      "agent": "reviewer-20261127-z",
+      "detail": "Cross-review accept. Re-ran check_numbers.py (-B -I): output matches every REVIEW-016 number. Independent stdlib recompute: c*=w3_k512 (61.433; runner-up w3_k1024 61.360), gain +0.780 sd 0.205 CI [+0.565,+0.995] 6/6, switch+trigger met; K1 +0.581 sd 0.253 [+0.347,+0.816] 7/7 p 0.00091 Holm 0.00181; K2 +0.599 sd 0.319 [+0.304,+0.894] 7/7 p 0.00254 Holm 0.00254; detected, meaningful at 0.5 not 1.0. Timing table verified by date -u -r and ledger events 210-215 (all rows match). O-3 medians and O-7 verified; O-8 gitignore claim verified; src/ unchanged; harness check ok. Minor, non-blocking: (a) O-4 range w0.3_k1024 epoch-20 min is 1013.5 (not 1014); at the SELECTED epoch realized atoms are lower still (w3_k1024 844-899, w1 962-989), strengthening O-4. (b) O-6 .pyc no longer present, so not re-verifiable (harmless). (c) Symmetric to REVIEW-016's note that the K2 CI lies wholly below 1.0 pp: the CI lower bound +0.30 is below 0.5 pp (one seed +0.06), so the 0.5 pp 'beats linear' reading rests on the point estimate only; worth stating at integration. Headline (K2 +0.60, detected, meaningful at 0.5 not 1.0, unequal tuning budgets) correctly characterized; O-1/O-2 sound. No substantive error in the review.",
+      "at": "2026-11-28T02:54:46+00:00"
+    },
+    {
+      "seq": 222,
+      "task": "COORD-007",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-29T04:44:57+00:00"
+    },
+    {
+      "seq": 223,
+      "task": "COORD-007",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "coordinator",
+      "at": "2026-11-29T04:44:57+00:00"
+    },
+    {
+      "seq": 224,
+      "task": "COORD-007",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "LOSSK-001 added to status.md (rev 4: B6, E2c), draft (rev 5: section 7.5), DECISIONS.md (Update 2026-11-28), RESEARCH_STATUS.md, with REVIEW-016 and cross-review wording; settings evidence copied.",
+      "at": "2026-11-29T04:47:10+00:00"
+    },
+    {
+      "seq": 225,
+      "task": "REVIEW-017",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-29T04:47:15+00:00"
+    },
+    {
+      "seq": 226,
+      "task": "REVIEW-017",
+      "action": "claim",
+      "agent": "reviewer-20261128-a",
+      "detail": "reviewer",
+      "at": "2026-11-29T04:47:32+00:00"
+    },
+    {
+      "seq": 227,
+      "task": "COORD-007",
+      "action": "review-revise",
+      "agent": "reviewer-20261128-a",
+      "detail": "REVIEW-017 revise (2 small blocking wording fixes; all numbers correct). Checks: stdlib recompute from runs/LOSSK-001 val done.json, val_log.txt, LOSSK-001 + RETEST-001 results.csv: phase A c* w3_k512 61.43, +0.780 [+0.565,+0.995] 6/6, w means 59.06/59.70/60.41/61.08, runner-up 0.073; K1 +0.581 [+0.347,+0.816] 7/7 Holm 0.0018; K2 +0.599 [+0.304,+0.894] 7/7 Holm 0.0025, min seed +0.06; dense +0.67, M4096 -0.05, per-level, costs, cost diffs, top-5 all match analysis.md and every figure quoted in the 4 files. Active atoms w3_k1024 selected-epoch 843.9-898.8, epoch-20 909.5-944.8; w0.3_k1024 1013.5-1018.1: E2c correct. git diff HEAD: only additions/stated edits, no earlier number or verdict changed. Evidence settings_*.json byte-identical (sha256). Files LF, no BOM; ledger hashes match; harness check ok. B-1: status.md D, draft 6.4 box and RESEARCH_STATUS.md say only the linear comparison (K2) rests on the point estimate at 0.5 pp, implying K1 does not; K1's CI also goes down to +0.35 (<0.5) and it clears 0.5 by only 0.08 pp, so both rest on the point estimate. B-2: draft section 10 now says the sparse head 'does not beat a linear classifier (no detected difference)' and 'Only the M4096 head is slightly more accurate', then that the re-tuned head is +0.6 pp better (detected); qualify the first clause to the w-1 head, drop 'Only', and add the 0.5 pp point-estimate reading and 'likely overstates' (acceptance item 3). Non-blocking O-1..O-8 in report.",
+      "at": "2026-11-29T04:51:27+00:00"
+    },
+    {
+      "seq": 228,
+      "task": "COORD-007",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Revision 1 after REVIEW-017 (revise): B-1 point-estimate caveat for both K1 and K2; B-2 draft section 10 sparse bullet fixed; O-1..O-7 applied; wording only, no number changed.",
+      "at": "2026-11-29T04:54:41+00:00"
+    },
+    {
+      "seq": 229,
+      "task": "REVIEW-017",
+      "action": "submit",
+      "agent": "reviewer-20261128-a",
+      "detail": "Independent review of COORD-007: revise. All LOSSK-001 numbers recomputed from raw runs and correct (K1 +0.581 [+0.347,+0.816], K2 +0.599 [+0.304,+0.894]); diff vs HEAD only additions/stated edits; evidence byte copies. Blocking B-1 (0.5 pp point-estimate caveat applied to K2 only, though K1 CI also below 0.5) and B-2 (draft section 10 self-contradiction, missing 0.5 pp reading); non-blocking O-1..O-8.",
+      "at": "2026-11-29T04:55:06+00:00"
+    },
+    {
+      "seq": 230,
+      "task": "COORD-007",
+      "action": "review-accept",
+      "agent": "reviewer-20261128-a",
+      "detail": "REVIEW-017 re-review of COORD-007 revision 1: accept. Diffed the new git diff HEAD against my saved first-round diffs: the only changes are the listed wording edits. B-1 fixed: status.md D, B6 table cells, B6 K1 reading, draft 6.4 box and RESEARCH_STATUS.md all say both K1 and K2 rest on the point estimate at 0.5 pp (CIs down to +0.35/+0.30; smallest seeds +0.31/+0.06, verified). B-2 fixed: draft section 10 restricts 'does not beat linear' to the original reconstruction weight, drops 'Only', and gives the 1 pp and 0.5 pp readings plus 'likely overstates'. O-1 to O-7 applied as described (C row, section 8, RESEARCH_STATUS review state, 7.5 budget qualifier, 7.3 pointer, 6.2 scope, section 9 'M4096 keeps its k', E2c F-3 row). No number changed; the only edit to a pre-existing line is the draft 7.3 parenthetical (O-4). Revision logs record the changes. Files LF, no BOM, match the ledger hashes; harness check ok. Trivial, non-blocking: double parenthetical in draft 7.3; 'no dictionary head makes the head more tolerant' in section 10 reads awkwardly.",
+      "at": "2026-11-29T04:55:32+00:00"
+    },
+    {
+      "seq": 231,
+      "task": "REVIEW-017",
+      "action": "review-accept",
+      "agent": "reviewer-20261128-b",
+      "detail": "Cross-review accept. (1) Re-ran REVIEW-017/check_numbers.py (-B -I): output supports every number in REVIEW-017 (phase A c* w3_k512 +0.780 [+0.565,+0.995] 6/6, w means 59.06/59.70/60.41/61.08, active atoms w3_k1024 843.9-898.8 sel./909.5-944.8 ep20; K1/K2 identical to analysis.json). (2) Own stdlib recompute from runs/LOSSK-001 + RETEST-001 results.csv (ImageNetV2 eval_level source, per-seed mean over source/L080/L090, t 2.447), no project code: K1 +0.581 sd 0.253 [+0.347,+0.816] 7/7 min +0.307, margin over 0.5 +0.081; K2 +0.599 sd 0.319 [+0.304,+0.894] 7/7 min +0.063, margin +0.099; also w1 sparse-linear +0.018 [-0.252,+0.287], vs dense +0.668 [+0.396,+0.939], vs M4096 -0.050 [-0.298,+0.198]. All match the four files. (3) git diff HEAD of the four files: B-1 fixed (status D, B6 table and K1 reading, draft 6.4, RESEARCH_STATUS all say both K1 and K2 rest on the point estimate); B-2 fixed (draft 10 scopes 'does not beat linear' to the original weight, drops 'Only', gives 1 pp and 0.5 pp readings and 'likely overstates'). Unequal-tuning caveat present or referenced wherever +0.60 appears; no earlier number or verdict changed (+0.02 kept, scoped to w-1). Current files match COORD-007 ledger hashes; harness check ok. (4) Missed by REVIEW-017, minor, non-blocking: m-1 status.md D and draft 6.4 list the comparisons as linear (+0.60) then w-1 (+0.58) but the CIs as '+0.35 and +0.30', reversed (respective reading would misassign; RESEARCH_STATUS order is correct); m-2 draft 10 'Reconstruction loss' bullet (pre-existing) 'Either way, no 2048-wide head beats the linear classifier' now sits next to the re-tuned 2048-atom head being '+0.6 pp better than linear (detected)'; true only at 1 pp, so suggest 'is meaningfully better than (at 1 pp)' as in 7.4. Process: REVIEW-017/report.md holds only round 1; the re-review rationale is in ledger event 230 only. (5) REVIEW-017's B-1/B-2 were real and correctly blocking; O-1..O-8 proportionate; accept on re-review justified. No substantive error in the review.",
+      "at": "2026-11-29T04:57:41+00:00"
+    },
+    {
+      "seq": 232,
+      "task": "COORD-008",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-29T04:58:34+00:00"
+    },
+    {
+      "seq": 233,
+      "task": "COORD-008",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "coordinator",
+      "at": "2026-11-29T04:58:34+00:00"
+    },
+    {
+      "seq": 234,
+      "task": "COORD-008",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Wording only for REVIEW-017 cross-review m-1 (CI order in status D and draft 6.4) and m-2 (draft section 10 reconstruction-loss bullet), plus two cosmetic points; no number changed.",
+      "at": "2026-11-29T04:58:34+00:00"
+    },
+    {
+      "seq": 235,
+      "task": "COORD-008",
+      "action": "review-accept",
+      "agent": "reviewer-20261128-c",
+      "detail": "Accept. (1) Isolated COORD-008's edits by reversing them and re-hashing: status.md with the D CI order and 'respectively' undone, the header back to 'Revision 3 (COORD-006) is wording only.', and the Revision 5 log line removed gives exactly COORD-007's ledger sha256 2fadb6db...; draft with 6.4, 7.3, the two section 10 phrases and the header undone and the Revision 6 log removed gives exactly 0956680a.... So COORD-008 made only these edits. DECISIONS.md and RESEARCH_STATUS.md are unchanged (hashes still COORD-007's). (2) m-1: status D and draft 6.4 now read +0.30 (linear, K2) and +0.35 (w-1, K1) 'respectively', matching LOSSK-001/analysis.md K1 [+0.35,+0.82] and K2 [+0.30,+0.89]. The other CI pairs (status B6, E2c, RESEARCH_STATUS, DECISIONS) were already in the right order. No number changed: numeric-token multiset of the draft body differs only by '1' (1 pp), '7.5' (section pointer), revision 6 and COORD-008. (3) m-2: section 10 now says 'no 2048-wide head is meaningfully better than the linear classifier at our 1 pp tolerance (see also section 7.5)'. That is consistent with 7.3 (+0.02), 7.4 (WD heads below linear) and 7.5 (+0.60, CI below 1 pp), and the 0.5 pp reading sits in the bullet above. The cosmetic fixes are accurate: 7.3's single parenthetical plus 'Section 7.5 re-tunes that weight.'; 'no dictionary head is more tolerant of compression than the linear head' agrees with 7.3 (L90 dictionary heads lose more) and 7.5 (no detected change). Revision logs record all of it. harness check ok. Non-blocking: in 7.3, 'linear classifier with the reconstruction weight of 1' could be misread as modifying 'linear'; section 10's compression clause has no 'exploratory' qualifier (it never had one, so this was not introduced here).",
+      "at": "2026-11-29T05:00:59+00:00"
     }
   ]
 }

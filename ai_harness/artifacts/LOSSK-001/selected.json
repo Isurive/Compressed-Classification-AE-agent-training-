@@ -1,0 +1,16 @@
+{
+  "task": "LOSSK-001",
+  "best_config": "w3_k512",
+  "adopted": "w3_k512",
+  "reconstruction_weight": 3.0,
+  "k": 512,
+  "atoms": 2048,
+  "lr": 0.0001,
+  "epochs": 20,
+  "switch_rule_met": true,
+  "retest_triggered": true,
+  "flags": [
+    "w edge"
+  ],
+  "gain_vs_baseline_pp": 0.7800000000000011
+}

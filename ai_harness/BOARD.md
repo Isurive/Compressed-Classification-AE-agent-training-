@@ -1,6 +1,6 @@
 # Research task board
 
-Generated: 2026-11-27T22:50:08+00:00
+Generated: 2026-11-29T05:01:26+00:00
 
 Snapshot only. Run `py ai_harness/harness.py status` for current state.
 
@@ -54,6 +54,12 @@ Snapshot only. Run `py ai_harness/harness.py status` for current state.
 | COORD-005 | coordinator | done | claude-orient-20261122-a | WD-001, WD-001S, REVIEW-013, REVIEW-014, COORD-004, WRITE-002 | Add the accepted WD-001 weight-decay result to the shared status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up |
 | REVIEW-015 | reviewer | done | reviewer-20261127-v | — | Independent review of COORD-005 (WD-001 added to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up) |
 | COORD-006 | coordinator | done | claude-orient-20261122-a | COORD-005, REVIEW-015 | Wording fixes to COORD-005's shared-file update from REVIEW-015 and its cross-review |
+| LOSSK-001 | engineer | done | claude-orient-20261122-a | — | Validation-only re-tune of the sparse head's reconstruction-loss weight and k at the tuned lr (ImageNetV2 re-test only if a pre-declared margin is met) |
+| LOSSK-001S | engineer | done | claude-orient-20261122-a | — | Selection lock for LOSSK-001 phase B (copy of the phase-A selection, submitted before any ImageNetV2 run) |
+| REVIEW-016 | reviewer | done | reviewer-20261127-y | — | Independent review of LOSSK-001 (w/k re-tune, validation selection and ImageNetV2 re-test) and its selection lock LOSSK-001S |
+| COORD-007 | coordinator | done | claude-orient-20261122-a | LOSSK-001, LOSSK-001S, REVIEW-016, COORD-006 | Add LOSSK-001 (w/k re-tune of the sparse head) to the shared status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up |
+| REVIEW-017 | reviewer | done | reviewer-20261128-a | — | Independent review of COORD-007 (LOSSK-001 added to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up) |
+| COORD-008 | coordinator | done | claude-orient-20261122-a | COORD-007, REVIEW-017 | Wording fixes to COORD-007's status page and draft from the cross-review of REVIEW-017 |
 
 ## Submitted evidence
 
@@ -100,3 +106,9 @@ Snapshot only. Run `py ai_harness/harness.py status` for current state.
 - **COORD-005 (done)**: `ai_harness/artifacts/COORD-005/task.json`, `ai_harness/artifacts/COORD-004/status.md`, `ai_harness/artifacts/WRITE-001/report_draft.md`, `ai_harness/DECISIONS.md`, `ai_harness/RESEARCH_STATUS.md`
 - **REVIEW-015 (done)**: `ai_harness/artifacts/REVIEW-015/task.json`, `ai_harness/artifacts/REVIEW-015/report.md`, `ai_harness/artifacts/REVIEW-015/check_numbers.py`
 - **COORD-006 (done)**: `ai_harness/artifacts/COORD-006/task.json`, `ai_harness/artifacts/COORD-004/status.md`, `ai_harness/artifacts/WRITE-001/report_draft.md`, `ai_harness/DECISIONS.md`, `ai_harness/RESEARCH_STATUS.md`
+- **LOSSK-001 (done)**: `ai_harness/artifacts/LOSSK-001/task.json`, `ai_harness/artifacts/LOSSK-001/report.md`, `ai_harness/artifacts/LOSSK-001/analyze_val.py`, `ai_harness/artifacts/LOSSK-001/analysis_val.md`, `ai_harness/artifacts/LOSSK-001/analysis_val.json`, `ai_harness/artifacts/LOSSK-001/selected.json`, `ai_harness/artifacts/LOSSK-001/analyze.py`, `ai_harness/artifacts/LOSSK-001/analysis.md`, `ai_harness/artifacts/LOSSK-001/analysis.json`, `ai_harness/artifacts/LOSSK-001/val_log.txt`, `ai_harness/artifacts/LOSSK-001/test_log.txt`, `src/run_losskcheck.py`, `runs/LOSSK-001/results.csv`
+- **LOSSK-001S (done)**: `ai_harness/artifacts/LOSSK-001S/selected.json`, `ai_harness/artifacts/LOSSK-001S/analysis_val.md`, `ai_harness/artifacts/LOSSK-001S/analysis_val.json`, `ai_harness/artifacts/LOSSK-001S/analyze_val.py`, `ai_harness/artifacts/LOSSK-001S/task.json`
+- **REVIEW-016 (done)**: `ai_harness/artifacts/REVIEW-016/report.md`, `ai_harness/artifacts/REVIEW-016/check_numbers.py`, `ai_harness/artifacts/REVIEW-016/task.json`
+- **COORD-007 (done)**: `ai_harness/artifacts/COORD-004/status.md`, `ai_harness/artifacts/WRITE-001/report_draft.md`, `ai_harness/DECISIONS.md`, `ai_harness/RESEARCH_STATUS.md`, `ai_harness/artifacts/COORD-007/task.json`, `ai_harness/artifacts/COORD-007/report.md`, `ai_harness/artifacts/COORD-007/evidence/settings_val.json`, `ai_harness/artifacts/COORD-007/evidence/settings_test.json`
+- **REVIEW-017 (done)**: `ai_harness/artifacts/REVIEW-017/report.md`, `ai_harness/artifacts/REVIEW-017/check_numbers.py`, `ai_harness/artifacts/REVIEW-017/task.json`
+- **COORD-008 (done)**: `ai_harness/artifacts/COORD-004/status.md`, `ai_harness/artifacts/WRITE-001/report_draft.md`, `ai_harness/artifacts/COORD-008/task.json`
