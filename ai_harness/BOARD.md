@@ -1,6 +1,6 @@
 # Research task board
 
-Generated: 2026-11-29T05:01:26+00:00
+Generated: 2026-11-30T01:42:21+00:00
 
 Snapshot only. Run `py ai_harness/harness.py status` for current state.
 
@@ -60,6 +60,11 @@ Snapshot only. Run `py ai_harness/harness.py status` for current state.
 | COORD-007 | coordinator | done | claude-orient-20261122-a | LOSSK-001, LOSSK-001S, REVIEW-016, COORD-006 | Add LOSSK-001 (w/k re-tune of the sparse head) to the shared status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up |
 | REVIEW-017 | reviewer | done | reviewer-20261128-a | — | Independent review of COORD-007 (LOSSK-001 added to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up) |
 | COORD-008 | coordinator | done | claude-orient-20261122-a | COORD-007, REVIEW-017 | Wording fixes to COORD-007's status page and draft from the cross-review of REVIEW-017 |
+| FAIR-001 | engineer | done | claude-orient-20261122-a | — | Fairness check: equal extra tuning for the linear and dense heads (and w 10 for the sparse head), validation first; ImageNetV2 re-test only for heads whose setting changes |
+| FAIR-001S | engineer | done | claude-orient-20261122-a | — | Selection lock for FAIR-001 phase B (copy of the phase-A selection, submitted before any ImageNetV2 run) |
+| REVIEW-018 | reviewer | done | reviewer-20261130-a | — | Independent review of FAIR-001 (fairness check: comparable tuning for linear and dense, w 10 for sparse; ImageNetV2 re-test) and its selection lock FAIR-001S |
+| COORD-009 | coordinator | done | claude-orient-20261122-a | — | Add FAIR-001 (fairness check) to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up |
+| REVIEW-019 | reviewer | done | reviewer-20261130-c | — | Independent review of COORD-009 (FAIR-001 added to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up) |
 
 ## Submitted evidence
 
@@ -112,3 +117,8 @@ Snapshot only. Run `py ai_harness/harness.py status` for current state.
 - **COORD-007 (done)**: `ai_harness/artifacts/COORD-004/status.md`, `ai_harness/artifacts/WRITE-001/report_draft.md`, `ai_harness/DECISIONS.md`, `ai_harness/RESEARCH_STATUS.md`, `ai_harness/artifacts/COORD-007/task.json`, `ai_harness/artifacts/COORD-007/report.md`, `ai_harness/artifacts/COORD-007/evidence/settings_val.json`, `ai_harness/artifacts/COORD-007/evidence/settings_test.json`
 - **REVIEW-017 (done)**: `ai_harness/artifacts/REVIEW-017/report.md`, `ai_harness/artifacts/REVIEW-017/check_numbers.py`, `ai_harness/artifacts/REVIEW-017/task.json`
 - **COORD-008 (done)**: `ai_harness/artifacts/COORD-004/status.md`, `ai_harness/artifacts/WRITE-001/report_draft.md`, `ai_harness/artifacts/COORD-008/task.json`
+- **FAIR-001 (done)**: `ai_harness/artifacts/FAIR-001/task.json`, `ai_harness/artifacts/FAIR-001/report.md`, `ai_harness/artifacts/FAIR-001/analyze_val.py`, `ai_harness/artifacts/FAIR-001/analysis_val.md`, `ai_harness/artifacts/FAIR-001/analysis_val.json`, `ai_harness/artifacts/FAIR-001/selected.json`, `ai_harness/artifacts/FAIR-001/analyze.py`, `ai_harness/artifacts/FAIR-001/analysis.md`, `ai_harness/artifacts/FAIR-001/analysis.json`, `ai_harness/artifacts/FAIR-001/val_log.txt`, `ai_harness/artifacts/FAIR-001/test_log.txt`, `ai_harness/artifacts/FAIR-001/evidence/sanity.json`, `ai_harness/artifacts/FAIR-001/evidence/settings_val.json`, `ai_harness/artifacts/FAIR-001/evidence/settings_test.json`, `src/run_fairness.py`, `runs/FAIR-001/results.csv`
+- **FAIR-001S (done)**: `ai_harness/artifacts/FAIR-001S/task.json`, `ai_harness/artifacts/FAIR-001S/selected.json`, `ai_harness/artifacts/FAIR-001S/analysis_val.md`, `ai_harness/artifacts/FAIR-001S/analysis_val.json`, `ai_harness/artifacts/FAIR-001S/analyze_val.py`
+- **REVIEW-018 (done)**: `ai_harness/artifacts/REVIEW-018/task.json`, `ai_harness/artifacts/REVIEW-018/report.md`, `ai_harness/artifacts/REVIEW-018/check_numbers.py`
+- **COORD-009 (done)**: `ai_harness/artifacts/COORD-009/task.json`, `ai_harness/artifacts/COORD-009/report.md`, `ai_harness/artifacts/COORD-009/posthoc.py`, `ai_harness/artifacts/COORD-009/posthoc.md`, `ai_harness/artifacts/COORD-004/status.md`, `ai_harness/artifacts/WRITE-001/report_draft.md`, `ai_harness/DECISIONS.md`, `ai_harness/RESEARCH_STATUS.md`
+- **REVIEW-019 (done)**: `ai_harness/artifacts/REVIEW-019/task.json`, `ai_harness/artifacts/REVIEW-019/report.md`, `ai_harness/artifacts/REVIEW-019/check_numbers.py`

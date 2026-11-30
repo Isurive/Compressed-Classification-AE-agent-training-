@@ -1,8 +1,30 @@
 # Research handoff and next actions
 
-Updated: 2026-11-28 (COORD-007); the 2026-11-27 update is from COORD-005, with wording fixes in COORD-006. This is the coordinator's readable handoff; use `py ai_harness/harness.py status` for live task states. Reviewed research memos are not experimental results or finalized user decisions.
+Updated: 2026-11-30 (COORD-009); the 2026-11-28 update is from COORD-007 and COORD-008, the 2026-11-27 update from COORD-005, with wording fixes in COORD-006. This is the coordinator's readable handoff; use `py ai_harness/harness.py status` for live task states. Reviewed research memos are not experimental results or finalized user decisions.
 
-## Update 2026-11-28: sparse head's loss weight and k re-tuned
+## Update 2026-11-30: fairness check done; the sparse head's edge over linear does not survive
+
+**Start here:** as on 2026-11-26 below. [COORD-004/status.md](artifacts/COORD-004/status.md) is now at revision 6 (new B7), and the draft write-up [WRITE-001/report_draft.md](artifacts/WRITE-001/report_draft.md) at revision 7 (new section 7.6).
+
+**Accepted since 2026-11-28** (each reviewed by a different agent; REVIEW-018 was cross-reviewed by `reviewer-20261130-b`):
+
+| Task | What | Review |
+| --- | --- | --- |
+| FAIR-001S | Selection lock for FAIR-001, submitted before any ImageNetV2 run | REVIEW-018 |
+| FAIR-001 | Fairness check: comparable extra tuning for linear (lr × weight decay) and dense (reconstruction weight), sparse w 10 (pre-registered; validation selection, then ImageNetV2 seeds 45–51 for the heads that switched) | REVIEW-018 |
+| COORD-009 | This update (status page B7, DECISIONS.md, this file, draft section 7.6) | REVIEW-019 (first verdict revise, wording and one sign; revision 1 re-reviewed: see ledger) |
+
+**Headline from FAIR-001 (measured; qualifiers in COORD-004/status.md B7):**
+- **Adopted on validation:** linear weight decay 1e-3 (was 1e-4); dense reconstruction weight 10 (was 1); sparse keeps w 3, k 512.
+- **ImageNetV2:** sparse − linear **−0.20 pp** [−0.48, +0.08] (not detected); sparse − dense −0.39 pp (detected, below tolerance; lopsided, since dense moved to w 10 and sparse did not).
+- **Reading:** LOSSK-001's +0.60 pp lead over linear came from unequal tuning (inference); the head conclusion is again sparse ≈ linear, and sparsity adds nothing detectable over dense at equal reconstruction weight (validation, w 1–10). Holds for weights up to 10.
+- **Post-hoc (exploratory):** the M4096 head (never re-tuned) is −0.15 pp against the re-tuned linear head.
+
+**Next:** roadmap step 3 is finished. Team decisions in the draft are unchanged; before step 4 (bigger backbones) the team should decide its framing.
+
+**Not yet started:** REPRO-001, REVIEW-001, SYNTH-001, LIT-002. WD-001A is still an empty pending entry; ignore it.
+
+## Update 2026-11-28: sparse head's loss weight and k re-tuned (historical; see the 2026-11-30 update)
 
 **Start here:** as on 2026-11-26 below. [COORD-004/status.md](artifacts/COORD-004/status.md) is now at revision 4 (new B6), and the draft write-up [WRITE-001/report_draft.md](artifacts/WRITE-001/report_draft.md) at revision 5 (new section 7.5).
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-11-29T05:01:26+00:00",
+  "generated_at": "2026-11-30T01:42:21+00:00",
   "project_root": "C:\\Users\\ericw\\OneDrive\\Documents\\AI 360 (DeepLearning\\Final Project",
   "tasks": [
     {
@@ -2834,6 +2834,320 @@
       "created": "2026-11-29T04:58:34+00:00",
       "updated": "2026-11-29T05:00:59+00:00",
       "stale": false
+    },
+    {
+      "id": "FAIR-001",
+      "spec": {
+        "id": "FAIR-001",
+        "title": "Fairness check: equal extra tuning for the linear and dense heads (and w 10 for the sparse head), validation first; ImageNetV2 re-test only for heads whose setting changes",
+        "role": "engineer",
+        "description": "User approved (2026-11-29, 'Yes, run it', answering 'Run the fairness check next?' after WORK_SUMMARY.md section 7 proposed it). Pre-registered before any run. QUESTION: LOSSK-001 found the sparse M2048 head with reconstruction weight w 3 (k 512) beats linear by +0.60 pp on ImageNetV2 (K2, detected, below 1 pp), but only the sparse head received the extra 12-config w/k re-tune (REVIEW-016: the gap 'likely overstates' the dictionary's contribution). This task gives the linear and dense heads a comparable extra tuning round on the same validation cells, and extends the sparse grid to w 10 (LOSSK-001 'w edge' flag). ARMS (all 20 epochs, batch 128, constant Adam lr, per-epoch reseeding, Xavier fc, best.pt by validation top-1 then lower CE, cached GRID-001 features, same pool splits): (L) linear head, CE only, coupled Adam weight decay: lr {1e-3, 3e-4, 1e-4} x wd {0, 1e-5, 1e-4, 1e-3, 1e-2} = 15 configs; the 3 wd-1e-4 configs are LR-002's existing runs (runs/LR-002/linear/lr*/), so 12 configs are new; baseline bL = (lr 3e-4, wd 1e-4), the RETEST-001 setting. (D) dense M2048 head (k = M = 2048), He encoder, lr 1e-4, loss w * feature MSE + CE (dependency 0, coherence 0): w {0.1, 0.3, 1, 3, 10} = 5 configs; w 1 is LR-002's existing runs (runs/LR-002/dense-M2048/lr1e-4/), so 4 are new; baseline bD = w 1, the RETEST-001 setting. (S) sparse M2048 head, lr 1e-4, same loss: w 10 x k {256, 512, 1024} = 3 new configs, added to LOSSK-001's 12 (runs/LOSSK-001/val/) for a 15-config grid; baseline bS = w3_k512, the LOSSK-001 adopted setting. CELLS: seeds 42, 43, 44 x levels source and L090 (6 cells, as LR-002/LOSSK-001). New runs: (12 + 4 + 3) x 6 = 114, plus 2 sanity runs (below) = 116 runs, about 55 min on the laptop. VALIDATION ONLY in phase A: no ImageNetV2 or other test evaluation. New wrapper src/run_fairness.py (full per-epoch history in done.json; last.pt deleted), reusing run_grid.py (train_linear with its LR/EPOCHS globals set at call time, as run_lrcheck2.py) and sparse_workflow.py unchanged; user src/ files and earlier runs unchanged (earlier runs read only). PRE-DECLARED ANALYSIS, per arm (metric: validation top-1 of the selected epoch; 6 cells, paired by cell): (1) c*_h = the config with the highest mean validation top-1 over the 6 cells, ties by lower mean validation CE. (2) Switch rule (as LR-001/LR-002/LOSSK-001): adopt c*_h only if c*_h != b_h, mean(A(c*_h) - A(b_h)) >= 0.30 pp and positive in >= 5/6 cells; otherwise keep b_h. (3) Flags (reported, do not change selection): L: 'lr edge' if the adopted lr is 1e-3 or 1e-4, 'wd edge' if the adopted wd is 0 or 1e-2 (0 is a natural boundary, reported anyway); D: 'w edge' if the adopted w is 0.1 or 10; S: 'w edge' if adopted w is 0.1 or 10, 'k edge' if adopted k is 256 or 1024; any arm: 'budget binds' if the median best epoch of the adopted config is >= 19. (4) Every config vs its arm baseline descriptively (mean, sd, paired-t 95% CI df 5, sign count) and marginal means. (5) Sanity: linear (lr 3e-4, wd 1e-4) source seed 42 and dense w 1 source seed 42 are retrained by the new wrapper and must reproduce LR-002 exactly (val top-1, best epoch, val CE, split digest); one split digest per seed across all arms. (6) Instability count (dictionary heads: training loss rises > 5% between consecutive epochs). (7) EXPLORATORY (validation, same cells used for selection, so optimistic and more so for larger grids): adopted sparse - adopted linear and adopted sparse - adopted dense on the 6 cells. PHASE B (selection recorded in selected.json and locked in a separate submitted task FAIR-001S before any test run, as WD-001S/LOSSK-001S): for each arm whose adopted config differs from its baseline, train the adopted config on seeds 45-51 x levels source/L080/L090 (21 runs per switched arm) and score ImageNetV2-source top-1 once per run (training-level score recorded, exploratory). An arm that keeps its baseline reuses its existing test runs (linear and dense: RETEST-001; sparse: LOSSK-001 phase B). If no arm switches, no test data are touched. CONFIRMATORY FAMILY (2 tests; pooled over the 3 levels as the per-seed mean of per-level differences, paired by seed, n = 7, df 6, t = 2.447, Holm over the 2): F1 adopted sparse - adopted linear; F2 adopted sparse - adopted dense. If no arm switches, F1 and F2 equal LOSSK-001's K2 (+0.60) and its exploratory sparse - dense (+0.67), both already known; they are reported again with the note that equal tuning did not change any selection, and F2 is still labeled as computed from already-known results. Detected = CI excludes 0; meaningful = detected and |mean| >= tolerance; tolerance not finalized, so report at 1.0 pp and 0.5 pp, and state where the CI's lower end lies. Pre-declared reading: F1 detected positive -> 'the sparse head beats the linear head after comparable tuning' (with its tolerance readings); F1 not detected -> 'the sparse-over-linear gap does not survive comparable tuning; the head conclusion returns to sparse ~ linear'; same for F2 vs dense. DISCLOSURES: tuning budgets are comparable, not identical (counted configs: sparse 3 lrs in LR-002 + 15 w/k; linear 4 lrs in LR-002 + 15 lr/wd; dense 3 lrs in LR-002 + 5 w); the sparse head's lr and the dense head's lr stay at 1e-4 (not jointly re-tuned with w); the linear head has no reconstruction loss, so its extra tuning is lr x weight decay, a different kind of knob; comparison runs' test results are already known; ImageNetV2 has been reused many times; dense k = M has no k to tune.",
+        "depends_on": [],
+        "write_paths": [
+          "src/run_fairness.py",
+          "runs/FAIR-001",
+          "ai_harness/artifacts/FAIR-001"
+        ],
+        "acceptance": [
+          "task.json and ledger add predate the first run",
+          "No test data touched in phase A (and none at all unless an arm switches)",
+          "114/114 new validation runs plus 2 sanity runs with 20-epoch histories; sanity runs reproduce LR-002; one split digest per seed",
+          "Report applies the switch rule and flags per arm first; F1/F2 with Holm and both tolerance readings; exploratory labeled; disclosures stated",
+          "User src/ unchanged; harness.py check passes"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/FAIR-001/task.json",
+          "sha256": "f7c97612e08f992505fb26662a193d97841ec50cb1802492f0d35d71b2e23452",
+          "bytes": 6322
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/report.md",
+          "sha256": "423be54a7e775bc4a8da862a5f961896ec70d787631223c51c304b0ee389410c",
+          "bytes": 12486
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/analyze_val.py",
+          "sha256": "9e937d75383a13e6b9746fb234b409c742fb8b09f76d98c4986e7f1b7b4843a7",
+          "bytes": 12792
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/analysis_val.md",
+          "sha256": "fa5dae2149be0dc57a549a1dfb8093208fa90a30862463552bc5cba035dd8690",
+          "bytes": 5983
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/analysis_val.json",
+          "sha256": "f07c8234e029425a0600b6c46b42ad8ef0ba9c68319c171b1fd9e444b8e17a31",
+          "bytes": 28164
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/selected.json",
+          "sha256": "74835e3265136e2ccb3d29dbf158603a89823038abf8322cc131232349de6c74",
+          "bytes": 1829
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/analyze.py",
+          "sha256": "a225986e85a53ac7547d2f3503e23c2c66d0fc2b0a1bc605e8050b307d4fa35b",
+          "bytes": 10421
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/analysis.md",
+          "sha256": "292faea407628da9cbd04012d36844da936c6ff7819d5e1c4b7dcc8f6576f183",
+          "bytes": 3247
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/analysis.json",
+          "sha256": "37d045a3ea893767ab4ab15f44a1c85968ae2622480c8295bf80e46ed24e4ff6",
+          "bytes": 15643
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/val_log.txt",
+          "sha256": "e2bff7217981b05ee162b277e670fa3fd01b5d30c849d5d93fb53306b076a799",
+          "bytes": 415929
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/test_log.txt",
+          "sha256": "dd9a98dfd6212bf9f06bd06bc15b908eb53aafeda005aa0cc736fb50ec5de2c4",
+          "bytes": 206285
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/evidence/sanity.json",
+          "sha256": "7b9783c33f8e5af4622a5be553cd9a1485d90ab59d5deda0e646b1243f3fa706",
+          "bytes": 993
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/evidence/settings_val.json",
+          "sha256": "c797d0b78f99086bd4330ec39f0f6b81aa9527747a7a5e28af403b5ada3152fa",
+          "bytes": 4286
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001/evidence/settings_test.json",
+          "sha256": "27a9267e885f6ff2ca566bf0f92ab57a371320f186300d183430dda28314c0f5",
+          "bytes": 2293
+        },
+        {
+          "path": "src/run_fairness.py",
+          "sha256": "ea313559cb120f373b05ed157859a598dbf3d100e2633a0c0badf6ebc4f77a73",
+          "bytes": 9438
+        },
+        {
+          "path": "runs/FAIR-001/results.csv",
+          "sha256": "05e1005e14f79d50a4facedc0082823698e143fb48d2cb3401d33cefdff95665",
+          "bytes": 17179
+        }
+      ],
+      "summary": "Fairness check. Phase A (114 val runs): linear switches to wd 1e-3 (+0.85), dense to w 10 (+1.02, w edge), sparse keeps w3_k512 (w10 +0.26 < 0.30). Phase B ImageNetV2 (42 runs): F1 sparse - linear -0.20 [-0.48,+0.08] not detected; F2 sparse - dense -0.39 [-0.48,-0.30] detected (dense better), asymmetric due to the switch bar. Sparse-over-linear gap does not survive comparable tuning.",
+      "created": "2026-11-29T09:10:05+00:00",
+      "updated": "2026-11-30T01:19:19+00:00",
+      "stale": false
+    },
+    {
+      "id": "FAIR-001S",
+      "spec": {
+        "id": "FAIR-001S",
+        "title": "Selection lock for FAIR-001 phase B (copy of the phase-A selection, submitted before any ImageNetV2 run)",
+        "role": "engineer",
+        "description": "Pre-registered in FAIR-001 task.json: 'selection recorded in selected.json and locked in a separate submitted task FAIR-001S before any test run'. Phase A (114 new validation-only runs, plus 2 sanity runs identical to LR-002; interrupted once by a PC shutdown after 84 runs, the one partial run deleted and retrained) finished; analyze_val.py applied the pre-declared rules per arm. linear: c* = lr3e-4_wd1e-3, +0.85 pp [+0.77, +0.92] over lr3e-4_wd1e-4, 6/6 cells, switch rule met, no flags. dense: c* = w10, +1.02 pp [+0.80, +1.25] over w1, 6/6, switch rule met, flag 'w edge'. sparse: c* = w10_k512, +0.26 pp [+0.11, +0.41] over w3_k512, 5/6, below the 0.30 pp bar, so w3_k512 is kept. Phase B therefore runs for linear and dense (42 runs). This task holds byte copies of FAIR-001's selected.json, analysis_val.md/json and analyze_val.py so their hashes are fixed in the ledger before phase B starts. No test data touched.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/FAIR-001S"
+        ],
+        "acceptance": [
+          "Files are byte copies of FAIR-001's phase-A outputs",
+          "Submitted before the first phase-B run (runs/FAIR-001/results.csv absent at submit time)",
+          "selected.json matches the pre-declared rules applied to the phase-A runs"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/FAIR-001S/task.json",
+          "sha256": "bbc752beb510d71a09f6901b8a81c2d769cc293746862e7e2a616d5456637019",
+          "bytes": 1412
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001S/selected.json",
+          "sha256": "74835e3265136e2ccb3d29dbf158603a89823038abf8322cc131232349de6c74",
+          "bytes": 1829
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001S/analysis_val.md",
+          "sha256": "fa5dae2149be0dc57a549a1dfb8093208fa90a30862463552bc5cba035dd8690",
+          "bytes": 5983
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001S/analysis_val.json",
+          "sha256": "f07c8234e029425a0600b6c46b42ad8ef0ba9c68319c171b1fd9e444b8e17a31",
+          "bytes": 28164
+        },
+        {
+          "path": "ai_harness/artifacts/FAIR-001S/analyze_val.py",
+          "sha256": "9e937d75383a13e6b9746fb234b409c742fb8b09f76d98c4986e7f1b7b4843a7",
+          "bytes": 12792
+        }
+      ],
+      "summary": "Selection lock for FAIR-001 phase B: linear -> lr3e-4_wd1e-3, dense -> w10 (w edge), sparse keeps w3_k512. Submitted before any ImageNetV2 run.",
+      "created": "2026-11-30T00:42:18+00:00",
+      "updated": "2026-11-30T01:19:18+00:00",
+      "stale": false
+    },
+    {
+      "id": "REVIEW-018",
+      "spec": {
+        "id": "REVIEW-018",
+        "title": "Independent review of FAIR-001 (fairness check: comparable tuning for linear and dense, w 10 for sparse; ImageNetV2 re-test) and its selection lock FAIR-001S",
+        "role": "reviewer",
+        "description": "Submit-then-independent-review protocol. Check: (1) timing: FAIR-001 task.json and ledger add predate the first run; analyze_val.py and analyze.py were saved while phase A ran (report section 5 discloses one or two phase-A done.json files existed then; judge it); the FAIR-001S submit precedes runs/FAIR-001/settings_test.json and the first phase-B run; the phase-A interruption and resume (report section 5) are handled correctly (one partial run deleted and retrained; no duplicate or missing runs). (2) FAIR-001S files are byte-identical to FAIR-001's selected.json, analysis_val.md/json, analyze_val.py. (3) analyze_val.py and analyze.py implement the pre-registered rules exactly (per-arm baselines, c*, switch rule, flags, sanity vs LR-002, reuse of LR-002/LOSSK-001/RETEST-001 runs, 2-test family with Holm, tolerances 1.0 and 0.5 pp). (4) Independently recompute, without importing the task's scripts: the per-arm phase-A selections from the done.json files (runs/FAIR-001/val, runs/LR-002, runs/LOSSK-001/val); F1 and F2 (mean, CI, Holm) from runs/FAIR-001/results.csv, runs/RETEST-001/results.csv and runs/LOSSK-001/results.csv; spot-check the exploratory numbers and the same-w sparse vs dense validation table. (5) No test data touched in phase A; user src/ files unchanged (git status/diff of src/); src/run_fairness.py does what the report says (linear weight decay via run_grid.train_linear cfg; dictionary weights via Settings). (6) Judge whether the report's readings and caveats are adequate, especially: the claim that the LOSSK-001 sparse-over-linear gap is superseded; the asymmetry caveat on F2 (sparse kept w 3 by the 0.30 pp bar while sparse w 10 equals dense w 10 on validation); the w-edge flags; and comparable-not-identical budgets. Read-only outside this folder; no training or GPU. Record a verdict on FAIR-001S and on FAIR-001.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/REVIEW-018"
+        ],
+        "acceptance": [
+          "Verdicts on FAIR-001S and FAIR-001 recorded with notes citing the checks",
+          "Selections and F1/F2 independently recomputed",
+          "Timing and the interruption verified"
+        ]
+      },
+      "state": "done",
+      "owner": "reviewer-20261130-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/REVIEW-018/task.json",
+          "sha256": "434b43b79b4bfa61d6473d756cf7430999b37e49ca2c62dae57c8f3a8dba43d3",
+          "bytes": 2342
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-018/report.md",
+          "sha256": "5f9ea3abb404bf1da56a8bcc8f6d5887230ea749906cdde0f48ec18dbb8eaa58",
+          "bytes": 18485
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-018/check_numbers.py",
+          "sha256": "fa38a26b2ef0388faa17f4d19c216096f4278a920301f2578090f44d1e676507",
+          "bytes": 22726
+        }
+      ],
+      "summary": "Independent review of FAIR-001 and FAIR-001S: both accepted, no blocking findings. Timing, lock (byte-identical, before any test file) and interruption (84 runs, one partial run recreated, 114 unique) verified. Stdlib recompute matches: selections linear wd1e-3 +0.847, dense w10 +1.023 (w edge), sparse keeps w3_k512 (+0.260 < 0.30); F1 -0.202 [-0.479,+0.075] Holm 0.125 not detected; F2 -0.390 [-0.481,-0.300] Holm 9e-5 detected, not meaningful. Superseded claim and F2 asymmetry caveat justified. Optional O-1..O-8 (00:42:54Z typo; add V2 dense-linear +0.19 and w-edge-vs-linear caveat; CI ends vs tolerances).",
+      "created": "2026-11-30T01:12:31+00:00",
+      "updated": "2026-11-30T01:23:04+00:00",
+      "stale": false
+    },
+    {
+      "id": "COORD-009",
+      "spec": {
+        "id": "COORD-009",
+        "title": "Add FAIR-001 (fairness check) to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up",
+        "role": "coordinator",
+        "description": "User approved (2026-11-30, 'Yes, update them', answering 'Add FAIR-001 to the shared files and draft?'). FAIR-001 and FAIR-001S were accepted after REVIEW-018 (reviewer-20261130-a), cross-reviewed by reviewer-20261130-b. Integrate them: COORD-004/status.md revision 6 (new B7; notes in B3 and B6 that the sparse-over-linear reading is superseded; C rows; D items; E2d with REVIEW-018's points; F links; revision log); WRITE-001/report_draft.md revision 7 (new section 7.6; sections 6.2, 6.3, 6.4 box, 7.3, 7.5, 8, 9, 10 and Appendix B); DECISIONS.md 'Update, 2026-11-30'; RESEARCH_STATUS.md 'Update 2026-11-30'. Wording requirements from the reviews: REVIEW-018 O-1 (first phase-B run 00:42:54Z), O-4 (add exploratory ImageNetV2 dense w10 - linear wd1e-3 = +0.19 [-0.14, +0.52]; validation best-w contrasts sparse w10 - linear +0.55 and dense w10 - linear +0.53, selection-optimistic; and the 'w <= 10' conditionality of any dictionary-head-vs-linear statement), O-5 (where the CIs lie relative to the tolerances), O-6 (K1 and the K2 measurement stay valid; only the 'sparse beats linear at 0.5 pp' reading is superseded), O-7 (the F2 'dense better' reading is a description of an outcome the pre-registration did not script), O-8 (grid sizes differ); cross-review F-1 (O-4 is required before the 'neither beats linear' sentence enters shared files), F-2 ('tuning-budget artifact' is an inference). ALSO, a coordinator post-hoc computation made at integration, to be labeled as such and checked by the reviewer: RETEST-001's sparse M4096 (w 1, k 1024; its w never re-tuned) - FAIR-001's re-tuned linear = -0.15 pp [-0.41, +0.11], 2/7, and - re-tuned dense = -0.34 [-0.64, -0.04], 2/7 (ImageNetV2-source top-1, pooled over source/L080/L090 as the per-seed mean of per-level differences, paired by seed 45-51, df 6, t 2.447; from runs/RETEST-001/results.csv and runs/FAIR-001/results.csv); this changes B3's and draft 7.3's 'M4096 is the most accurate head' reading. No experiment is run; no earlier number is changed.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/COORD-004/status.md",
+          "ai_harness/artifacts/WRITE-001/report_draft.md",
+          "ai_harness/DECISIONS.md",
+          "ai_harness/RESEARCH_STATUS.md",
+          "ai_harness/artifacts/COORD-009"
+        ],
+        "acceptance": [
+          "Every new number traceable to FAIR-001's analysis files, REVIEW-018, or the labeled post-hoc computation (reproducible by the script in this folder)",
+          "REVIEW-018 O-1/O-4/O-5/O-6 and cross-review F-1/F-2 applied",
+          "No contradiction remains between the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft about sparse vs linear",
+          "harness.py check passes"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/COORD-009/task.json",
+          "sha256": "a29241f94135f5065643d3874f01bae7aaa9bf794a155c1f9c73a2d0866f7ab8",
+          "bytes": 2803
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-009/report.md",
+          "sha256": "7e4c0794c71583f346b490f0da042a8030089b972793b622c04d61565c67ea51",
+          "bytes": 6602
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-009/posthoc.py",
+          "sha256": "442c770f618b9a2e98e7dafd01319bd0ba3248e920f9fbe7c2fe0d6b354dc224",
+          "bytes": 2459
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-009/posthoc.md",
+          "sha256": "e08ad68dca36918d66768ec52d5c439d8c4b274e050cb6f0118d03dca9c40524",
+          "bytes": 561
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-004/status.md",
+          "sha256": "15c0b5eac1bf006adb88765dcc20dca4725aec4e135b3af61f3a223db06af861",
+          "bytes": 46394
+        },
+        {
+          "path": "ai_harness/artifacts/WRITE-001/report_draft.md",
+          "sha256": "c84d53aa4fb1387c1bd0d357a66b964d4589622efc0c570a5d841b0e18c6ffd6",
+          "bytes": 48625
+        },
+        {
+          "path": "ai_harness/DECISIONS.md",
+          "sha256": "5f7dd62b3aa168673d853f009fe1e46cc55fb78e638d10006a6e678d0527e3e7",
+          "bytes": 24110
+        },
+        {
+          "path": "ai_harness/RESEARCH_STATUS.md",
+          "sha256": "2650f95948f287a731611cdb302899790cc56c992c93e2efe50395313c0ddb3f",
+          "bytes": 16522
+        }
+      ],
+      "summary": "Revision 1 after REVIEW-019: B-1 sign fix (M4096 - sparse w3 +0.05), B-2..B-5 wording (7.5 superseded note, section 9 linear wd, 6.4 M4096 post-hoc label, 'no detected benefit' wording), O-1..O-7 applied. No number changed.",
+      "created": "2026-11-30T01:25:44+00:00",
+      "updated": "2026-11-30T01:38:53+00:00",
+      "stale": false
+    },
+    {
+      "id": "REVIEW-019",
+      "spec": {
+        "id": "REVIEW-019",
+        "title": "Independent review of COORD-009 (FAIR-001 added to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up)",
+        "role": "reviewer",
+        "description": "Submit-then-independent-review protocol. Check: (1) every new or changed number in COORD-004/status.md (revision 6), WRITE-001/report_draft.md (revision 7), DECISIONS.md ('Update, 2026-11-30') and RESEARCH_STATUS.md ('Update 2026-11-30') against FAIR-001's analysis.md / analysis_val.md / analysis.json / analysis_val.json, REVIEW-018's report, and COORD-009/posthoc.md; use `git diff` on the four files to see exactly what changed. (2) Re-run COORD-009/posthoc.py and independently recompute its three comparisons from runs/RETEST-001/results.csv and runs/FAIR-001/results.csv without importing it; judge whether it is labeled adequately (post-hoc, exploratory, M4096 not re-tuned) and whether using it to supersede 'M4096 is ahead of linear' is justified. (3) Confirm REVIEW-018's points O-1, O-4, O-5, O-6, O-7, O-8 and the cross-review's F-1 (O-4 required) and F-2 were applied as COORD-009/report.md says. (4) Look for remaining contradictions across the four files and within the draft (sections 2, 6.4, 7.3, 7.4, 7.5, 7.6, 8, 9, 10) about sparse vs linear, sparse vs dense, M4096, the reconstruction weight, and the tolerance readings; and for overclaims (e.g. statements about sparsity beyond w <= 10, or 'tuning artifact' stated as fact). (5) Confirm no earlier number was changed and that superseded readings are marked rather than deleted. Read-only outside this folder; no training or GPU. Record a verdict on COORD-009.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/REVIEW-019"
+        ],
+        "acceptance": [
+          "Verdict on COORD-009 recorded with notes citing the checks",
+          "posthoc numbers independently recomputed",
+          "Contradiction sweep across the four files done"
+        ]
+      },
+      "state": "done",
+      "owner": "reviewer-20261130-c",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/REVIEW-019/task.json",
+          "sha256": "53ae9415ce62c2e964c73924216204ef452cdf7a3840db4d7f20f26000b576ba",
+          "bytes": 1874
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-019/report.md",
+          "sha256": "0a419322964c3d7d5f870914667d579d8dd123ff7c0d9b50019784f3266203c8",
+          "bytes": 14854
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-019/check_numbers.py",
+          "sha256": "24bcb0c7149e30075b2bbd46fa413e3c9ce2e2200c2a3c1bfd772e563e89baa0",
+          "bytes": 6681
+        }
+      ],
+      "summary": "Independent review of COORD-009: revise. posthoc.py reproduces byte-identically; independent stdlib recompute matches (M4096 - linear wd1e-3 -0.15 [-0.41,+0.11] 2/7; M4096 - dense w10 -0.34 [-0.64,-0.04] 2/7; dense w10 - linear +0.19 [-0.14,+0.52] 4/7). All other new numbers match FAIR-001/REVIEW-018; no earlier number changed; older DECISIONS/RESEARCH_STATUS sections marked. Blocking (wording, one sign): B-1 status C MSWEEP row M4096 vs re-tuned w3 sparse is +0.05 not -0.05; B-2 draft 7.5 still says +0.60 counts as better at 0.5 pp (contradicts 6.4); B-3 draft 9 still lists linear wd as not re-tuned and lr held fixed; B-4 draft 6.4 'comparable tuning' for untuned M4096; B-5 validation-only sparse=dense and 'top-k sparsity does not improve accuracy' stated as fact. Optional O-1..O-7 (incl. F-1 validation contrasts missing from draft).",
+      "created": "2026-11-30T01:31:32+00:00",
+      "updated": "2026-11-30T01:41:34+00:00",
+      "stale": false
     }
   ],
   "events": [
@@ -4716,6 +5030,182 @@
       "agent": "reviewer-20261128-c",
       "detail": "Accept. (1) Isolated COORD-008's edits by reversing them and re-hashing: status.md with the D CI order and 'respectively' undone, the header back to 'Revision 3 (COORD-006) is wording only.', and the Revision 5 log line removed gives exactly COORD-007's ledger sha256 2fadb6db...; draft with 6.4, 7.3, the two section 10 phrases and the header undone and the Revision 6 log removed gives exactly 0956680a.... So COORD-008 made only these edits. DECISIONS.md and RESEARCH_STATUS.md are unchanged (hashes still COORD-007's). (2) m-1: status D and draft 6.4 now read +0.30 (linear, K2) and +0.35 (w-1, K1) 'respectively', matching LOSSK-001/analysis.md K1 [+0.35,+0.82] and K2 [+0.30,+0.89]. The other CI pairs (status B6, E2c, RESEARCH_STATUS, DECISIONS) were already in the right order. No number changed: numeric-token multiset of the draft body differs only by '1' (1 pp), '7.5' (section pointer), revision 6 and COORD-008. (3) m-2: section 10 now says 'no 2048-wide head is meaningfully better than the linear classifier at our 1 pp tolerance (see also section 7.5)'. That is consistent with 7.3 (+0.02), 7.4 (WD heads below linear) and 7.5 (+0.60, CI below 1 pp), and the 0.5 pp reading sits in the bullet above. The cosmetic fixes are accurate: 7.3's single parenthetical plus 'Section 7.5 re-tunes that weight.'; 'no dictionary head is more tolerant of compression than the linear head' agrees with 7.3 (L90 dictionary heads lose more) and 7.5 (no detected change). Revision logs record all of it. harness check ok. Non-blocking: in 7.3, 'linear classifier with the reconstruction weight of 1' could be misread as modifying 'linear'; section 10's compression clause has no 'exploratory' qualifier (it never had one, so this was not introduced here).",
       "at": "2026-11-29T05:00:59+00:00"
+    },
+    {
+      "seq": 236,
+      "task": "FAIR-001",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-29T09:10:05+00:00"
+    },
+    {
+      "seq": 237,
+      "task": "FAIR-001",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "engineer",
+      "at": "2026-11-29T09:10:05+00:00"
+    },
+    {
+      "seq": 238,
+      "task": "FAIR-001S",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T00:42:18+00:00"
+    },
+    {
+      "seq": 239,
+      "task": "FAIR-001S",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "engineer",
+      "at": "2026-11-30T00:42:18+00:00"
+    },
+    {
+      "seq": 240,
+      "task": "FAIR-001S",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Selection lock for FAIR-001 phase B: linear -> lr3e-4_wd1e-3, dense -> w10 (w edge), sparse keeps w3_k512. Submitted before any ImageNetV2 run.",
+      "at": "2026-11-30T00:42:18+00:00"
+    },
+    {
+      "seq": 241,
+      "task": "FAIR-001",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Fairness check. Phase A (114 val runs): linear switches to wd 1e-3 (+0.85), dense to w 10 (+1.02, w edge), sparse keeps w3_k512 (w10 +0.26 < 0.30). Phase B ImageNetV2 (42 runs): F1 sparse - linear -0.20 [-0.48,+0.08] not detected; F2 sparse - dense -0.39 [-0.48,-0.30] detected (dense better), asymmetric due to the switch bar. Sparse-over-linear gap does not survive comparable tuning.",
+      "at": "2026-11-30T01:12:31+00:00"
+    },
+    {
+      "seq": 242,
+      "task": "REVIEW-018",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T01:12:31+00:00"
+    },
+    {
+      "seq": 243,
+      "task": "REVIEW-018",
+      "action": "claim",
+      "agent": "reviewer-20261130-a",
+      "detail": "reviewer",
+      "at": "2026-11-30T01:12:57+00:00"
+    },
+    {
+      "seq": 244,
+      "task": "FAIR-001S",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-a",
+      "detail": "REVIEW-018 (check_numbers.py, stdlib, independent of analyze_val.py): 4 lock files byte-identical to FAIR-001 copies; all 5 ledger hashes match. Lock submit 00:42:18Z is after last phase-A run (00:41:58) and phase-A outputs (00:42:03), before settings_test.json (00:42:26), first test-folder file (00:42:32) and first phase-B run / results.csv creation (00:42:54). Recomputed selections from done.json (FAIR-001 val, LR-002, LOSSK-001 val): linear c* lr3e-4_wd1e-3 +0.847 [+0.773,+0.920] 6/6 switch; dense c* w10 +1.023 [+0.799,+1.247] 6/6 switch, w edge; sparse c* w10_k512 +0.260 [+0.112,+0.408] 5/6 < 0.30 keep w3_k512. Matches selected.json incl. flags. No blocking findings.",
+      "at": "2026-11-30T01:19:18+00:00"
+    },
+    {
+      "seq": 245,
+      "task": "FAIR-001",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-a",
+      "detail": "REVIEW-018: timing verified (add 09:10:05Z < first run 09:11:13; analyze_val.py frozen 09:12:50 with 2 phase-A results, analyze.py 09:13:34 with 4, all linear lr1e-3 seed42 non-adoptable; lock before any test file). Interruption OK: 84 runs then 14.6 h gap; partial lr1e-4_wd0/source/seed44 folder fully recreated 00:24:40+; 115 log headers = 114 unique + that one; 114 done.json, no stray best.pt/last.pt. Sanity 2/2 identical incl. all 20 val epochs. Rules implemented exactly; run_fairness.py passes wd via train_linear cfg and dep/coh 0 via Settings; src/ diff empty; harness check ok. Independent recompute matches: F1 -0.202 [-0.479,+0.075] p 0.125 Holm 0.125 not detected; F2 -0.390 [-0.481,-0.300] Holm 9e-5 detected, not meaningful at 1.0/0.5; same-w table, exploratory, compression costs, top-5 match. Superseded claim justified (linear new-old +0.80 > K2 +0.60; F1 CI upper +0.08 < 0.5). F2 asymmetry caveat correct (val sparse w10 - dense w10 +0.02 [-0.08,+0.12]). Non-blocking O-1..O-8: O-1 first phase-B run 00:42:54Z not 00:44:54Z; O-4 add V2 dense w10 - linear +0.19 [-0.14,+0.52] and val best-w dict heads +0.53/+0.55 over linear, and state the w edge conditions the head-vs-linear reading too; O-5 state CI ends vs tolerances. Full review text returned to coordinator for ai_harness/artifacts/REVIEW-018/report.md.",
+      "at": "2026-11-30T01:19:19+00:00"
+    },
+    {
+      "seq": 246,
+      "task": "REVIEW-018",
+      "action": "submit",
+      "agent": "reviewer-20261130-a",
+      "detail": "Independent review of FAIR-001 and FAIR-001S: both accepted, no blocking findings. Timing, lock (byte-identical, before any test file) and interruption (84 runs, one partial run recreated, 114 unique) verified. Stdlib recompute matches: selections linear wd1e-3 +0.847, dense w10 +1.023 (w edge), sparse keeps w3_k512 (+0.260 < 0.30); F1 -0.202 [-0.479,+0.075] Holm 0.125 not detected; F2 -0.390 [-0.481,-0.300] Holm 9e-5 detected, not meaningful. Superseded claim and F2 asymmetry caveat justified. Optional O-1..O-8 (00:42:54Z typo; add V2 dense-linear +0.19 and w-edge-vs-linear caveat; CI ends vs tolerances).",
+      "at": "2026-11-30T01:21:32+00:00"
+    },
+    {
+      "seq": 247,
+      "task": "REVIEW-018",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-b",
+      "detail": "Accept. check_numbers.py runs (stdlib only; analyze*.py are only stat'ed/byte-compared, never imported) and its output reproduces every number in the review: selections (linear wd1e-3 +0.847, dense w10 +1.023, sparse kept w3_k512 +0.260<0.30), same-w table, exploratory, sanity, F1 -0.202 [-0.479,+0.075] Holm p 0.125, F2 -0.390 [-0.481,-0.300] Holm p 0.00009, timing (FAIR-001 add 68 s before first run; FAIR-001S submit 00:42:18 before settings_test 00:42:26 and first test run 00:42:54; 84/114 then 1 partial retrained, 115 headers/114 unique). All six task checks covered. My own raw spot checks match: phase-A means linear lr3e-4_wd1e-3 61.143 vs LR-002 60.297 (paired +0.847 [+0.773,+0.920] 6/6), dense w10 61.673, sparse w3_k512 61.433, w10_k512 61.693; F1/F2/K2/linear new-old from results.csv identical; src/ git diff empty. Verdicts and O-1..O-8 sound; nothing should have been blocking. F-1 (minor, integration condition): O-4 should be required before the 'neither is detectably better than linear at our tolerances' sentence enters shared status/draft: the validation best-w sparse w10_k512 - linear contrast (+0.55 [+0.27,+0.83], 6/6) would itself meet the pre-registered 'detected and >=0.5 pp' definition, so the sentence is untested on ImageNetV2 for sparse w10 and selection-optimistically contradicted on validation; reword as conditional. F-2 (minor): 'superseded / tuning-budget artifact' is inference; keep K1 and the K2 measurement valid as O-6 says. F-3 (info): report's phase-A 'lr-1e-4 linear median epoch 20' budget claim not independently checked by REVIEW-018; immaterial (not adopted).",
+      "at": "2026-11-30T01:23:04+00:00"
+    },
+    {
+      "seq": 248,
+      "task": "COORD-009",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T01:25:44+00:00"
+    },
+    {
+      "seq": 249,
+      "task": "COORD-009",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "coordinator",
+      "at": "2026-11-30T01:25:44+00:00"
+    },
+    {
+      "seq": 250,
+      "task": "COORD-009",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "FAIR-001 added: status page rev 6 (B7, E2d), draft rev 7 (section 7.6, conclusion rewritten), DECISIONS 'Update, 2026-11-30', RESEARCH_STATUS. Sparse-over-linear and M4096-over-linear readings superseded as head comparisons; post-hoc M4096 comparison labeled exploratory.",
+      "at": "2026-11-30T01:31:31+00:00"
+    },
+    {
+      "seq": 251,
+      "task": "REVIEW-019",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T01:31:32+00:00"
+    },
+    {
+      "seq": 252,
+      "task": "REVIEW-019",
+      "action": "claim",
+      "agent": "reviewer-20261130-c",
+      "detail": "reviewer",
+      "at": "2026-11-30T01:31:46+00:00"
+    },
+    {
+      "seq": 253,
+      "task": "COORD-009",
+      "action": "review-revise",
+      "agent": "reviewer-20261130-c",
+      "detail": "REVIEW-019 (check_numbers.py, stdlib, does not import posthoc.py; heads chosen by CSV columns; t 2.4469 from own incomplete beta): posthoc.py re-run reproduces posthoc.md byte-identically; independent recompute matches: M4096 - linear wd1e-3 -0.15 [-0.41,+0.11] 2/7; M4096 - dense w10 -0.34 [-0.64,-0.04] 2/7; dense w10 - linear +0.19 [-0.14,+0.52] 4/7; split digests equal across all 7 heads; M4096 done.json confirms w 1, k 1024. All other new numbers in the four files match FAIR-001 analysis files / REVIEW-018. No earlier number changed; DECISIONS/RESEARCH_STATUS older sections marked. Blocking (wording/one sign): B-1 status.md C MSWEEP row 'against the re-tuned w-3 sparse M2048 head it is -0.05' has the wrong sign (M4096 - sparse w3 = +0.05 [-0.20,+0.30]); B-2 draft 7.5 'Against linear' bullet still says it would count as better at 0.5 pp citing 6.4, which now says the opposite; mark superseded; B-3 draft 9 'Settings not re-tuned' lead still lists linear weight decay and says lr held fixed (linear lr was in FAIR-001's grid); B-4 draft 6.4 box 'does not survive comparable tuning' for M4096, which had no comparable tuning (COORD-009's own label: unequal); B-5 validation-only sparse=dense stated as fact (draft 7.6 bold 'are the same', RESEARCH_STATUS 'sparsity adds nothing over dense'; 'top-k sparsity does not improve accuracy' in DECISIONS and draft 10 without 'no detected'/M2048 qualifiers). Optional O-1..O-7 in report.",
+      "at": "2026-11-30T01:34:56+00:00"
+    },
+    {
+      "seq": 254,
+      "task": "REVIEW-019",
+      "action": "submit",
+      "agent": "reviewer-20261130-c",
+      "detail": "Independent review of COORD-009: revise. posthoc.py reproduces byte-identically; independent stdlib recompute matches (M4096 - linear wd1e-3 -0.15 [-0.41,+0.11] 2/7; M4096 - dense w10 -0.34 [-0.64,-0.04] 2/7; dense w10 - linear +0.19 [-0.14,+0.52] 4/7). All other new numbers match FAIR-001/REVIEW-018; no earlier number changed; older DECISIONS/RESEARCH_STATUS sections marked. Blocking (wording, one sign): B-1 status C MSWEEP row M4096 vs re-tuned w3 sparse is +0.05 not -0.05; B-2 draft 7.5 still says +0.60 counts as better at 0.5 pp (contradicts 6.4); B-3 draft 9 still lists linear wd as not re-tuned and lr held fixed; B-4 draft 6.4 'comparable tuning' for untuned M4096; B-5 validation-only sparse=dense and 'top-k sparsity does not improve accuracy' stated as fact. Optional O-1..O-7 (incl. F-1 validation contrasts missing from draft).",
+      "at": "2026-11-30T01:37:51+00:00"
+    },
+    {
+      "seq": 255,
+      "task": "COORD-009",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Revision 1 after REVIEW-019: B-1 sign fix (M4096 - sparse w3 +0.05), B-2..B-5 wording (7.5 superseded note, section 9 linear wd, 6.4 M4096 post-hoc label, 'no detected benefit' wording), O-1..O-7 applied. No number changed.",
+      "at": "2026-11-30T01:38:18+00:00"
+    },
+    {
+      "seq": 256,
+      "task": "COORD-009",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-c",
+      "detail": "REVIEW-019 re-review of COORD-009 revision 1: accept. B-1 fixed (status C MSWEEP row: M4096 - sparse w3_k512 +0.05 [-0.20,+0.30], no detected difference; matches my recompute). B-2 fixed (draft 7.5 0.5 pp reading marked superseded by 7.6 with -0.20 [-0.48,+0.08]; table row labeled wd 1e-4). B-3 fixed (draft 9 no longer lists linear wd as not re-tuned; dictionary-head lr held fixed, linear lr x wd searched jointly). B-4 fixed (6.4 box: post-hoc, exploratory, M4096 never re-tuned; 'comparable tuning' removed; five findings remain). B-5 fixed (draft 7.6 'match on validation'; DECISIONS and draft 10 'no detected accuracy benefit from top-k sparsity (M 2048...)'; RESEARCH_STATUS 'adds nothing detectable ... (validation, w 1-10)'). O-1..O-7 all applied (7.6 validation contrasts +0.55/+0.53 labeled optimistic; 10 notes sparse w10 untested on V2; 6.1 'main-experiment settings'; B7 'least for dense'; 10 M4096 never re-tuned; 7.3/B3 old linear setting; B3 'among the RETEST-001 heads'). No new contradiction found; all numbers on removed diff lines still present; harness check ok. Trivia, non-blocking: COORD-009 report places O-2 in draft 6.2, it is in 6.1.",
+      "at": "2026-11-30T01:38:53+00:00"
+    },
+    {
+      "seq": 257,
+      "task": "REVIEW-019",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-d",
+      "detail": "Cross-review of REVIEW-019: accept. check_numbers.py runs (stdlib, t 2.4469 own beta), does not import posthoc.py, reproduces M4096-lin wd1e-3 -0.15 [-0.41,+0.11] 2/7, M4096-dense w10 -0.34 [-0.64,-0.04] 2/7, dense-lin +0.19 [-0.14,+0.52] 4/7, M4096-sparse w3 +0.05 [-0.20,+0.30] 3/7, F1 -0.20, F2 -0.39, K2 +0.60, +0.80, +1.06, +0.65, +0.63, split digests equal, M4096 done.json w1 k1024. My own throwaway recompute from runs/*/results.csv (filters by run_dir head names, hard-coded t) matches all of these plus sparse-lin L090 -0.43 [-0.78,-0.07], M4096-lin L090 -0.54, costs lin 0.48/1.45, dense 0.76/1.90, sparse 0.66/1.88, head means. B-1..B-5 were real (B-1 sign confirmed numerically; B-2/B-3 confirmed against HEAD text) and are fixed in current files; numbers on all removed diff lines still present; harness check ok. Sweep: no contradiction on sparse vs linear/dense, M4096, w, tolerance. Findings, none blocking: F-1 (low, review accuracy) O-2 mislocated: the 'Main-experiment settings' line (draft line 104) sits under 6.2 (heading line 98; also 6.2 in HEAD), so COORD-009's report is right and the re-review note's 'trivia' (and its '6.1') is wrong. F-2 (low) check_numbers.py docstring/report say heads are chosen by CSV columns not run_dir, but sparse_w3 uses 'w3_k512' in run_dir; harmless (LOSSK test phase has one head, 21 rows). F-3 (advisory) B-5's own suggested wording 'equal/equals the dense head at each w from 1 to 10' (DECISIONS, draft 10, B7) is mildly strong: validation diffs 0.00/0.06/0.02 pp, only w10 has a CI (+0.02 [-0.08,+0.12]); 'within 0.06 pp' would be exact. F-4 (advisory) draft 6.4's level-90 'dictionary heads lose 0.5-0.7 pp more than linear' is vs the old linear setting; vs re-tuned heads it is about 0.43-0.45 pp; consistent with the box's section-7.3 scope but could say so. F-5 (advisory, pre-existing) status D 'still not re-tuned' omits dictionary heads' weight decay, which draft 9 lists. Revise then accept were both sound.",
+      "at": "2026-11-30T01:41:34+00:00"
     }
   ]
 }

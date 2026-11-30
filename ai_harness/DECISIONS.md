@@ -1,8 +1,21 @@
 # Current decisions and unresolved choices
 
-Updated: 2026-11-28 (COORD-007); earlier text from 2026-11-27 (COORD-005, COORD-006), 2026-11-26 (COORD-004), 2026-11-25 (COORD-003) and 2026-11-22 (COORD-001) is kept below as history. Coordinator-owned integration file. Cite the user, a task report, or a measured run when changing a status. A reviewed report is evidence, not automatic user approval of its suggested design.
+Updated: 2026-11-30 (COORD-009); earlier text from 2026-11-28 (COORD-007), 2026-11-27 (COORD-005, COORD-006), 2026-11-26 (COORD-004), 2026-11-25 (COORD-003) and 2026-11-22 (COORD-001) is kept below as history. Coordinator-owned integration file. Cite the user, a task report, or a measured run when changing a status. A reviewed report is evidence, not automatic user approval of its suggested design.
 
-## Update, 2026-11-28 (read this first, then "Update, 2026-11-27" and "Current state, 2026-11-26")
+## Update, 2026-11-30 (read this first, then "Update, 2026-11-28", "Update, 2026-11-27" and "Current state, 2026-11-26")
+
+This section adds to the sections below and supersedes them only for the rows here.
+
+| Item | Status | Provenance |
+| --- | --- | --- |
+| Accepted results | Still [COORD-004/status.md](artifacts/COORD-004/status.md), now at revision 6 (new B7 and E2d for FAIR-001). | COORD-009 (this update) |
+| Linear head's weight decay; dense head's reconstruction weight | **Re-tuned on validation** (FAIR-001): linear lr 3e-4 with weight decay 1e-3 (+0.80 pp on ImageNetV2 over wd 1e-4); dense w 10 (+1.06 pp over w 1; best w may be above 10). The sparse head keeps w 3, k 512 (w 10 was +0.26 pp on validation, below the 0.30 pp switch bar). | [FAIR-001](artifacts/FAIR-001/report.md), pre-registered, user approved "Yes, run it" (2026-11-29); [REVIEW-018](artifacts/REVIEW-018/report.md), cross-reviewed |
+| Sparse-dictionary head vs alternatives | **Supersedes the 2026-11-28 reading.** With comparable tuning, sparse M2048 − linear is **−0.20 pp** [−0.48, +0.08] (not detected; the CI excludes a sparse advantage at either tolerance), and sparse − dense −0.39 pp (detected, below tolerance; dense allowed w 10, sparse kept w 3; equal on validation at each w ≥ 1). The head conclusion is again "the sparse dictionary head is no better than a tuned linear head"; no detected accuracy benefit from top-k sparsity (M 2048; on validation equal to dense at each w ≥ 1). Holds for reconstruction weights up to 10. LOSSK-001's K1 and K2 measurements stay valid as measured. | FAIR-001; COORD-004/status.md B7 |
+| Sparse M4096 head | Its +0.65 pp lead over the old linear setting does not hold against the re-tuned linear head: −0.15 pp [−0.41, +0.11] (post-hoc, exploratory; M4096's own weight never re-tuned). | [COORD-009/posthoc.md](artifacts/COORD-009/posthoc.md); status.md B3 |
+| Write-up | Draft revision 7 adds section 7.6 (FAIR-001) and rewrites the sparse-dictionary conclusion. Team decisions unchanged. | COORD-009 |
+| Still open | Replaces the 2026-11-28 additions: the fairness check is done. New: the best reconstruction weight for both dictionary heads (above 10 untested; sparse w 10 not tested on ImageNetV2); M4096 re-tuning; joint lr/w tuning. The final tolerance no longer changes the sparse-head reading. Other items as on 2026-11-27. | COORD-004/status.md D (revision 6) |
+
+## Update, 2026-11-28 (superseded only where the 2026-11-30 update says so)
 
 This section adds to the two below and supersedes them only for the rows here.
 
@@ -130,6 +143,7 @@ The user authored and adopted `src/`. Code audit: [ORIENT-001](artifacts/ORIENT-
 - 2026-11-27 (COORD-005): added "Update, 2026-11-27" at the top, recording the accepted weight-decay check WD-001, the accepted write-up draft, COORD-004/status.md revision 2 and a new "Still open" list. The 2026-11-26 section is kept; its heading now says it is superseded only where the update says so. Accepted after REVIEW-015 (cross-reviewed).
 - 2026-11-27 (COORD-006): wording only, for REVIEW-015 O-6: the 2026-11-27 "Still open" list adds SYNTH-001 (not started) and WD-001's open items (intermediate lr, AdamW or decay on all parameters, M other than 2048).
 - 2026-11-28 (COORD-007): added "Update, 2026-11-28" at the top, recording the accepted loss-weight and k re-tune LOSSK-001 (w 3, k 512; +0.58 pp over w 1 and +0.60 pp over linear on ImageNetV2, below 1.0 pp), the revised reading of the sparse-head row with its unequal-tuning caveat, COORD-004/status.md revision 4, draft revision 5 and additions to "Still open". The 2026-11-27 heading now says it is superseded only where the new update says so. Revised once after REVIEW-017 (wording only): no change to this file's rows was needed beyond the review-state note in RESEARCH_STATUS.md.
+- 2026-11-30 (COORD-009): added "Update, 2026-11-30" at the top, recording the accepted fairness check FAIR-001 (linear wd 1e-3, dense w 10; sparse − linear −0.20 pp, not detected; sparse − dense −0.39 pp), the superseded 2026-11-28 sparse-head reading, the post-hoc M4096 comparison, COORD-004/status.md revision 6, draft revision 7 and the new open items. The 2026-11-28 heading now says it is superseded only where the new update says so. Revised once after REVIEW-019 (wording only): the sparse-head row says "no detected accuracy benefit from top-k sparsity" instead of "does not improve accuracy".
 - 2026-11-26 (COORD-004): added "Current state, 2026-11-26" at the top and renamed the 2026-11-25 section "Previous state" (kept as history).
   - **Recorded:** the tuned learning rates and common 20-epoch budget (LR-001, LR-002), the confirmatory RETEST-001 head comparisons and compression costs, and the new authoritative status page COORD-004/status.md.
   - **Marked superseded:** the lr-1e-3 head comparisons (sparse > linear about 1 pp; sparsity about 0.4 pp), the 2026-11-25 "Accepted results" pointer to COORD-002/status.md, and the "Still open" list.

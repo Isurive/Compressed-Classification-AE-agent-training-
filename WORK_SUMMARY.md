@@ -4,7 +4,7 @@
 *Covers everything done after the datasets were downloaded (2026-11-24 to 2026-11-27), up to the confirmatory re-test at tuned learning rates (RETEST-001) and the weight-decay check (WD-001).*
 *Detailed, reviewer-checked reports are linked throughout. When this file and a report disagree, the report wins, except where [COORD-004/status.md](ai_harness/artifacts/COORD-004/status.md) lists a correction.*
 *A reviewed **draft of the write-up** is at [WRITE-001/report_draft.md](ai_harness/artifacts/WRITE-001/report_draft.md) (see Section 7).*
-*The authoritative one-page list of accepted results is now [COORD-004/status.md](ai_harness/artifacts/COORD-004/status.md) (2026-11-26; revisions 2 and 3 on 2026-11-27 add WD-001, Step 14; revisions 4 and 5 on 2026-11-28 add LOSSK-001, Step 15; each revision reviewed). It replaces `COORD-002/status.md`, which is kept as history. `ai_harness/DECISIONS.md` has a matching "Update, 2026-11-27" above its "Current state, 2026-11-26".*
+*The authoritative one-page list of accepted results is now [COORD-004/status.md](ai_harness/artifacts/COORD-004/status.md) (2026-11-26; revisions 2 and 3 on 2026-11-27 add WD-001, Step 14; revisions 4 and 5 on 2026-11-28 add LOSSK-001, Step 15; each revision reviewed). Revision 6 on 2026-11-30 adds the fairness check FAIR-001 (Step 16; COORD-009, reviewed). It replaces `COORD-002/status.md`, which is kept as history. `ai_harness/DECISIONS.md` has a matching "Update, 2026-11-27" above its "Current state, 2026-11-26".*
 
 ## TL;DR
 
@@ -29,7 +29,12 @@
 - **Weight decay instead of the reconstruction loss** (WD-001, confirmatory, 2026-11-27): a 2048-wide head trained with cross-entropy and tuned weight decay ends up **0.29 points below** the same head trained with the reconstruction loss (dense; detected but below tolerance) and **1.36 points below** (sparse; meaningful). Neither beats linear. The reconstruction loss therefore does something weight decay does not, at least for the sparse head (Step 14).
 - **Re-tuning the sparse head's loss weight and k** (LOSSK-001, confirmatory, 2026-11-27): raising the reconstruction-loss weight from 1 to 3 (k stays 512) improves the sparse head by **+0.58 points** and puts it **+0.60 points above linear** (95% CI [+0.30, +0.89], all 7 seeds).
   - That is detected, but below the 1-point working tolerance, so "no better than linear within tolerance" still holds at 1 point. At a 0.5-point tolerance it would count as beating linear, though only just (the CI goes down to +0.30).
-  - The sparse head has now had more tuning than linear or dense, so part of this gap may come from the extra tuning (Step 15).
+  - The sparse head has now had more tuning than linear or dense, so part of this gap may come from the extra tuning (Step 15). **The fairness check (next bullet) confirmed this: the gap disappears with comparable tuning.**
+- **Fairness check** (FAIR-001, confirmatory, 2026-11-30): linear and dense got a comparable extra tuning round on validation (linear: learning rate × weight decay; dense: reconstruction weight), and the sparse head was also tried at w = 10.
+  - The selections: linear moved to weight decay 1e-3 (+0.80 points on ImageNetV2 over its old setting); dense moved to w = 10 (+1.06 points); sparse kept w 3 (w 10 was only +0.26 better on validation, below the 0.3-point bar).
+  - **Sparse − linear: −0.20 points**, 95% CI [−0.48, +0.08]: not detected. **The +0.60 advantage over linear does not survive comparable tuning; the head conclusion is again "sparse ≈ linear".**
+  - Sparse − dense: −0.39 points [−0.48, −0.30], detected, below both tolerances. This compares dense at w 10 with sparse at w 3; on validation, sparse and dense are equal at every w ≥ 1 (61.69 vs 61.67% at w 10), so it says nothing against sparsity itself.
+  - What helps a 2048-wide head is a **larger reconstruction weight**, with or without sparsity; linear gains about as much from tuning its weight decay (Step 16).
 - All test results are conditional on the one fixed ImageNetV2 test set (10,000 images) and on frozen pretrained ResNet-18 features.
 - **Status:**
   - Every experiment was checked by independent reviewer agents and accepted. The reviewers reproduced the numbers.
@@ -38,8 +43,9 @@
   - The status page, `DECISIONS.md`, `RESEARCH_STATUS.md` and the draft write-up include WD-001 (COORD-005 and COORD-006, reviewed).
   - Everything up to WD-001 is on GitHub (commit `e84b138`, 2026-11-27).
   - LOSSK-001 (the loss-weight and k check) and its selection lock LOSSK-001S are accepted (REVIEW-016, cross-reviewed). They are now in the status page, `DECISIONS.md`, `RESEARCH_STATUS.md` and the draft (COORD-007, reviewed), and pushed to GitHub on 2026-11-29 (Step 15).
+  - FAIR-001 (the fairness check) and its selection lock FAIR-001S are accepted (REVIEW-018, cross-reviewed, no blocking findings). They are now in the status page, `DECISIONS.md`, `RESEARCH_STATUS.md` and the draft (COORD-009, reviewed), and pushed to GitHub on 2026-11-30 (Step 16).
 - **Roadmap:** step 2 ("complete Claude's suggested experiments: additional seeds, weight decay, clean M sweep") is now complete: SEED-001, WD-001 and MSWEEP-001.
-  - Step 3 ("optimize ResNet-18 + SAE") is nearly done: learning rates and convergence (LR-001, LR-002, RETEST-001), and the loss weight and k (LOSSK-001). What is left is a fairness check: the linear and dense heads have not had the same extra tuning (Section 7).
+  - Step 3 ("optimize ResNet-18 + SAE") is **done**: learning rates and convergence (LR-001, LR-002, RETEST-001), the loss weight and k (LOSSK-001), and the fairness check (FAIR-001).
   - Steps 4 onward (bigger backbones such as ResNet-34/50, and later steps) have not started.
 
 ## 1. Setup you need to reproduce anything
@@ -373,12 +379,59 @@ Your own code is in `src/`: `main.py`, `sparse_workflow.py`, `image_data.py`, `c
   - REVIEW-017 was cross-reviewed and accepted by `reviewer-20261128-b`, who found two more small slips: two places gave the CI lower ends in the wrong order (+0.30 belongs to the linear comparison, +0.35 to the old-sparse one), and the draft's conclusion still said "no 2048-wide head beats the linear classifier", which clashed with section 7.5.
   - COORD-008 fixed both, plus two cosmetic points (status page revision 5, draft revision 6; wording only); accepted by `reviewer-20261128-c`. Two tiny nits left as is: in draft 7.3, "linear classifier with the reconstruction weight of 1" could be misread, and section 10's compression clause has no "exploratory" label.
 
+### Step 16: fairness check, giving linear and dense the same extra tuning (FAIR-001, 2026-11-29 to 2026-11-30)
+- **Why:** LOSSK-001's +0.60 over linear came after only the sparse head got an extra tuning round. You approved the check ("Yes, run it").
+- **Design** (pre-registered in `task.json` before any run):
+  - Phase A, validation only, seeds 42–44 × source/level 90, 20 epochs:
+    - linear: lr {1e-3, 3e-4, 1e-4} × weight decay {0, 1e-5, 1e-4, 1e-3, 1e-2} (15 settings);
+    - dense 2048: reconstruction weight w {0.1, 0.3, 1, 3, 10} at lr 1e-4;
+    - sparse 2048: w 10 × k {256, 512, 1024}, added to LOSSK-001's 12 settings.
+    - Settings already run by LR-002 or LOSSK-001 were reused; 114 new runs plus 2 sanity runs, which reproduced LR-002 exactly.
+  - Same switch rule as before for each head (≥ 0.3 points in ≥ 5 of 6 cells). Phase B re-trains only the heads that switch, on seeds 45–51 × source/80/90, and tests on ImageNetV2.
+  - Two confirmatory tests, F1 sparse − linear and F2 sparse − dense, each with its adopted setting.
+- **Phase A result (validation):**
+  - Linear: weight decay 1e-3 at lr 3e-4, +0.85 points over the old setting (6/6 cells) → switched.
+  - Dense: w 10, +1.02 points (6/6) → switched. Accuracy still rises at w 10 ("w edge" flag).
+  - Sparse: w 10, k 512 was best, but only +0.26 over w 3 → kept w 3, k 512.
+  - Same w, sparse k 512 vs dense: 59.20 / 59.84 (w 0.1), 59.92 / 60.04, 60.65 / 60.65, 61.43 / 61.37, 61.69 / 61.67 (w 10). Once w ≥ 1 the two heads are the same.
+- **Selection lock:** FAIR-001S was submitted before the first ImageNetV2 run.
+- **Interruption:** phase A was stopped once when the PC was shut down (84 of 114 runs done). The one half-finished run was deleted and redone on resume; the reviewer confirmed there are no duplicate or missing runs.
+- **Phase B result (ImageNetV2, points, seeds 45–51, pooled over levels; 42 new runs):**
+
+  | Test | Mean | 95% CI | Seeds | Reading |
+  | --- | --- | --- | --- | --- |
+  | F1: sparse (w 3) − linear (wd 1e-3) | **−0.20** | [−0.48, +0.08] | 2/7 | not detected |
+  | F2: sparse (w 3) − dense (w 10) | **−0.39** | [−0.48, −0.30] | 0/7 | detected (dense better); not meaningful at 1 or 0.5 points |
+
+  - Mean top-1 (source / 80 / 90): linear (new) 49.71 / 49.22 / 48.26; dense (new) 50.14 / 49.38 / 48.24; sparse 49.71 / 49.05 / 47.83.
+  - The extra tuning carried over to ImageNetV2: linear +0.80 over its old setting, dense +1.06 (both 7/7).
+  - Exploratory (from the review): dense (w 10) − linear = +0.19 [−0.14, +0.52], not detected. Compression cost is unchanged (no head loses less).
+- **What it means:**
+  - The sparse head's +0.60 over linear was a tuning-budget artifact: linear's own extra tuning gained +0.80. **"Sparse beats linear at a 0.5-point tolerance" is superseded; the head conclusion is again "sparse ≈ linear".** The K1 and K2 measurements themselves stay valid.
+  - F2 is lopsided: dense was allowed to move to w 10 and sparse was not (its gain fell just short of the bar). It shows that sparsity does not rescue the head, not that sparsity hurts.
+  - What helps a 2048-wide head is a larger reconstruction weight, with or without sparsity.
+  - **Caveat (reviewers):** both dictionary heads still improve at w 10, and sparse at w 10 was never tested on ImageNetV2. So "no dictionary head beats linear" holds for w ≤ 10. On validation, both w-10 heads were about +0.55 points above the tuned linear head (selection-optimistic); dense's lead shrank to +0.19 on ImageNetV2. Any gap a larger w opened would be shared by the dense head, so it would come from the reconstruction loss, not sparsity.
+- **Review (REVIEW-018, `reviewer-20261130-a`):** both FAIR-001S and FAIR-001 **accepted** on first review; every number, the timing, the lock and the interruption were checked independently. Optional points to fold in when the shared files are updated:
+  - **O-1:** the report says the first ImageNetV2 run finished at 00:44:54Z; it was 00:42:54Z (still after the lock).
+  - **O-2:** when the analysis scripts were saved, 2 and 4 validation results existed (the report says "one or two"); all were unadoptable lr-1e-3 linear runs.
+  - **O-4:** add the dense − linear ImageNetV2 number and the w ≤ 10 caveat above.
+  - **O-5:** F1's CI rules out any sparse advantage of 0.08 points or more; F2's CI lies inside ±0.5 points.
+  - **O-6:** keep K1 and K2 as measured; supersede only their "beats linear" reading.
+  - Also O-3 (a log date in local time), O-7 (label the F2 reading as unscripted by the pre-registration) and O-8 (the grids differ in size).
+  - The reviewer's tool environment could not write its report file, so I saved its text verbatim with a note; the reviewer confirmed the copy and submitted.
+- **Cross-review** (`reviewer-20261130-b`): **accepted** REVIEW-018 and re-derived F1, F2 and the selections from the raw files. It asks that O-4 be treated as required, not optional, before the sentence "neither dictionary head beats linear" goes into the shared files or the draft.
+- **Report:** `ai_harness/artifacts/FAIR-001/report.md`. Runner: `src/run_fairness.py`.
+- **Shared files updated (2026-11-30):** with your OK ("Yes, update them"), COORD-009 added FAIR-001 to the status page (`COORD-004/status.md` revision 6: new section B7, notes in B3 and B6, rows in C and D, and a table of the reviewers' points in E2d), to the draft write-up (revision 7: new section 7.6, a rewritten sparse-dictionary conclusion, and edits to sections 6, 7.3, 7.5, 8 and 9), to `DECISIONS.md` ("Update, 2026-11-30") and to `RESEARCH_STATUS.md`.
+  - **New post-hoc number (exploratory):** RETEST-001's 4096-atom head, until now called "the most accurate head" (+0.65 over the old linear setting), is **−0.15 points [−0.41, +0.11]** against the re-tuned linear head and −0.34 [−0.64, −0.04] against the re-tuned dense head. Its own loss weight was never re-tuned, so this is labeled post-hoc; it is used only to stop the shared files calling it ahead of linear (`COORD-009/posthoc.md`).
+  - REVIEW-019 (`reviewer-20261130-c`) first said *revise*: one wrong sign (a −0.05 that should be +0.05), two contradictions inside the draft (section 7.5 still said sparse "would count as better" at 0.5 points; section 9 still listed linear's weight decay as not re-tuned), one mislabel (the M4096 comparison called "comparable tuning") and over-strong wording ("sparsity does not improve accuracy" → "no detected accuracy benefit"; "sparse and dense are the same" → "match on validation"). All fixed, with seven optional points, and the revision was **accepted**.
+  - Cross-review (`reviewer-20261130-d`): **accepted** REVIEW-019, re-derived the numbers from the raw files. Small notes left as is: "equal to dense at each w" could say "within 0.06 points"; the draft's 0.5-point box quotes the level-90 extra loss against the old linear setting; the status page's "not re-tuned" list omits the dictionary heads' zero weight decay; REVIEW-019 misplaced one change in section 6.1 (it is in 6.2).
+
 ## 3. What we can and cannot claim
 
 **Can claim** (measured, reviewed):
 - **Storage cost (RETEST-001, tuned lrs):** storing the 45k training images at JPEG quality 20 (50.3:1 against raw pixels; 89.8% smaller than the stored ImageNet files, a saving that includes stripped metadata) costs a mean of 0.5–0.85 points of ImageNetV2 accuracy for a head on frozen ResNet-18 features. The 95% CIs lie below 1 point for the linear and dense heads but reach 1.08–1.17 for the sparse heads. At quality 10 (86:1) it costs 1.5–2.2 points.
 - **The sparse-dictionary head is no better than a tuned linear head within the 1-point tolerance** (RETEST-001): +0.02 points, no detected difference. Top-k sparsity at equal width adds +0.09 points, below the tolerance and not robust to multiplicity.
-  - With its loss weight also re-tuned (LOSSK-001), the sparse head is **+0.60 points above linear** (detected, all 7 seeds, below 1 point). The sparse head had more tuning than linear, so this is not yet a fair head comparison.
+  - With its loss weight also re-tuned (LOSSK-001), the sparse head was +0.60 points above the old linear setting. After linear and dense got comparable tuning (FAIR-001), **sparse − linear is −0.20 points [−0.48, +0.08], not detected**: the gap was a tuning artifact. With the reconstruction weight tuned, sparse and dense are equal on validation at each w ≥ 1, and the re-tuned dense head (w 10) is not detectably better than the re-tuned linear head on ImageNetV2 (+0.19, exploratory). Both dictionary heads still improve at w 10, so this holds for w ≤ 10.
 - **The 4096-atom head (k = 1024) is the most accurate**, by +0.63 over the 2048-atom head and +0.65 over linear (robust, all 7 seeds), but below the 1-point tolerance. M, k and the parameter count double together, so this does not show that more atoms, or sparsity, are what helps.
 - **lr 1e-3 was a poor setting for every head** (LR-001, LR-002, confirmed on ImageNetV2 by RETEST-001): tuning raised every head by 1.0–2.0 points.
 - **Tuned weight decay does not fully replace the reconstruction loss** (WD-001, confirmatory): a CE-only 2048-wide head with tuned weight decay is 0.29 points below the MSE-trained head for the dense head (detected, below tolerance) and 1.36 points below for the sparse head (meaningful, within the pre-registered grid and 20-epoch budget). Neither weight-decay head beats linear.
@@ -445,9 +498,9 @@ python -B ai_harness/artifacts/GRID-001/analyze.py      # likewise GRID-002, ABL
   - Start with `AGENTS.md`, `ai_harness/START_HERE.md` and the "Current state, 2026-11-26" section of `ai_harness/DECISIONS.md`.
   - `py ai_harness/harness.py status` shows the queue.
   - `py ai_harness/harness.py check` verifies every submitted file's checksum.
-- **State on 2026-11-28:**
-  - 49 tasks done (13 new since 2026-11-27: WD-001S, REVIEW-013, WD-001, REVIEW-014, COORD-005, REVIEW-015, COORD-006, LOSSK-001S, LOSSK-001, REVIEW-016, COORD-007, REVIEW-017, COORD-008); nothing in review.
-  - SEED-001, MSWEEP-001, LR-001, LR-002, RETEST-001, COORD-004, COORD-005, COORD-006, WRITE-001, WRITE-002, WD-001S, WD-001, LOSSK-001S, LOSSK-001, COORD-007, COORD-008 and REVIEW-006 to REVIEW-017 accepted.
+- **State on 2026-11-30:**
+  - 54 tasks done (18 new since 2026-11-27: WD-001S, REVIEW-013, WD-001, REVIEW-014, COORD-005, REVIEW-015, COORD-006, LOSSK-001S, LOSSK-001, REVIEW-016, COORD-007, REVIEW-017, COORD-008, FAIR-001S, FAIR-001, REVIEW-018, COORD-009, REVIEW-019); nothing in review.
+  - SEED-001, MSWEEP-001, LR-001, LR-002, RETEST-001, COORD-004, COORD-005, COORD-006, WRITE-001, WRITE-002, WD-001S, WD-001, LOSSK-001S, LOSSK-001, COORD-007, COORD-008, FAIR-001S, FAIR-001, COORD-009 and REVIEW-006 to REVIEW-019 accepted.
   - **WD-001A** is an empty `pending` entry (a refused first attempt at the WD-001 selection lock); ignore it. The harness cannot close a pending task.
   - **WD-001 (weight-decay check):** accepted on first review (REVIEW-014, no substantive findings); its selection lock WD-001S was reviewed separately (REVIEW-013). Both reviews were cross-reviewed. Small known slips: REVIEW-013 says it had not submitted itself, which was true when written (it submitted afterwards at the coordinator's request); REVIEW-013 O-1 notes the WD-001 analysis scripts were last saved 10 s after the first of 144 validation runs finished (the rule was already fixed in `task.json`).
   - **COORD-005 / COORD-006 (WD-001 added to the shared files and the draft):** accepted on first review (REVIEW-015, no substantive findings, cross-reviewed); its optional wording points were applied in COORD-006 and accepted. The COORD-005 copies of the four files are superseded by COORD-006's (`harness.py check` lists them).
@@ -482,15 +535,17 @@ python -B ai_harness/artifacts/GRID-001/analyze.py      # likewise GRID-002, ABL
   - Use `COORD-004/status.md`, the RETEST-001 report and Section 3 of this file instead.
 - **LOSSK-001 / LOSSK-001S (loss weight and k):** accepted on first review (REVIEW-016, `reviewer-20261127-y`, no blocking findings), cross-reviewed by `reviewer-20261127-z`.
 - **COORD-007 (LOSSK-001 added to the shared files and the draft):** first *revise* (REVIEW-017, two wording points), then accepted after revision 1. COORD-008 then fixed two small slips found in the cross-review (accepted). The latest copies of the four files are COORD-008's (status page, draft) and COORD-007's (`DECISIONS.md`, `RESEARCH_STATUS.md`); `harness.py check` lists the superseded ones.
-- **Reviewer agents:** twenty-nine so far, `reviewer-20261125-a` to `-d`, `reviewer-20261126-e` to `-q`, `reviewer-20261127-r` to `-z` and `reviewer-20261128-a` to `-c`. They also cross-reviewed each other's reports. A task is never accepted by the agent that wrote it.
+- **FAIR-001 / FAIR-001S (fairness check):** accepted on first review (REVIEW-018, `reviewer-20261130-a`, no blocking findings), cross-reviewed by `reviewer-20261130-b`.
+- **COORD-009 (FAIR-001 added to the shared files and the draft):** first *revise* (REVIEW-019), then accepted after revision 1; REVIEW-019 cross-reviewed by `reviewer-20261130-d`. COORD-009's copies of the four files supersede COORD-007's and COORD-008's (`harness.py check` lists them).
+- **Reviewer agents:** thirty-three so far, `reviewer-20261125-a` to `-d`, `reviewer-20261126-e` to `-q`, `reviewer-20261127-r` to `-z`, `reviewer-20261128-a` to `-c` and `reviewer-20261130-a` to `-d`. They also cross-reviewed each other's reports. A task is never accepted by the agent that wrote it.
 
 ## 7. Next steps
 
 The experiments have answered the project's two questions:
 - **Storage:** training a head on JPEG q20 copies (50:1, about 90% fewer bytes) costs under 1 point of ImageNetV2 accuracy on average; q10 (86:1) costs about 2 points.
-- **Sparse dictionary:** at tuned learning rates it is no better than a linear head. Only the bigger 4096-atom dictionary is slightly ahead (+0.6 points, below the 1-point tolerance).
+- **Sparse dictionary:** with comparable tuning it is no better than a linear head (FAIR-001: −0.20 points, not detected) and no better than a dense head of the same width. What helps a wide head is the reconstruction loss and its weight, not sparsity. The 4096-atom dictionary was +0.6 points ahead of linear at the old settings (RETEST-001), but linear has since gained +0.8 from its own tuning.
 
-**Done:** the shared status files and the draft are up to date as of LOSSK-001 (COORD-004 on 2026-11-26; COORD-005 and COORD-006 on 2026-11-27; COORD-007 and COORD-008 on 2026-11-28; all reviewed and accepted).
+**Done:** the shared status files and the draft are up to date as of FAIR-001 (COORD-004 on 2026-11-26; COORD-005 and COORD-006 on 2026-11-27; COORD-007 and COORD-008 on 2026-11-28; COORD-009 on 2026-11-30; all reviewed and accepted).
 
 **Done:** the weight-decay check (WD-001, Step 14), completing roadmap step 2.
 
@@ -498,16 +553,14 @@ The experiments have answered the project's two questions:
 
 **Done:** the loss-weight and k check (LOSSK-001, Step 15): w 3 adopted, +0.58 over the old sparse setting and +0.60 over linear on ImageNetV2. Accepted after review and added to the shared files and the draft (COORD-007, COORD-008); pushed to GitHub on 2026-11-29.
 
-**Done:** a reviewed draft of the write-up, [`ai_harness/artifacts/WRITE-001/report_draft.md`](ai_harness/artifacts/WRITE-001/report_draft.md) (WRITE-001 and its revision 2, WRITE-002; revisions 3 and 4, COORD-005 and COORD-006, add WD-001 as section 7.4; revisions 5 and 6, COORD-007 and COORD-008, add LOSSK-001 as section 7.5; all accepted after independent review). It follows the course template's section order and adds results, discussion, limitations and conclusion. Every number is checked against the accepted reports.
+**Done:** a reviewed draft of the write-up, [`ai_harness/artifacts/WRITE-001/report_draft.md`](ai_harness/artifacts/WRITE-001/report_draft.md) (WRITE-001 and its revision 2, WRITE-002; revisions 3 and 4, COORD-005 and COORD-006, add WD-001 as section 7.4; revisions 5 and 6, COORD-007 and COORD-008, add LOSSK-001 as section 7.5; revision 7, COORD-009, adds FAIR-001 as section 7.6; all accepted after independent review). It follows the course template's section order and adds results, discussion, limitations and conclusion. Every number is checked against the accepted reports.
 
-**Recommended next experiment: a fairness check before claiming anything about the sparse head** (validation only, pre-registered, about 45 minutes of GPU, plus a re-test only if triggered):
-- re-tune linear's weight decay at its tuned lr 3e-4;
-- re-tune the dense head's reconstruction weight (w 1, 3, 10) at lr 1e-4;
-- add w = 10 for the sparse head, to close the w-edge flag.
-- **Why:** the sparse head's +0.60 over linear came after the sparse head got extra tuning. If equal tuning closes the gap, the head conclusion stays "no better than linear"; if not, the team has a small but real result for the write-up.
-- This finishes roadmap step 3. It needs your OK (it uses the GPU).
+**Done:** the fairness check (FAIR-001, Step 16): with comparable tuning the sparse head's edge over linear disappears (−0.20, not detected). Roadmap step 3 is finished. Accepted after review, added to the shared files and the draft (COORD-009, draft section 7.6), and pushed to GitHub on 2026-11-30.
 
-**Before step 4 (bigger backbones), decide as a team** whether to frame it as "optimize the SAE" or "does the result hold on a bigger backbone?". So far the sparse head is at most slightly better than a plain linear head (+0.6 points after extra tuning).
+**Recommended next: the team decisions below** (the tolerance no longer changes the sparse-head reading, so it matters only for the storage results).
+- **Optional, post-hoc (about 15 min of GPU):** test sparse w 10, k 512 on ImageNetV2 (21 runs), so the "w ≤ 10" claim covers both dictionary heads. It would be labeled exploratory, since it was not the adopted setting.
+
+**Before step 4 (bigger backbones), decide as a team** whether to frame it as "optimize the SAE" or "does the result hold on a bigger backbone?". With comparable tuning the sparse head is no better than a plain linear head (FAIR-001), so "optimize the SAE" has little left to optimize on this backbone.
 
 **Next steps for the team (only you can do these; they can run in parallel with the experiment):**
 1. **Decide the accuracy tolerance** (draft section 6.4). The draft uses 1.0 point; its box lists exactly what changes at 0.5.

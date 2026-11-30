@@ -1,0 +1,36 @@
+[
+  {
+    "arm": "linear",
+    "config": "lr3e-4_wd1e-4",
+    "new": {
+      "split_digest": "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f",
+      "best_epoch": 15,
+      "val_top1": 0.6454000000000001,
+      "val_ce": 1.458321192932129
+    },
+    "lr002": {
+      "split_digest": "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f",
+      "best_epoch": 15,
+      "val_top1": 0.6454000000000001,
+      "val_ce": 1.458321192932129
+    },
+    "identical": true
+  },
+  {
+    "arm": "dense",
+    "config": "w1",
+    "new": {
+      "split_digest": "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f",
+      "best_epoch": 8,
+      "val_top1": 0.651,
+      "val_ce": 1.4309472391128542
+    },
+    "lr002": {
+      "split_digest": "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f",
+      "best_epoch": 8,
+      "val_top1": 0.651,
+      "val_ce": 1.4309472391128542
+    },
+    "identical": true
+  }
+]

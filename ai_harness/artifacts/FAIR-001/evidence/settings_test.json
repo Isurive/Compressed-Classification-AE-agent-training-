@@ -1,0 +1,103 @@
+{
+  "selected": {
+    "task": "FAIR-001",
+    "phase_b_runs": true,
+    "switched_arms": [
+      "linear",
+      "dense"
+    ],
+    "linear": {
+      "best_config": "lr3e-4_wd1e-3",
+      "baseline": "lr3e-4_wd1e-4",
+      "adopted": "lr3e-4_wd1e-3",
+      "switched": true,
+      "gain_vs_baseline_pp": 0.8466666666666641,
+      "gain_ci_pp": [
+        0.7731556962914122,
+        0.920177637041916
+      ],
+      "gain_positive_cells": 6,
+      "flags": [],
+      "config": {
+        "arm": "linear",
+        "model": "linear",
+        "atoms": 0,
+        "k": 0,
+        "fc_init": "xavier",
+        "weight_decay": 0.001,
+        "lr": 0.0003
+      }
+    },
+    "dense": {
+      "best_config": "w10",
+      "baseline": "w1",
+      "adopted": "w10",
+      "switched": true,
+      "gain_vs_baseline_pp": 1.0233333333333317,
+      "gain_ci_pp": [
+        0.7994630801325583,
+        1.247203586534105
+      ],
+      "gain_positive_cells": 6,
+      "flags": [
+        "w edge"
+      ],
+      "config": {
+        "arm": "dense",
+        "model": "dense",
+        "atoms": 2048,
+        "k": 2048,
+        "fc_init": "xavier",
+        "weight_decay": 0.0,
+        "lr": 0.0001,
+        "reconstruction_weight": 10.0,
+        "dependency_weight": 0.0,
+        "coherence_weight": 0.0
+      }
+    },
+    "sparse": {
+      "best_config": "w10_k512",
+      "baseline": "w3_k512",
+      "adopted": "w3_k512",
+      "switched": false,
+      "gain_vs_baseline_pp": 0.260000000000001,
+      "gain_ci_pp": [
+        0.11158633980211695,
+        0.408413660197885
+      ],
+      "gain_positive_cells": 5,
+      "flags": [],
+      "config": {
+        "arm": "sparse",
+        "model": "sparse",
+        "atoms": 2048,
+        "k": 512,
+        "fc_init": "xavier",
+        "weight_decay": 0.0,
+        "lr": 0.0001,
+        "reconstruction_weight": 3.0,
+        "dependency_weight": 0.0,
+        "coherence_weight": 0.0
+      }
+    }
+  },
+  "switched_arms": [
+    "linear",
+    "dense"
+  ],
+  "levels": [
+    "source",
+    "L080",
+    "L090"
+  ],
+  "seeds": [
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "test": "ImageNetV2 matched-frequency, eval at source and at the training level"
+}
