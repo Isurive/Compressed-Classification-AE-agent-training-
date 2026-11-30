@@ -1,8 +1,30 @@
 # Research handoff and next actions
 
-Updated: 2026-11-30 (COORD-009); the 2026-11-28 update is from COORD-007 and COORD-008, the 2026-11-27 update from COORD-005, with wording fixes in COORD-006. This is the coordinator's readable handoff; use `py ai_harness/harness.py status` for live task states. Reviewed research memos are not experimental results or finalized user decisions.
+Updated: 2026-11-30 (COORD-010, ResNet-50); the earlier 2026-11-30 update is from COORD-009; the 2026-11-28 update is from COORD-007 and COORD-008, the 2026-11-27 update from COORD-005, with wording fixes in COORD-006. This is the coordinator's readable handoff; use `py ai_harness/harness.py status` for live task states. Reviewed research memos are not experimental results or finalized user decisions.
 
-## Update 2026-11-30: fairness check done; the sparse head's edge over linear does not survive
+## Update 2026-11-30 (later): ResNet-50 check done; the storage result holds on a second backbone
+
+**Start here:** as on 2026-11-26 below. [COORD-004/status.md](artifacts/COORD-004/status.md) is now at revision 7 (new B8), and the draft write-up [WRITE-001/report_draft.md](artifacts/WRITE-001/report_draft.md) at revision 8 (new section 7.7).
+
+**Accepted since the FAIR-001 update** (each reviewed by a different agent):
+
+| Task | What | Review |
+| --- | --- | --- |
+| REASON-003 | Plan for roadmap step 4: a frozen ResNet-50 storage check | REVIEW-020 (first revise; revision 1 accepted), cross-reviewed by `reviewer-20261130-f` |
+| R50-001S | Selection lock for R50-001, submitted before any ImageNetV2 run | REVIEW-021 |
+| R50-001 | Frozen ResNet-50 (V1): linear and dense M8192 heads, 9-setting validation grids, ImageNetV2 seeds 45–51 (pre-registered; 152 runs) | REVIEW-021, cross-reviewed by `reviewer-20261130-h` |
+| COORD-010 | This update (status page B8, DECISIONS.md, this file, draft section 7.7) | in review: see ledger |
+
+**Headline from R50-001 (measured; qualifiers in COORD-004/status.md B8):**
+- **Level 80 holds on ResNet-50:** linear +0.73 pp [+0.46, +0.99] (narrowly), dense +0.54 [+0.42, +0.66]; level 90 costs 1.20 and 1.33 pp.
+- **ResNet-50 is about 9 pp more accurate** than ResNet-18 at every level; the level-80 cost shows no detected change with the backbone.
+- **Dense − linear +0.70 pp** (detected; meaningful at 0.5 pp only); about 12× the parameters, so possibly capacity; says nothing about sparsity.
+
+**Next:** team decisions in the draft are unchanged (tolerance, names, references, the `.tex` version). ResNet-101 (R101-001) is being prepared for a separate GPU server and must be reviewed before it runs; ResNet-50 V2 is an optional extra.
+
+**Not yet started:** REPRO-001, REVIEW-001, SYNTH-001, LIT-002. WD-001A is still an empty pending entry; ignore it.
+
+## Update 2026-11-30: fairness check done; the sparse head's edge over linear does not survive (historical; see the later 2026-11-30 update)
 
 **Start here:** as on 2026-11-26 below. [COORD-004/status.md](artifacts/COORD-004/status.md) is now at revision 6 (new B7), and the draft write-up [WRITE-001/report_draft.md](artifacts/WRITE-001/report_draft.md) at revision 7 (new section 7.6).
 

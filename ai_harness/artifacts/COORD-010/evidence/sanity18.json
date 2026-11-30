@@ -1,0 +1,183 @@
+{
+  "S1_training": [
+    {
+      "arm": "linear",
+      "config": "lr3e-4_wd1e-3",
+      "new": {
+        "split_digest": "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f",
+        "best_epoch": 15,
+        "val_top1": 0.6548,
+        "val_ce": 1.5350045692443848
+      },
+      "fair001": {
+        "split_digest": "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f",
+        "best_epoch": 15,
+        "val_top1": 0.6548,
+        "val_ce": 1.5350045692443848
+      },
+      "summary_identical": true,
+      "epochs": 20,
+      "history_identical": true
+    },
+    {
+      "arm": "dense",
+      "config": "lr1e-4_w10",
+      "new": {
+        "split_digest": "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f",
+        "best_epoch": 13,
+        "val_top1": 0.6584,
+        "val_ce": 1.4789149417877199
+      },
+      "fair001": {
+        "split_digest": "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f",
+        "best_epoch": 13,
+        "val_top1": 0.6584,
+        "val_ce": 1.4789149417877199
+      },
+      "summary_identical": true,
+      "epochs": 20,
+      "history_identical": true
+    }
+  ],
+  "S1_stripped_checkpoint": {
+    "new_keys": [
+      "center",
+      "encoder.bias",
+      "encoder.weight",
+      "fc.bias",
+      "fc.weight"
+    ],
+    "fair001_head_keys": [
+      "center",
+      "encoder.bias",
+      "encoder.weight",
+      "fc.bias",
+      "fc.weight"
+    ],
+    "no_backbone_keys_in_new": true,
+    "tensors_identical": true,
+    "epoch_identical": true,
+    "k": [
+      2048,
+      2048
+    ],
+    "imagenetv2_source_new": {
+      "top1": 0.5017,
+      "top5": 0.7549,
+      "ce": 2.244189050292969
+    },
+    "imagenetv2_source_fair001": {
+      "top1": 0.5017,
+      "top5": 0.7549,
+      "ce": 2.244189050292969
+    },
+    "scores_identical": true,
+    "best_pt_bytes": 12425221
+  },
+  "S2_scorer": [
+    {
+      "run_dir": "runs/FAIR-001/test/linear/lr3e-4_wd1e-3/source/seed45",
+      "eval_level": "source",
+      "new": {
+        "top1": 0.4966,
+        "top5": 0.743,
+        "ce": 2.3156550048828124
+      },
+      "fair001": {
+        "top1": 0.4966,
+        "top5": 0.743,
+        "ce": 2.3156550048828124
+      },
+      "top1_top5_identical": true,
+      "ce_abs_diff": 0.0,
+      "ce_ok": true
+    },
+    {
+      "run_dir": "runs/FAIR-001/test/linear/lr3e-4_wd1e-3/L080/seed45",
+      "eval_level": "source",
+      "new": {
+        "top1": 0.493,
+        "top5": 0.7427,
+        "ce": 2.309431018066406
+      },
+      "fair001": {
+        "top1": 0.493,
+        "top5": 0.7427,
+        "ce": 2.309431018066406
+      },
+      "top1_top5_identical": true,
+      "ce_abs_diff": 0.0,
+      "ce_ok": true
+    },
+    {
+      "run_dir": "runs/FAIR-001/test/linear/lr3e-4_wd1e-3/L080/seed45",
+      "eval_level": "L080",
+      "new": {
+        "top1": 0.468,
+        "top5": 0.7128,
+        "ce": 2.504002502441406
+      },
+      "fair001": {
+        "top1": 0.468,
+        "top5": 0.7128,
+        "ce": 2.504002502441406
+      },
+      "top1_top5_identical": true,
+      "ce_abs_diff": 0.0,
+      "ce_ok": true
+    },
+    {
+      "run_dir": "runs/FAIR-001/test/dense/w10/source/seed45",
+      "eval_level": "source",
+      "new": {
+        "top1": 0.5032,
+        "top5": 0.7468,
+        "ce": 2.2231670654296876
+      },
+      "fair001": {
+        "top1": 0.5032,
+        "top5": 0.7468,
+        "ce": 2.2231670654296876
+      },
+      "top1_top5_identical": true,
+      "ce_abs_diff": 0.0,
+      "ce_ok": true
+    },
+    {
+      "run_dir": "runs/FAIR-001/test/dense/w10/L080/seed45",
+      "eval_level": "source",
+      "new": {
+        "top1": 0.4954,
+        "top5": 0.7436,
+        "ce": 2.2521983154296876
+      },
+      "fair001": {
+        "top1": 0.4954,
+        "top5": 0.7436,
+        "ce": 2.2521983154296876
+      },
+      "top1_top5_identical": true,
+      "ce_abs_diff": 0.0,
+      "ce_ok": true
+    },
+    {
+      "run_dir": "runs/FAIR-001/test/dense/w10/L080/seed45",
+      "eval_level": "L080",
+      "new": {
+        "top1": 0.4678,
+        "top5": 0.7182,
+        "ce": 2.4208062622070314
+      },
+      "fair001": {
+        "top1": 0.4678,
+        "top5": 0.7182,
+        "ce": 2.4208062622070314
+      },
+      "top1_top5_identical": true,
+      "ce_abs_diff": 0.0,
+      "ce_ok": true
+    }
+  ],
+  "S1_pass": true,
+  "S2_pass": true
+}

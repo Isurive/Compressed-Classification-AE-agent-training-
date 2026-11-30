@@ -1,12 +1,12 @@
 # Accepted experiment results, as of 2026-11-30 (successor to COORD-002/status.md)
 
-**Coordinator:** `claude-orient-20261122-a`. **Requested by the user:** "Yes, refresh status" (2026-11-26). **Revision 2 (2026-11-27, task COORD-005, user: "Yes, update them")** adds the weight-decay check WD-001: section B5, the ABL-001 and compression-tolerance rows of C, D, E2b, E3 and F. Revisions 3 (COORD-006) and 5 (COORD-008) are wording only. **Revision 4 (2026-11-28, task COORD-007, user: "Yes, update them")** adds the loss-weight and k re-tune LOSSK-001: section B6, a note in B3, rows in C, items in D, E2c and F. **Revision 6 (2026-11-30, task COORD-009, user: "Yes, update them")** adds the fairness check FAIR-001: section B7, notes in B3 and B6, rows in C, items in D, E2d and F.
+**Coordinator:** `claude-orient-20261122-a`. **Requested by the user:** "Yes, refresh status" (2026-11-26). **Revision 2 (2026-11-27, task COORD-005, user: "Yes, update them")** adds the weight-decay check WD-001: section B5, the ABL-001 and compression-tolerance rows of C, D, E2b, E3 and F. Revisions 3 (COORD-006) and 5 (COORD-008) are wording only. **Revision 4 (2026-11-28, task COORD-007, user: "Yes, update them")** adds the loss-weight and k re-tune LOSSK-001: section B6, a note in B3, rows in C, items in D, E2c and F. **Revision 6 (2026-11-30, task COORD-009, user: "Yes, update them")** adds the fairness check FAIR-001: section B7, notes in B3 and B6, rows in C, items in D, E2d and F. **Revision 7 (2026-11-30, task COORD-010, user: "Yes, update them")** adds the frozen ResNet-50 storage check R50-001: a note in A, section B8, items in D, E2e and F; revision 8 (COORD-011) is wording only.
 **Replaces:** [COORD-002/status.md](../COORD-002/status.md) (2026-11-25) as the authoritative one-page list. That file is hash-locked and stays unchanged as history; its errata A–C are carried forward below.
 **Source of truth:** the accepted `report.md` of each task cited. Where this page and a report differ, the report wins, **except** for the errata in section E, which apply to the reports.
 
 ## A. Setting (all results)
 
-- **Model:** frozen ImageNet-pretrained ResNet-18; only a new head is trained on 512-d pooled features (cached once per compression level, GRID-001).
+- **Model:** frozen ImageNet-pretrained ResNet-18; only a new head is trained on 512-d pooled features (cached once per compression level, GRID-001). **Revision 7:** B8 repeats the storage test on a frozen ResNet-50 (torchvision V1 weights, 2048-d features); everything else in this section is unchanged there.
 - **Training data:** 45k images of the 50k ImageNet-1K validation pool, all JPEG-compressed at one level; 5k matched-compression validation images pick `best.pt` (top-1, then CE). The seed sets the split, init and batch order.
 - **Test:** original ImageNetV2 matched-frequency (10,000 images), scored once per run after training; never used for tuning or checkpoint choice.
 - **Heads:** sparse dictionary (M atoms, top-k active, CE + feature MSE), dense (k = M), linear.
@@ -162,6 +162,41 @@ Pre-registered; phase-A selection on validation only, locked in FAIR-001S before
   - compression cost (L080 / L090): linear 0.48 / 1.45, dense 0.76 / 1.90, sparse 0.66 / 1.88 pp: no head reduces the drop;
   - top-5 (source evaluation, source-trained): linear 74.68, dense 75.00, sparse 74.77%.
 
+### B8. Bigger backbone: frozen ResNet-50 ([R50-001](../R50-001/report.md); added in revision 7)
+
+Pre-registered (plan [REASON-003](../REASON-003/plan.md), reviewed); phase-A selection on validation only, locked in R50-001S before any ImageNetV2 run; both accepted after [REVIEW-021](../REVIEW-021/report.md), cross-reviewed by `reviewer-20261130-h`. User decisions: go, M = 8192, no sparse arm, V1 weights, run folders outside OneDrive.
+
+- **Design.** Frozen torchvision ResNet-50 `IMAGENET1K_V1` (same training recipe and image pipeline as the ResNet-18 weights; 2048-d pooled features). Everything else as in A: the same 45k/5k pool splits, ImageNetV2 test, levels, batch 128, constant Adam lr, 20 epochs.
+  - Heads: linear 2048 → 1000 (2.05 M parameters; the primary head) and a dense dictionary head with M = k = 8192 (24.98 M deployed, +16.8 M training-only decoder; loss w × feature MSE + CE).
+  - Phase A (validation only, seeds 42–44 × source/L090): 9 settings per head; linear lr {1e-3, 3e-4, 1e-4} × weight decay {1e-4, 1e-3, 1e-2}; dense lr {3e-4, 1e-4, 3e-5} × w {3, 10, 30}. Best mean validation top-1 wins (no switch rule: no incumbent).
+  - Phase B: the locked settings on seeds 45–51 × source/L080/L090 (42 runs).
+  - Phase 0 checks, all passed: the new wrapper (`src/run_r50.py`) reproduced FAIR-001's ResNet-18 runs and test scores exactly; the untouched ResNet-50 scores 76.144% on our pool (published 76.13%); every split and image digest equals the earlier runs'.
+- **Phase A:** linear → **lr 1e-4, wd 1e-3** (69.89%; flag lr edge); dense → **lr 3e-5, w 30** (70.63%; flags lr edge, w edge, budget binds). Both selected settings sit on a grid edge, the dense one in the corner, so the results are **conditional on the grids** (w ≤ 30; lr ≥ 3e-5 for dense and ≥ 1e-4 for linear; 20 epochs). The grids were not extended. 15 dense runs were unstable, all at lr 3e-4, none selected.
+- **Result** (ImageNetV2-source top-1, cost = source − level, paired by seed, n = 7; each reading uses the head's unadjusted 95% CI; Holm over the four is reported but does not enter the readings):
+
+| Cost | Mean (pp) | 95% CI | Seeds positive | Holm p | Reading at 1.0 pp | Reading at 0.5 pp |
+| --- | --- | --- | --- | --- | --- | --- |
+| P1 linear, level 80 | +0.73 | [+0.46, +0.99] | 7/7 | 0.0005 | **holds, narrowly** | does not hold on average |
+| P2 linear, level 90 | +1.20 | [+0.96, +1.44] | 7/7 | 0.0001 | does not hold on average | — |
+| P3 dense, level 80 | +0.54 | [+0.42, +0.66] | 7/7 | 0.0001 | **holds** | does not hold on average |
+| P4 dense, level 90 | +1.33 | [+1.19, +1.46] | 7/7 | < 0.0001 | shown not to hold | — |
+
+- **Mean accuracy (source / L080 / L090, %):** linear 58.85 / 58.12 / 57.65; dense M8192 59.53 / 58.99 / 58.20; the untouched ResNet-50 classifier 63.14 (source images; 57.13 and 49.77 on L080 and L090 images).
+- **Readings (pre-declared; "holds" = mean and CI upper end below the tolerance):**
+  - **Headline: the level-80 result holds on ResNet-50** for both heads, so the storage conclusion now rests on two frozen ResNets (18 and 50). The linear head passes **narrowly**: its CI upper end is +0.99 pp, from n = 7 seeds (a one-sided 2.5% statement). Its level-80 cost on ResNet-18 was 0.48 pp (FAIR-001), against 0.73 here.
+  - At 0.5 pp neither head's level-80 cost holds on average. Level 90 costs more than 1 pp for both heads (ResNet-18: 1.45 linear, 1.90 dense).
+- **Secondary S1, dense − linear** (pooled over the three levels): **+0.70 pp [+0.55, +0.84]**, 7/7, detected; **meaningful at 0.5 pp but below the 1.0 pp working tolerance** (described as measured). Per level +0.68 / +0.87 / +0.55 pp.
+  - On ResNet-18 the corresponding comparison (dense w 10 − linear wd 1e-3) was +0.19 [−0.14, +0.52], exploratory and not detected (B7). The change between backbones is **not tested**, and the ResNet-18 side came from different grids.
+  - **Capacity:** the dense head has about **12×** the deployed parameters of linear on ResNet-50 (24.98 M against 2.05 M), against about **6×** on ResNet-18 (3.10 M against 0.51 M). A capacity effect cannot be separated from the dictionary design (no parameter-matched control).
+  - The dense head keeps every atom active (k = M), so S1 says nothing about sparsity; the sparse arm was not run (user decision).
+  - In the head's favour: on ResNet-50 both heads had the same 9-setting budget on the same validation cells.
+- **Reconstruction-weight scale:** the per-element variance of the pooled features is 0.211 (ResNet-50) against 0.857 (ResNet-18), and the feature MSE is a per-element mean, so the same w weighs the reconstruction term about 4× less on ResNet-50. In loss size, w × variance is 30 × 0.211 = 6.3 for the ResNet-50 choice against 10 × 0.857 = 8.6 for ResNet-18's w 10. This is a magnitude argument (inference), not a gradient analysis; w values are not comparable across backbones.
+- **Exploratory (uncorrected):**
+  - backbone effect (ResNet-50 − ResNet-18, same seeds, levels and splits, against B7's heads): linear +9.14 / +8.90 / +9.39, dense +9.39 / +9.61 / +9.97 pp (source / L080 / L090); for dense this mixes the backbone with the width change (M 2048 → 8192) and a different lr and w;
+  - cost difference, cost(R50) − cost(R18): linear L080 +0.24 [−0.08, +0.57], L090 −0.25 [−0.47, −0.03]; dense L080 −0.22 [−0.47, +0.03], L090 −0.58 [−0.82, −0.33]. The level-80 cost shows no detected change with the backbone. At level 90 only the dense difference survives a Holm correction over these four (REVIEW-021: Holm p 0.0045; linear 0.10), and the dense difference also includes the width change, so "level 90 is cheaper on ResNet-50" is clear only for the dense head;
+  - retention (level / source): linear 98.76% (L080) and 97.96% (L090); dense 99.09% and 97.77%;
+  - top-5 (source evaluation): linear 81.73, dense 82.30% at source.
+
 ## C. Earlier results: status after RETEST-001
 
 The lr-1e-3 measurements below remain correct **as measured**. What changes is the head-architecture generalization drawn from them.
@@ -180,12 +215,13 @@ The lr-1e-3 measurements below remain correct **as measured**. What changes is t
 
 - **Image-sampling error.** All test CIs cover seed variation on one fixed set of 10,000 images; per-image correctness was not saved, so the image-sampling component is not quantified (REVIEW-010 S-4). Rough estimate (inference): 0.2–0.3 pp per model pair. The most fragile result is sparse − dense.
 - **M vs k vs parameter count** in the M4096 result: no fixed-k arm or dense-M4096 control.
-- **Final accuracy tolerance:** 1.0 pp is the working tolerance of the approved REASON-002 plan; it has not been finalized. **Revision 4:** at 0.5 pp the re-tuned sparse head's leads over linear (+0.60) and over its w-1 version (+0.58) also become meaningful (B6), both only on the point estimate (CIs down to +0.30 and +0.35 respectively). **Revision 6:** with comparable tuning (B7) there is no sparse advantage at either tolerance (F1 CI upper end +0.08), and M4096's lead over linear is gone against the re-tuned linear head (post-hoc, B3). At 0.5 pp, F2 (−0.39) is still not meaningful.
+- **Final accuracy tolerance:** 1.0 pp is the working tolerance of the approved REASON-002 plan; it has not been finalized. **Revision 4:** at 0.5 pp the re-tuned sparse head's leads over linear (+0.60) and over its w-1 version (+0.58) also become meaningful (B6), both only on the point estimate (CIs down to +0.30 and +0.35 respectively). **Revision 6:** with comparable tuning (B7) there is no sparse advantage at either tolerance (F1 CI upper end +0.08), and M4096's lead over linear is gone against the re-tuned linear head (post-hoc, B3). At 0.5 pp, F2 (−0.39) is still not meaningful. **Revision 7:** on ResNet-50 (B8), at 0.5 pp neither head's level-80 cost holds on average, and dense − linear (+0.70, CI lower end +0.55) becomes meaningful.
 - **Settings chosen at lr 1e-3 and not re-tuned:** k = 512 (tuned) / 1024 (set by MSWEEP-001's k = M/4 rule), initialization, the MSE weight and the linear weight decay. **Revision 4:** for sparse M2048, k and the MSE weight were re-tuned at lr 1e-4 (LOSSK-001: w 3, k 512). Still not re-tuned: initialization, linear's weight decay, the dense head's MSE weight, and M4096's k and MSE weight. **Revision 6:** linear's weight decay (lr × wd) and the dense head's MSE weight were re-tuned in FAIR-001 (wd 1e-3; w 10). Still not re-tuned: initialization, M4096's k and MSE weight, and lr jointly with w.
 - ~~**New from LOSSK-001:** a fairness check (linear's weight decay at lr 3e-4; dense's MSE weight, e.g. w ∈ {1, 3, 10}) is needed before attributing the +0.60 pp to the sparse dictionary; the best sparse weight may be above 3 (w edge); lr was not re-tuned jointly with w.~~ **Answered in revision 6** by FAIR-001 (B7): with comparable tuning the gap is gone (−0.20 pp, not detected); sparse w 10 was tried (+0.26 pp on validation, below the switch bar).
 - **New from FAIR-001:** both dictionary heads still improve at w 10 (best w not located; w edge), and sparse w 10 was never tested on ImageNetV2, so any dictionary-head-vs-linear statement holds for w ≤ 10; dense w 10 − linear is +0.19 pp on ImageNetV2 (not detected); M4096 was not re-tuned; lr was not re-tuned jointly with w.
+- **New from R50-001 (revision 7):** both selected ResNet-50 settings sit on grid edges (dense in the corner; budget binds in phase A), so better-tuned heads might differ, in an unknown direction for the cost; the linear level-80 "holds" rests on a CI upper end of +0.99; the dense − linear gain of +0.70 pp is confounded with capacity (about 12× the parameters) and the sparse arm was not run on ResNet-50; the change in dense − linear between backbones is untested. A ResNet-101 run of the same design (R101-001) is being prepared for a separate GPU server; ResNet-50 with the V2 weights is an optional extra if time allows (user, 2026-11-29).
 - **Test reuse.** ImageNetV2 has been scored many times, and its results informed which experiment was designed next; no setting was tuned on it.
-- **Claim scope.** No result shows learning from compressed data alone (frozen pretrained backbone).
+- **Claim scope.** No result shows learning from compressed data alone (frozen pretrained backbone). **Revision 7:** the storage result now holds on two frozen ResNets (18 and 50, both torchvision V1); that is still not a general law for CNNs.
 - ~~**Whether a weight-decay-tuned wide head would match the MSE head** (not run).~~ **Answered in revision 2** by WD-001 (B5): close but not all the way for the dense head (−0.29 pp, detected, below tolerance; post-hoc description); not for the sparse head within the grid and 20-epoch budget (−1.36 pp, meaningful; possibly under-trained).
 - **New from WD-001:** whether sparse-CE+wd is under-trained (lr edge, budget binds; a longer budget or an lr between 3e-5 and 1e-4 would be a new, post-hoc experiment); decoupled weight decay (AdamW) or decay on all parameters; M other than 2048. The MSE heads (weight decay 0) and the linear head (1e-4, chosen at lr 1e-3) were not weight-decay tuned.
 - **Citation check** of "Diverse Dictionary Learning" in `src/` (LIT-002, never claimed).
@@ -257,6 +293,22 @@ B6 above already uses the corrected wording. The LOSSK-001 report itself is hash
 
 B7 above already uses the corrected wording. The FAIR-001 report itself is hash-locked and unchanged.
 
+### E2e. New, found on 2026-11-30 (revision 7; wording and housekeeping only, none changes a number or a decision)
+
+| Report | Says | Correct | Found by |
+| --- | --- | --- | --- |
+| R50-001 §9 and `analysis.md` (S1 reading) | the wider dense head "beats linear by about 0.7 pp" / "beats linear (at 0.5 pp only)" | "detected, +0.70 pp; meaningful at 0.5 pp but below the 1.0 pp working tolerance (described as measured)" | `reviewer-20261130-g` (REVIEW-021 O-3) |
+| R50-001 §1, §5 | the linear level-80 reading "holds" | "holds, narrowly" (CI upper end +0.99 pp, n = 7); the ResNet-18 linear level-80 cost was 0.48 pp | REVIEW-021 O-1 |
+| R50-001 §1, §7 | the capacity caveat for S1 gives 25.0 M against 2.0 M, but not the ResNet-18 comparison ratio | about 12× the deployed parameters on ResNet-50 against about 6× on ResNet-18; the change in S1 between backbones is not tested | REVIEW-021 O-2, as corrected by `reviewer-20261130-h` (the review first said 1.5×, using the ResNet-50 linear head's 2.05 M for ResNet-18, whose linear head is 0.51 M) |
+| R50-001 §6 | "the level-90 cost is somewhat smaller on ResNet-50 for both heads" | clear only for dense (Holm p 0.0045 over the four cost differences), which also changed width; for linear the CI upper end is −0.03 and Holm p 0.10 | REVIEW-021 O-5 |
+| R50-001 §3 | the w-scale note | add that the feature MSE is a per-element mean and that w × variance is 6.3 (ResNet-50, w 30) against 8.6 (ResNet-18, w 10) | REVIEW-021 O-4 |
+| REASON-003 plan §6 | phase 0 has "4 re-scorings" | 6 rows (2 source-trained checkpoints × 1 level + 2 L080-trained × 2 levels); this mismatch caused R50-001's disclosed S2 row-count bug, fixed before any ResNet-50 run. Use 6 if the plan is reused (R101-001) | REVIEW-021 O-6 |
+| R50-001 (process) | `analyze.py`'s hash entered the ledger only at the final submit | its pre-result timing rests on file creation and write times (05:00:17Z, before the first ResNet-50 result at 05:13:07Z); future tasks should lock it before phase B too | REVIEW-021 O-7 |
+| Ledger (process) | R50-001 and R50-001S "add" events are labelled "coordinator" | benign: the coordinator `claude-orient-20261122-a` was also the R50-001 engineer | REVIEW-021 O-8; `reviewer-20261130-h` |
+| R50-001 folders | (housekeeping) | `runs/R50-001/sanity18.json`, `reference.json`, `settings_val.json` and `settings_test.json` are git-ignored; byte copies are in [COORD-010/evidence](../COORD-010/evidence/). Checkpoints and features (9.0 GB) are in a local folder outside OneDrive. REVIEW-021's report was transcribed by the coordinator and confirmed by the reviewer before submitting | the coordinator |
+
+B8 above already uses the corrected wording. The R50-001 report itself is hash-locked and unchanged.
+
 ### E3. Process notes
 
 - `reviewer-20261126-i` accepted LR-002's revision 46 s after resubmission, after verifying hashes and post-hoc numbers against its own earlier recompute. The revised text was not independently re-checked, but `reviewer-20261126-j`'s cross-review of REVIEW-009 (event 143) recomputed the same post-hoc numbers two minutes later.
@@ -272,8 +324,9 @@ B7 above already uses the corrected wording. The FAIR-001 report itself is hash-
 - **Weight decay instead of the reconstruction loss:** [WD-001 report](../WD-001/report.md) and [analysis.md](../WD-001/analysis.md), read with E2b.
 - **Re-tuned reconstruction weight and k:** [LOSSK-001 report](../LOSSK-001/report.md) and [analysis.md](../LOSSK-001/analysis.md), read with E2c.
 - **Fairness check:** [FAIR-001 report](../FAIR-001/report.md), [analysis.md](../FAIR-001/analysis.md) and [analysis_val.md](../FAIR-001/analysis_val.md), read with E2d; post-hoc M4096 comparisons in [COORD-009/posthoc.md](../COORD-009/posthoc.md).
+- **Frozen ResNet-50 check:** [R50-001 report](../R50-001/report.md), [analysis.md](../R50-001/analysis.md) and [analysis_val.md](../R50-001/analysis_val.md), read with E2e; review [REVIEW-021](../REVIEW-021/report.md); plan [REASON-003](../REASON-003/plan.md).
 - **Draft write-up:** [WRITE-001/report_draft.md](../WRITE-001/report_draft.md).
-- **Settled choices:** [DECISIONS.md](../../DECISIONS.md), "Update, 2026-11-30", "Update, 2026-11-28", "Update, 2026-11-27" and "Current state, 2026-11-26".
+- **Settled choices:** [DECISIONS.md](../../DECISIONS.md), "Update, 2026-11-30 (ResNet-50)", "Update, 2026-11-30", "Update, 2026-11-28", "Update, 2026-11-27" and "Current state, 2026-11-26".
 
 ## Revision log
 
@@ -310,3 +363,9 @@ B7 above already uses the corrected wording. The FAIR-001 report itself is hash-
   - new **E2d**; E3 note on the shutdown; F links.
   - No earlier number changed. The B3 M4096 and B6 K2 readings are superseded as head comparisons.
   - **Revised once after [REVIEW-019](../REVIEW-019/report.md)** (verdict revise, wording only; one sign corrected): B-1 (section C MSWEEP-001 row: M4096 − sparse w3_k512 is +0.05 [−0.20, +0.30], not −0.05); O-3 (B7: grid optimism least for dense); O-6 (B3: edge over linear's old setting); O-7 (B3: "among the RETEST-001 heads").
+- **Revision 7 (2026-11-30, task [COORD-010](../COORD-010/task.json); user: "Yes, update them")**, after R50-001 and R50-001S were accepted (REVIEW-021, cross-reviewed by `reviewer-20261130-h`). Numbers from R50-001's `analysis.md`, `analysis_val.md` and report, `runs/R50-001/reference.json`, and REVIEW-021 (the Holm p values over the four cost differences); wording follows REVIEW-021 O-1 to O-5, with O-2 as corrected by the cross-review:
+  - a note in **A**; new **B8**;
+  - section D: the tolerance and claim-scope items; new open items from R50-001;
+  - new **E2e**; F links.
+  - No earlier number or verdict changed. B1–B7 remain ResNet-18 results.
+- **Revision 8 (2026-11-30, task [COORD-011](../COORD-011/task.json))**, wording only, no number changed, for [REVIEW-023](../REVIEW-023/report.md) O-7: the E2e capacity row says what R50-001 gives (25.0 M against 2.0 M) and what is missing (the ResNet-18 ratio). REVIEW-023 accepted revision 7 with no blocking points.

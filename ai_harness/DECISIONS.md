@@ -1,8 +1,22 @@
 # Current decisions and unresolved choices
 
-Updated: 2026-11-30 (COORD-009); earlier text from 2026-11-28 (COORD-007), 2026-11-27 (COORD-005, COORD-006), 2026-11-26 (COORD-004), 2026-11-25 (COORD-003) and 2026-11-22 (COORD-001) is kept below as history. Coordinator-owned integration file. Cite the user, a task report, or a measured run when changing a status. A reviewed report is evidence, not automatic user approval of its suggested design.
+Updated: 2026-11-30 (COORD-010, ResNet-50); before that 2026-11-30 (COORD-009); earlier text from 2026-11-28 (COORD-007), 2026-11-27 (COORD-005, COORD-006), 2026-11-26 (COORD-004), 2026-11-25 (COORD-003) and 2026-11-22 (COORD-001) is kept below as history. Coordinator-owned integration file. Cite the user, a task report, or a measured run when changing a status. A reviewed report is evidence, not automatic user approval of its suggested design.
 
-## Update, 2026-11-30 (read this first, then "Update, 2026-11-28", "Update, 2026-11-27" and "Current state, 2026-11-26")
+## Update, 2026-11-30 (ResNet-50) (read this first, then "Update, 2026-11-30" and the sections below it)
+
+This section adds to the sections below and supersedes them only for the rows here.
+
+| Item | Status | Provenance |
+| --- | --- | --- |
+| Accepted results | Still [COORD-004/status.md](artifacts/COORD-004/status.md), now at revision 7 (new B8 and E2e for R50-001). | COORD-010 (this update) |
+| Roadmap step 4 (bigger backbone) | **Done for ResNet-50.** Framed as "does the storage result hold on a bigger backbone?" (plan [REASON-003](artifacts/REASON-003/plan.md), reviewed). User decisions (2026-11-29): go; dense head width M = 8192; no sparse arm; torchvision **V1** weights (the plan's recommendation, chosen by the user after the trade-off was explained: the same training recipe and preprocessing as ResNet-18's, a cleaner comparison than V2's higher accuracy); checkpoints and features in a local folder outside OneDrive. | User: "ok lets get started on ResNet-50 then", "V1"; [R50-001](artifacts/R50-001/report.md) |
+| Storage result on ResNet-50 | **Holds** at level 80 for both heads: linear +0.73 pp [+0.46, +0.99] (narrowly), dense M8192 +0.54 [+0.42, +0.66]. Level 90: 1.20 and 1.33 pp. At 0.5 pp neither level-80 cost holds on average. The storage claim is now "on two frozen ResNets (18 and 50)". Conditional on the grids (both selected settings on a grid edge). | R50-001, pre-registered; [REVIEW-021](artifacts/REVIEW-021/report.md), cross-reviewed; status.md B8 |
+| Wide dense head vs linear on ResNet-50 | +0.70 pp [+0.55, +0.84], detected; meaningful at 0.5 pp, below the 1.0 pp working tolerance. About 12× the parameters (6× on ResNet-18); the change from ResNet-18's +0.19 pp (not detected) is untested; not evidence for sparsity (k = M; sparse arm not run). The ResNet-18 head conclusion (sparse ≈ linear) is unchanged. | R50-001 S1; status.md B8 |
+| ResNet-50 V2 weights | Optional extra, only if the core project finishes early (user, 2026-11-29). Not planned. | WORK_SUMMARY.md section 7 |
+| ResNet-101 | Being prepared as R101-001 (same design) for a separate GPU server; not run or reviewed yet. | ledger R101-001 |
+| Write-up | Draft revision 8 adds section 7.7 (R50-001). Team decisions unchanged. | COORD-010 |
+
+## Update, 2026-11-30 (superseded only where "Update, 2026-11-30 (ResNet-50)" says so; then read "Update, 2026-11-28", "Update, 2026-11-27" and "Current state, 2026-11-26")
 
 This section adds to the sections below and supersedes them only for the rows here.
 
@@ -144,6 +158,8 @@ The user authored and adopted `src/`. Code audit: [ORIENT-001](artifacts/ORIENT-
 - 2026-11-27 (COORD-006): wording only, for REVIEW-015 O-6: the 2026-11-27 "Still open" list adds SYNTH-001 (not started) and WD-001's open items (intermediate lr, AdamW or decay on all parameters, M other than 2048).
 - 2026-11-28 (COORD-007): added "Update, 2026-11-28" at the top, recording the accepted loss-weight and k re-tune LOSSK-001 (w 3, k 512; +0.58 pp over w 1 and +0.60 pp over linear on ImageNetV2, below 1.0 pp), the revised reading of the sparse-head row with its unequal-tuning caveat, COORD-004/status.md revision 4, draft revision 5 and additions to "Still open". The 2026-11-27 heading now says it is superseded only where the new update says so. Revised once after REVIEW-017 (wording only): no change to this file's rows was needed beyond the review-state note in RESEARCH_STATUS.md.
 - 2026-11-30 (COORD-009): added "Update, 2026-11-30" at the top, recording the accepted fairness check FAIR-001 (linear wd 1e-3, dense w 10; sparse − linear −0.20 pp, not detected; sparse − dense −0.39 pp), the superseded 2026-11-28 sparse-head reading, the post-hoc M4096 comparison, COORD-004/status.md revision 6, draft revision 7 and the new open items. The 2026-11-28 heading now says it is superseded only where the new update says so. Revised once after REVIEW-019 (wording only): the sparse-head row says "no detected accuracy benefit from top-k sparsity" instead of "does not improve accuracy".
+- 2026-11-30 (COORD-010): added "Update, 2026-11-30 (ResNet-50)" at the top, recording roadmap step 4 for ResNet-50 (the user's decisions D0–D4, V1 over V2), the accepted R50-001 result (storage holds at level 80 for both heads, the linear one narrowly; dense − linear +0.70 pp with the capacity caveat), V2 as an optional extra, R101-001 in preparation, COORD-004/status.md revision 7 and draft revision 8. The earlier 2026-11-30 heading now says it is superseded only where the new update says so.
+- 2026-11-30 (COORD-011): wording only, for REVIEW-023 O-5 and O-6: the ResNet-50 dense-vs-linear row says the change from ResNet-18 is untested; the V1 row describes the choice as the plan's recommendation, chosen by the user.
 - 2026-11-26 (COORD-004): added "Current state, 2026-11-26" at the top and renamed the 2026-11-25 section "Previous state" (kept as history).
   - **Recorded:** the tuned learning rates and common 20-epoch budget (LR-001, LR-002), the confirmatory RETEST-001 head comparisons and compression costs, and the new authoritative status page COORD-004/status.md.
   - **Marked superseded:** the lr-1e-3 head comparisons (sparse > linear about 1 pp; sparsity about 0.4 pp), the 2026-11-25 "Accepted results" pointer to COORD-002/status.md, and the "Still open" list.

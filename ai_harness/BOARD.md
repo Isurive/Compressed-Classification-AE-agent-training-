@@ -1,6 +1,6 @@
 # Research task board
 
-Generated: 2026-11-30T01:42:21+00:00
+Generated: 2026-11-30T22:11:24+00:00
 
 Snapshot only. Run `py ai_harness/harness.py status` for current state.
 
@@ -65,6 +65,18 @@ Snapshot only. Run `py ai_harness/harness.py status` for current state.
 | REVIEW-018 | reviewer | done | reviewer-20261130-a | — | Independent review of FAIR-001 (fairness check: comparable tuning for linear and dense, w 10 for sparse; ImageNetV2 re-test) and its selection lock FAIR-001S |
 | COORD-009 | coordinator | done | claude-orient-20261122-a | — | Add FAIR-001 (fairness check) to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up |
 | REVIEW-019 | reviewer | done | reviewer-20261130-c | — | Independent review of COORD-009 (FAIR-001 added to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up) |
+| REASON-003 | reasoning | done | claude-orient-20261122-a | — | Plan roadmap step 4: does the storage result hold on a frozen ResNet-50 backbone? (design only, no runs) |
+| REVIEW-020 | reviewer | done | reviewer-20261130-e | — | Independent review of REASON-003 (plan for the frozen ResNet-50 storage check) |
+| R50-001 | engineer | done | claude-orient-20261122-a | — | Roadmap step 4: does the storage result hold on a frozen ResNet-50 (V1)? Linear and dense M8192 heads, validation tuning, locked ImageNetV2 test |
+| R101-001 | engineer | active (stale) | codex-20261130-a | — | Training-storage replication on frozen ResNet-101 V1 with validation-locked linear and dense heads on the school GPU |
+| R101-FLEET-001 | engineer | review | claude-20261130-fleet | — | Optional multi-workstation execution of the registered R101 grid |
+| R50-001S | engineer | done | claude-orient-20261122-a | — | Selection lock for R50-001 phase B (copy of the phase-A selection, submitted before any ResNet-50 ImageNetV2 run) |
+| REVIEW-021 | reviewer | done | reviewer-20261130-g | — | Independent review of R50-001 (frozen ResNet-50 V1 storage check: phase 0 sanity, phase A selection, ImageNetV2 test) and its selection lock R50-001S |
+| REVIEW-022 | reviewer | active (stale) | review-20261130-fleet | — | Independent review of R101-FLEET-001 (dynamic multi-machine execution package for the registered R101 grid) |
+| COORD-010 | coordinator | done | claude-orient-20261122-a | — | Add R50-001 (frozen ResNet-50 storage check) to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up |
+| REVIEW-023 | reviewer | done | reviewer-20261130-i | — | Independent review of COORD-010 (R50-001 added to status.md revision 7, draft revision 8, DECISIONS.md, RESEARCH_STATUS.md) |
+| COORD-011 | coordinator | done | claude-orient-20261122-a | — | Wording fixes after REVIEW-023 (status.md revision 8, draft revision 9, DECISIONS.md) |
+| REVIEW-024 | reviewer | done | reviewer-20261130-j | — | Independent review of COORD-011 (wording fixes after REVIEW-023), with a cross-review of REVIEW-023 |
 
 ## Submitted evidence
 
@@ -122,3 +134,13 @@ Snapshot only. Run `py ai_harness/harness.py status` for current state.
 - **REVIEW-018 (done)**: `ai_harness/artifacts/REVIEW-018/task.json`, `ai_harness/artifacts/REVIEW-018/report.md`, `ai_harness/artifacts/REVIEW-018/check_numbers.py`
 - **COORD-009 (done)**: `ai_harness/artifacts/COORD-009/task.json`, `ai_harness/artifacts/COORD-009/report.md`, `ai_harness/artifacts/COORD-009/posthoc.py`, `ai_harness/artifacts/COORD-009/posthoc.md`, `ai_harness/artifacts/COORD-004/status.md`, `ai_harness/artifacts/WRITE-001/report_draft.md`, `ai_harness/DECISIONS.md`, `ai_harness/RESEARCH_STATUS.md`
 - **REVIEW-019 (done)**: `ai_harness/artifacts/REVIEW-019/task.json`, `ai_harness/artifacts/REVIEW-019/report.md`, `ai_harness/artifacts/REVIEW-019/check_numbers.py`
+- **REASON-003 (done)**: `ai_harness/artifacts/REASON-003/task.json`, `ai_harness/artifacts/REASON-003/plan.md`
+- **REVIEW-020 (done)**: `ai_harness/artifacts/REVIEW-020/task.json`, `ai_harness/artifacts/REVIEW-020/report.md`, `ai_harness/artifacts/REVIEW-020/check_r18_pool.py`, `ai_harness/artifacts/REVIEW-020/check_r18_pool.json`, `ai_harness/artifacts/REVIEW-020/check_sizes.py`, `ai_harness/artifacts/REVIEW-020/check_sizes.json`
+- **R50-001 (done)**: `ai_harness/artifacts/R50-001/report.md`, `ai_harness/artifacts/R50-001/task.json`, `ai_harness/artifacts/R50-001/analyze_val.py`, `ai_harness/artifacts/R50-001/analysis_val.md`, `ai_harness/artifacts/R50-001/analysis_val.json`, `ai_harness/artifacts/R50-001/selected.json`, `ai_harness/artifacts/R50-001/analyze.py`, `ai_harness/artifacts/R50-001/analysis.md`, `ai_harness/artifacts/R50-001/analysis.json`, `ai_harness/artifacts/R50-001/timing.md`, `ai_harness/artifacts/R50-001/sanity18_log.txt`, `ai_harness/artifacts/R50-001/features_log.txt`, `ai_harness/artifacts/R50-001/reference_log.txt`, `ai_harness/artifacts/R50-001/timing_log.txt`, `ai_harness/artifacts/R50-001/val_log.txt`, `ai_harness/artifacts/R50-001/test_log.txt`, `src/run_r50.py`, `runs/R50-001/results.csv`, `runs/R50-001/sanity18.json`, `runs/R50-001/reference.json`
+- **R101-FLEET-001 (review)**: `ai_harness/artifacts/R101-FLEET-001/report.md`, `ai_harness/artifacts/R101-FLEET-001/AGENT_PLAN.md`, `ai_harness/artifacts/R101-FLEET-001/RUNBOOK.md`, `ai_harness/artifacts/R101-FLEET-001/fleet.py`, `ai_harness/artifacts/R101-FLEET-001/worker.py`, `ai_harness/artifacts/R101-FLEET-001/grid.py`, `ai_harness/artifacts/R101-FLEET-001/dispatch.py`, `ai_harness/artifacts/R101-FLEET-001/test_fleet.py`
+- **R50-001S (done)**: `ai_harness/artifacts/R50-001S/selected.json`, `ai_harness/artifacts/R50-001S/analysis_val.md`, `ai_harness/artifacts/R50-001S/analysis_val.json`, `ai_harness/artifacts/R50-001S/analyze_val.py`, `ai_harness/artifacts/R50-001S/task.json`
+- **REVIEW-021 (done)**: `ai_harness/artifacts/REVIEW-021/report.md`, `ai_harness/artifacts/REVIEW-021/recompute.py`, `ai_harness/artifacts/REVIEW-021/recompute.json`, `ai_harness/artifacts/REVIEW-021/recompute_stdout.txt`, `ai_harness/artifacts/REVIEW-021/check_s1.py`, `ai_harness/artifacts/REVIEW-021/check_s1_output.json`
+- **COORD-010 (done)**: `ai_harness/artifacts/COORD-010/report.md`, `ai_harness/artifacts/COORD-010/task.json`, `ai_harness/artifacts/COORD-010/evidence/sanity18.json`, `ai_harness/artifacts/COORD-010/evidence/reference.json`, `ai_harness/artifacts/COORD-010/evidence/settings_val.json`, `ai_harness/artifacts/COORD-010/evidence/settings_test.json`, `ai_harness/artifacts/COORD-004/status.md`, `ai_harness/artifacts/WRITE-001/report_draft.md`, `ai_harness/DECISIONS.md`, `ai_harness/RESEARCH_STATUS.md`
+- **REVIEW-023 (done)**: `ai_harness/artifacts/REVIEW-023/report.md`, `ai_harness/artifacts/REVIEW-023/check_coord010.py`, `ai_harness/artifacts/REVIEW-023/check_coord010_output.json`
+- **COORD-011 (done)**: `ai_harness/artifacts/COORD-011/report.md`, `ai_harness/artifacts/COORD-011/task.json`, `ai_harness/artifacts/COORD-004/status.md`, `ai_harness/artifacts/WRITE-001/report_draft.md`, `ai_harness/DECISIONS.md`
+- **REVIEW-024 (done)**: `ai_harness/artifacts/REVIEW-024/report.md`

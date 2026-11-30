@@ -35,7 +35,8 @@
   - **Sparse − linear: −0.20 points**, 95% CI [−0.48, +0.08]: not detected. **The +0.60 advantage over linear does not survive comparable tuning; the head conclusion is again "sparse ≈ linear".**
   - Sparse − dense: −0.39 points [−0.48, −0.30], detected, below both tolerances. This compares dense at w 10 with sparse at w 3; on validation, sparse and dense are equal at every w ≥ 1 (61.69 vs 61.67% at w 10), so it says nothing against sparsity itself.
   - What helps a 2048-wide head is a **larger reconstruction weight**, with or without sparsity; linear gains about as much from tuning its weight decay (Step 16).
-- All test results are conditional on the one fixed ImageNetV2 test set (10,000 images) and on frozen pretrained ResNet-18 features.
+- **Bigger backbone: frozen ResNet-50** (R50-001, confirmatory, 2026-11-30, accepted in review): the storage result **holds on ResNet-50 too**. Training the head on level 80 costs **+0.73 points** [+0.46, +0.99] (linear) and **+0.54** [+0.42, +0.66] (dense head, M 8192): under 1 point with the whole CI, for both heads. The linear one passes only narrowly (CI upper end 0.99). Level 90 costs 1.20 / 1.33 points (ResNet-18: 1.45 / 1.90). ResNet-50 is about 9 points more accurate than ResNet-18 at every level. Unlike ResNet-18, the dense head is now ahead of linear by **+0.70 points** [+0.55, +0.84] (detected; meaningful at 0.5 points but below the 1-point tolerance), but it has about 12× the parameters, so this may be capacity, and it says nothing about sparsity (Step 18).
+- All test results are conditional on the one fixed ImageNetV2 test set (10,000 images) and on frozen pretrained ResNet features (ResNet-18; the storage result also on ResNet-50).
 - **Status:**
   - Every experiment was checked by independent reviewer agents and accepted. The reviewers reproduced the numbers.
   - SEED-001, MSWEEP-001 (the M sweep), LR-001 and LR-002 (the lr checks), RETEST-001 (the re-test) and their reviews are accepted (REVIEW-010 was cross-reviewed and accepted by `reviewer-20261126-l`).
@@ -46,7 +47,7 @@
   - FAIR-001 (the fairness check) and its selection lock FAIR-001S are accepted (REVIEW-018, cross-reviewed, no blocking findings). They are now in the status page, `DECISIONS.md`, `RESEARCH_STATUS.md` and the draft (COORD-009, reviewed), and pushed to GitHub on 2026-11-30 (Step 16).
 - **Roadmap:** step 2 ("complete Claude's suggested experiments: additional seeds, weight decay, clean M sweep") is now complete: SEED-001, WD-001 and MSWEEP-001.
   - Step 3 ("optimize ResNet-18 + SAE") is **done**: learning rates and convergence (LR-001, LR-002, RETEST-001), the loss weight and k (LOSSK-001), and the fairness check (FAIR-001).
-  - Steps 4 onward (bigger backbones such as ResNet-34/50, and later steps) have not started.
+  - Step 4 (bigger backbone): the frozen ResNet-50 check is **done** (REASON-003 plan, Step 17; R50-001 run and accepted, Step 18). A ResNet-101 run of the same design (R101-001) is being prepared by Codex for the school GPU server. Later steps have not started.
 
 ## 1. Setup you need to reproduce anything
 
@@ -426,6 +427,46 @@ Your own code is in `src/`: `main.py`, `sparse_workflow.py`, `image_data.py`, `c
   - REVIEW-019 (`reviewer-20261130-c`) first said *revise*: one wrong sign (a −0.05 that should be +0.05), two contradictions inside the draft (section 7.5 still said sparse "would count as better" at 0.5 points; section 9 still listed linear's weight decay as not re-tuned), one mislabel (the M4096 comparison called "comparable tuning") and over-strong wording ("sparsity does not improve accuracy" → "no detected accuracy benefit"; "sparse and dense are the same" → "match on validation"). All fixed, with seven optional points, and the revision was **accepted**.
   - Cross-review (`reviewer-20261130-d`): **accepted** REVIEW-019, re-derived the numbers from the raw files. Small notes left as is: "equal to dense at each w" could say "within 0.06 points"; the draft's 0.5-point box quotes the level-90 extra loss against the old linear setting; the status page's "not re-tuned" list omits the dictionary heads' zero weight decay; REVIEW-019 misplaced one change in section 6.1 (it is in 6.2).
 
+### Step 17: plan for roadmap step 4, a frozen ResNet-50 backbone (REASON-003, 2026-11-30)
+- **Why:** with the sparse question settled on ResNet-18, step 4 is framed as "does the storage result hold on a bigger backbone?". You asked for the plan ("yes draft the plan for the ResNet-50"). Plan only: nothing was run or downloaded.
+- **Plan:** `ai_harness/artifacts/REASON-003/plan.md` (revision 1).
+  - Backbone: frozen ResNet-50 with torchvision's V1 weights (same training recipe and image pipeline as our ResNet-18 weights); 2048-d features cached at source, level 80 and level 90.
+  - Heads: linear (primary) and a dense dictionary head with M = 8192, each with the same 9-setting validation grid (linear: lr × weight decay; dense: lr × reconstruction weight {3, 10, 30}).
+  - Validation selection on seeds 42–44, locked before the ImageNetV2 test on seeds 45–51 × source/80/90 (42 test runs).
+  - Main readings, per head, on the level-80 cost: "holds" (CI entirely below 1 point), "holds on average, not shown", "does not hold on average", "shown not to hold". The headline uses the linear head and takes the weaker reading if the dense head disagrees. Secondary: dense − linear.
+  - Code: a new wrapper `src/run_r50.py`; the user's `src/` stays unchanged. The wrapper must work around four places where ResNet-18 / 512-d is hard-coded, and skip writing the large per-epoch `last.pt`. Two equivalence checks on ResNet-18 must reproduce FAIR-001's runs and test scores exactly before any ResNet-50 run, and the untouched ResNet-50 must score 76.13% (± 0.1 point) on our 50k pool.
+  - Resources: a 97.8 MiB weight download; about 3–3.5 h of GPU; about 9 GB of checkpoints, proposed to go to a local folder outside OneDrive.
+- **Review (REVIEW-020, `reviewer-20261130-e`):** first *revise*, with two blocking points: (1) the readings did not say how the main claim is decided when the two heads disagree, or what the Holm correction was for; (2) the new test scorer had no check, and the code table missed three hard-coded places. It also found that the trainer would write about 0.9 TB of `last.pt` files at ResNet-50 width (fixed by the save patch) and that the ResNet-18 pipeline reproduces torchvision's published 69.758% exactly (so the ResNet-50 check can be tight). Revision 1 fixed everything and was **accepted**. The reviewer's tools could not save its report, so I transcribed it verbatim and it confirmed the copy.
+- **Cross-review** (`reviewer-20261130-f`): **accepted**; it re-checked the code claims in `src/` and wrote a test scorer the plan's way, which matched FAIR-001's ImageNetV2 scores exactly on top-1 and top-5.
+- **To fold into the R50-001 pre-registration** (reviewers' optional points): store run paths so that a folder outside the project works; say where the features are written and read; allow device-level ties in the per-run backbone check and run the scorer check on the GPU (CE can differ in the 8th digit); count and fix the timing run; score one backbone-stripped checkpoint in phase 0; state the order of the readings, and state negative readings per head.
+
+### Step 18: roadmap step 4 run, frozen ResNet-50 (R50-001, 2026-11-29 to 2026-11-30)
+- **Why:** does the storage result hold on a stronger backbone? You approved the plan with "ok lets get started on ResNet-50 then, can you not do something that would degrade the performance", then chose V1 weights. Decisions: M = 8192, no sparse arm, V1, run folders outside OneDrive.
+- **Pre-registered** in `ai_harness/artifacts/R50-001/task.json` before the weight download and any run; the analysis scripts were written before any ResNet-50 result. New wrapper `src/run_r50.py` (your `src/` files unchanged).
+- **Phase 0 checks (all passed before any ResNet-50 training):**
+  - the wrapper reproduced two FAIR-001 ResNet-18 runs and six FAIR-001 test scores **exactly**;
+  - one bug in my own check (it expected 4 re-scored rows instead of 6) was fixed and disclosed; all 6 rows had matched;
+  - the untouched ResNet-50 scores 76.144% on our 50k pool (published 76.13%);
+  - every split and image digest equals the earlier runs'.
+- **Phase A (108 validation-only runs):** linear lr 1e-4 / wd 1e-3 (69.89%); dense lr 3e-5 / w 30 (70.63%). Both sit on a grid edge (dense in the corner, with a median best epoch of 19 of 20 on validation), so the results are conditional on the grids. Locked in R50-001S before the test.
+- **Phase B (42 runs, ImageNetV2, seeds 45–51):**
+
+  | | Linear | Dense M8192 |
+  | --- | --- | --- |
+  | Accuracy at source | 58.85% | 59.53% |
+  | Cost of level 80 | **+0.73** [+0.46, +0.99] → "holds" | **+0.54** [+0.42, +0.66] → "holds" |
+  | Cost of level 90 | +1.20 [+0.96, +1.44] | +1.33 [+1.19, +1.46] |
+  | Same cost on ResNet-18 (FAIR-001), L080 / L090 | 0.48 / 1.45 | 0.76 / 1.90 |
+
+  - Headline: **holds** (both heads). At a 0.5-point tolerance neither head passes on average.
+  - Dense − linear: **+0.70** [+0.55, +0.84], all 7 seeds; detected, meaningful only at 0.5 points. On ResNet-18 it was +0.19 (not detected). The dense head has 25 M parameters against linear's 2 M (about 12×; on ResNet-18 the dense head was about 6× linear's size), so this may be capacity. It is a dense head (all atoms active), so it says nothing about sparsity.
+  - Exploratory: ResNet-50 is +8.9 to +10.0 points more accurate than ResNet-18. The level-80 cost does not change detectably with the backbone; the level-90 cost is clearly smaller only for the dense head (which also changed width).
+  - ResNet-50's features have about 4× smaller per-element variance, so the reconstruction weight w is not comparable across backbones (w 30 on ResNet-50 ≈ w 7 on ResNet-18 in loss size).
+- **Resources:** 152 training runs, about 3.6 h of GPU; 9.0 GB of checkpoints and features in `C:/Users/ericw/ai360_runs/R50-001` (outside OneDrive). Report: `ai_harness/artifacts/R50-001/report.md`.
+- **Review (REVIEW-021, `reviewer-20261130-g`):** both R50-001S and R50-001 **accepted** on first review, no blocking points. It recomputed every number independently (including the ResNet-50 score from the raw features, and re-scored four checkpoints on the CPU) and all matched. Optional points to carry into the status page and the draft: say the linear result "holds, narrowly"; add the capacity ratio (about 12× on ResNet-50 vs about 6× on ResNet-18) and that the change in dense − linear between backbones is untested; describe dense − linear as "detected, meaningful at 0.5 but not 1.0 points"; soften the level-90 backbone comparison for linear. The reviewer's tools could not save its report, so I transcribed it verbatim and it confirmed the copy.
+- **Added to the shared files** (COORD-010, at your "Yes, update them"): status page revision 7 (new B8 and E2e), draft revision 8 (new section 7.7 and updates to sections 2, 5, 6, 8, 9, 10), `DECISIONS.md` and `RESEARCH_STATUS.md`. Accepted by REVIEW-023 (`reviewer-20261130-i`) with no blocking points; it traced every number. While setting up that review I accidentally overwrote another session's `ai_harness/artifacts/REVIEW-022/task.json` (the GPU-fleet review) and restored it from the ledger's copy (same content; formatting may differ).
+- **Cross-review** (`reviewer-20261130-h`): **accepted**; it re-derived P1–P4, S1, both selections and the timing itself. It corrected one optional point of the review: the ResNet-18 linear head has 0.51 M parameters (512 → 1000), not 2.05 M, so the capacity ratio there is about 6×, not 1.5×.
+
 ## 3. What we can and cannot claim
 
 **Can claim** (measured, reviewed):
@@ -499,8 +540,8 @@ python -B ai_harness/artifacts/GRID-001/analyze.py      # likewise GRID-002, ABL
   - `py ai_harness/harness.py status` shows the queue.
   - `py ai_harness/harness.py check` verifies every submitted file's checksum.
 - **State on 2026-11-30:**
-  - 54 tasks done (18 new since 2026-11-27: WD-001S, REVIEW-013, WD-001, REVIEW-014, COORD-005, REVIEW-015, COORD-006, LOSSK-001S, LOSSK-001, REVIEW-016, COORD-007, REVIEW-017, COORD-008, FAIR-001S, FAIR-001, REVIEW-018, COORD-009, REVIEW-019); nothing in review.
-  - SEED-001, MSWEEP-001, LR-001, LR-002, RETEST-001, COORD-004, COORD-005, COORD-006, WRITE-001, WRITE-002, WD-001S, WD-001, LOSSK-001S, LOSSK-001, COORD-007, COORD-008, FAIR-001S, FAIR-001, COORD-009 and REVIEW-006 to REVIEW-019 accepted.
+  - 63 tasks done (27 new since 2026-11-27: WD-001S, REVIEW-013, WD-001, REVIEW-014, COORD-005, REVIEW-015, COORD-006, LOSSK-001S, LOSSK-001, REVIEW-016, COORD-007, REVIEW-017, COORD-008, FAIR-001S, FAIR-001, REVIEW-018, COORD-009, REVIEW-019, REASON-003, REVIEW-020, R50-001S, R50-001, REVIEW-021, COORD-010, REVIEW-023, COORD-011, REVIEW-024); nothing of ours in review. Active: R101-001 (Codex, preparing the ResNet-101 server package) and R101-FLEET-001 (added by the GPU-manager session).
+  - SEED-001, MSWEEP-001, LR-001, LR-002, RETEST-001, COORD-004, COORD-005, COORD-006, WRITE-001, WRITE-002, WD-001S, WD-001, LOSSK-001S, LOSSK-001, COORD-007, COORD-008, FAIR-001S, FAIR-001, COORD-009, REASON-003, R50-001S, R50-001, COORD-010, COORD-011, REVIEW-006 to REVIEW-021, REVIEW-023 and REVIEW-024 accepted (REVIEW-022 is the GPU-fleet session's own review).
   - **WD-001A** is an empty `pending` entry (a refused first attempt at the WD-001 selection lock); ignore it. The harness cannot close a pending task.
   - **WD-001 (weight-decay check):** accepted on first review (REVIEW-014, no substantive findings); its selection lock WD-001S was reviewed separately (REVIEW-013). Both reviews were cross-reviewed. Small known slips: REVIEW-013 says it had not submitted itself, which was true when written (it submitted afterwards at the coordinator's request); REVIEW-013 O-1 notes the WD-001 analysis scripts were last saved 10 s after the first of 144 validation runs finished (the rule was already fixed in `task.json`).
   - **COORD-005 / COORD-006 (WD-001 added to the shared files and the draft):** accepted on first review (REVIEW-015, no substantive findings, cross-reviewed); its optional wording points were applied in COORD-006 and accepted. The COORD-005 copies of the four files are superseded by COORD-006's (`harness.py check` lists them).
@@ -537,7 +578,7 @@ python -B ai_harness/artifacts/GRID-001/analyze.py      # likewise GRID-002, ABL
 - **COORD-007 (LOSSK-001 added to the shared files and the draft):** first *revise* (REVIEW-017, two wording points), then accepted after revision 1. COORD-008 then fixed two small slips found in the cross-review (accepted). The latest copies of the four files are COORD-008's (status page, draft) and COORD-007's (`DECISIONS.md`, `RESEARCH_STATUS.md`); `harness.py check` lists the superseded ones.
 - **FAIR-001 / FAIR-001S (fairness check):** accepted on first review (REVIEW-018, `reviewer-20261130-a`, no blocking findings), cross-reviewed by `reviewer-20261130-b`.
 - **COORD-009 (FAIR-001 added to the shared files and the draft):** first *revise* (REVIEW-019), then accepted after revision 1; REVIEW-019 cross-reviewed by `reviewer-20261130-d`. COORD-009's copies of the four files supersede COORD-007's and COORD-008's (`harness.py check` lists them).
-- **Reviewer agents:** thirty-three so far, `reviewer-20261125-a` to `-d`, `reviewer-20261126-e` to `-q`, `reviewer-20261127-r` to `-z`, `reviewer-20261128-a` to `-c` and `reviewer-20261130-a` to `-d`. They also cross-reviewed each other's reports. A task is never accepted by the agent that wrote it.
+- **Reviewer agents:** forty so far, `reviewer-20261125-a` to `-d`, `reviewer-20261126-e` to `-q`, `reviewer-20261127-r` to `-z`, `reviewer-20261128-a` to `-c` and `reviewer-20261130-a` to `-k`. They also cross-reviewed each other's reports. A task is never accepted by the agent that wrote it.
 
 ## 7. Next steps
 
@@ -560,7 +601,12 @@ The experiments have answered the project's two questions:
 **Recommended next: the team decisions below** (the tolerance no longer changes the sparse-head reading, so it matters only for the storage results).
 - **Optional, post-hoc (about 15 min of GPU):** test sparse w 10, k 512 on ImageNetV2 (21 runs), so the "w ≤ 10" claim covers both dictionary heads. It would be labeled exploratory, since it was not the adopted setting.
 
-**Before step 4 (bigger backbones), decide as a team** whether to frame it as "optimize the SAE" or "does the result hold on a bigger backbone?". With comparable tuning the sparse head is no better than a plain linear head (FAIR-001), so "optimize the SAE" has little left to optimize on this backbone.
+**Step 4 (bigger backbone): a reviewed plan is ready** (REASON-003, Step 17, `ai_harness/artifacts/REASON-003/plan.md`). Before anything runs, it needs your answers to five decisions (plan section 8): D0 go / no go (97.8 MiB download, about 3–3.5 h of GPU); D1 dictionary width (M 8192 recommended, or 2048); D2 the optional sparse arm (leave out, recommended; then step 4 says nothing about sparsity); D3 weights (V1 recommended); D4 where checkpoints go (a local folder outside OneDrive recommended, or `runs/` with OneDrive paused). Then R50-001 is pre-registered and run.
+- **Your decisions (2026-11-29):** go; M = 8192; no sparse arm; **V1 weights**; checkpoints outside OneDrive (you asked for choices that do not lower accuracy, and V1 vs V2 was the only choice where they could).
+- **Done (2026-11-30):** R50-001 ran and was accepted (Step 18): the storage result holds on ResNet-50. It is now in the status page (revision 7, section B8), the draft (revision 8, section 7.7), `DECISIONS.md` and `RESEARCH_STATUS.md` (COORD-010, accepted by REVIEW-023; wording fixes in COORD-011, accepted by REVIEW-024, which was cross-reviewed). Two tiny wording leftovers for the next update: `DECISIONS.md`'s "Accepted results" row still says status revision 7 (now 8), and the draft's revision-9 log says "no number changed" although two ResNet-50 retention figures were added; and the draft section 9 retention range (98.3–98.9%, RETEST-001) could name its source next to FAIR-001's 99.03 / 98.48% (cross-review note). Not yet committed or pushed.
+- **ResNet-101 (R101-001):** Codex is preparing the same design as a package for the school GPU server; I review it before you upload it.
+
+**Framing note:** the plan frames step 4 as "does the result hold on a bigger backbone?" rather than "optimize the SAE". With comparable tuning the sparse head is no better than a plain linear head (FAIR-001), so "optimize the SAE" has little left to optimize on this backbone.
 
 **Next steps for the team (only you can do these; they can run in parallel with the experiment):**
 1. **Decide the accuracy tolerance** (draft section 6.4). The draft uses 1.0 point; its box lists exactly what changes at 0.5.
@@ -576,3 +622,4 @@ The experiments have answered the project's two questions:
 4. **Precision/recall/F1** from the saved checkpoints (no retraining), if the course asks for more than top-1/top-5.
 5. **A longer budget (or an lr between 3e-5 and 1e-4) for the sparse weight-decay head** (about 30 min of GPU), to see whether its 1.36-point gap to the reconstruction-loss head shrinks once it is no longer under-trained. This would be post-hoc; only worth it if the team wants to say more about why the reconstruction loss helps.
 6. **End-to-end fine-tuning** of the whole ResNet on compressed images: a different and larger claim (learning from compressed data, not just training a head), and the team's decision.
+7. **ResNet-50 with the V2 weights** (your note, 2026-11-29: an extra to explore only if the core of the project finishes early). The main ResNet-50 check uses torchvision's V1 weights (76.1%; same training recipe and image pipeline as our ResNet-18), so only the model size changes. V2 (about 80.9%) was trained with a different recipe: 600 epochs, heavy augmentation (TrivialAugment, random erasing, mixup, cutmix), label smoothing and weight averaging. It also expects a resize of 232 instead of our 256, which needs a separate image transform and a new feature extraction. A V2 run would show whether a stronger but differently trained backbone changes the JPEG cost. Because size and recipe change together, it would be labeled exploratory. Cost: another ~98 MiB download and about 3–3.5 h of GPU (the R50-001 design with V2 features).

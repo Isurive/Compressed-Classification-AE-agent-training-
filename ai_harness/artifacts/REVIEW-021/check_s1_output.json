@@ -1,0 +1,83 @@
+{
+ "linear": {
+  "history_identical": true,
+  "fields_compared": [
+   "epoch",
+   "train_ce",
+   "train_loss",
+   "val_ce",
+   "val_top1"
+  ],
+  "new_only_fields": [
+   "val_backbone_top1"
+  ],
+  "epochs": 20,
+  "split_digest": [
+   "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f",
+   "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f"
+  ],
+  "best_epoch": [
+   15,
+   15
+  ],
+  "val_top1": [
+   0.6548,
+   0.6548
+  ],
+  "val_ce": [
+   1.5350045692443848,
+   1.5350045692443848
+  ]
+ },
+ "dense": {
+  "history_identical": true,
+  "fields_compared": [
+   "epoch",
+   "train_ce",
+   "train_loss",
+   "train_mse",
+   "val_ce",
+   "val_top1"
+  ],
+  "new_only_fields": [
+   "val_backbone_top1"
+  ],
+  "epochs": 20,
+  "split_digest": [
+   "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f",
+   "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f"
+  ],
+  "best_epoch": [
+   13,
+   13
+  ],
+  "val_top1": [
+   0.6584,
+   0.6584
+  ],
+  "val_ce": [
+   1.4789149417877199,
+   1.4789149417877199
+  ],
+  "train_loss_ce_identical": true
+ },
+ "stripped_ckpt": {
+  "new_keys": [
+   "center",
+   "encoder.bias",
+   "encoder.weight",
+   "fc.bias",
+   "fc.weight"
+  ],
+  "old_head_keys": [
+   "center",
+   "encoder.bias",
+   "encoder.weight",
+   "fc.bias",
+   "fc.weight"
+  ],
+  "tensors_equal": true,
+  "old_has_backbone": true
+ },
+ "linear_ckpt_equal": true
+}

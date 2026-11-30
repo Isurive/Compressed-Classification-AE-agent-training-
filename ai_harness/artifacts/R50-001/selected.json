@@ -1,0 +1,46 @@
+{
+  "task": "R50-001",
+  "backbone": "resnet50 IMAGENET1K_V1",
+  "linear": {
+    "c_star": "lr1e-4_wd1e-3",
+    "flags": [
+      "lr edge"
+    ],
+    "mean_val_top1": 0.6989333333333334,
+    "mean_val_ce": 1.3903883650143942,
+    "median_best_epoch": 17.5,
+    "config": {
+      "arm": "linear",
+      "model": "linear",
+      "atoms": 0,
+      "k": 0,
+      "fc_init": "xavier",
+      "weight_decay": 0.001,
+      "lr": 0.0001
+    }
+  },
+  "dense": {
+    "c_star": "lr3e-5_w30",
+    "flags": [
+      "lr edge",
+      "w edge",
+      "budget binds"
+    ],
+    "mean_val_top1": 0.7062666666666667,
+    "mean_val_ce": 1.258364405155182,
+    "median_best_epoch": 19.0,
+    "config": {
+      "arm": "dense",
+      "model": "dense",
+      "atoms": 8192,
+      "k": 8192,
+      "fc_init": "xavier",
+      "weight_decay": 0.0,
+      "lr": 3e-05,
+      "reconstruction_weight": 30.0,
+      "dependency_weight": 0.0,
+      "coherence_weight": 0.0
+    },
+    "note": "c* has w 30: the dense result is stated as conditional on w <= 30"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "published_r18_top1": 69.758,
+  "r18_r50_v1_transforms_equal": true,
+  "pool_source": {
+    "images": 50000,
+    "r18_original_fc_top1_pct": 69.758
+  },
+  "pool_L080": {
+    "images": 50000,
+    "r18_original_fc_top1_pct": 65.278
+  },
+  "pool_L090": {
+    "images": 50000,
+    "r18_original_fc_top1_pct": 58.242
+  },
+  "test_source": {
+    "images": 10000,
+    "r18_original_fc_top1_pct": 57.28
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "backbone": "resnet50 IMAGENET1K_V1",
+  "configs": [
+    {
+      "arm": "linear",
+      "model": "linear",
+      "atoms": 0,
+      "k": 0,
+      "fc_init": "xavier",
+      "weight_decay": 0.0001,
+      "lr": 0.001
+    },
+    {
+      "arm": "linear",
+      "model": "linear",
+      "atoms": 0,
+      "k": 0,
+      "fc_init": "xavier",
+      "weight_decay": 0.001,
+      "lr": 0.001
+    },
+    {
+      "arm": "linear",
+      "model": "linear",
+      "atoms": 0,
+      "k": 0,
+      "fc_init": "xavier",
+      "weight_decay": 0.01,
+      "lr": 0.001
+    },
+    {
+      "arm": "linear",
+      "model": "linear",
+      "atoms": 0,
+      "k": 0,
+      "fc_init": "xavier",
+      "weight_decay": 0.0001,
+      "lr": 0.0003
+    },
+    {
+      "arm": "linear",
+      "model": "linear",
+      "atoms": 0,
+      "k": 0,
+      "fc_init": "xavier",
+      "weight_decay": 0.001,
+      "lr": 0.0003
+    },
+    {
+      "arm": "linear",
+      "model": "linear",
+      "atoms": 0,
+      "k": 0,
+      "fc_init": "xavier",
+      "weight_decay": 0.01,
+      "lr": 0.0003
+    },
+    {
+      "arm": "linear",
+      "model": "linear",
+      "atoms": 0,
+      "k": 0,
+      "fc_init": "xavier",
+      "weight_decay": 0.0001,
+      "lr": 0.0001
+    },
+    {
+      "arm": "linear",
+      "model": "linear",
+      "atoms": 0,
+      "k": 0,
+      "fc_init": "xavier",
+      "weight_decay": 0.001,
+      "lr": 0.0001
+    },
+    {
+      "arm": "linear",
+      "model": "linear",
+      "atoms": 0,
+      "k": 0,
+      "fc_init": "xavier",
+      "weight_decay": 0.01,
+      "lr": 0.0001
+    },
+    {
+      "arm": "dense",
+      "model": "dense",
+      "atoms": 8192,
+      "k": 8192,
+      "fc_init": "xavier",
+      "weight_decay": 0.0,
+      "lr": 0.0003,
+      "reconstruction_weight": 3.0,
+      "dependency_weight": 0.0,
+      "coherence_weight": 0.0
+    },
+    {
+      "arm": "dense",
+      "model": "dense",
+      "atoms": 8192,
+      "k": 8192,
+      "fc_init": "xavier",
+      "weight_decay": 0.0,
+      "lr": 0.0003,
+      "reconstruction_weight": 10.0,
+      "dependency_weight": 0.0,
+      "coherence_weight": 0.0
+    },
+    {
+      "arm": "dense",
+      "model": "dense",
+      "atoms": 8192,
+      "k": 8192,
+      "fc_init": "xavier",
+      "weight_decay": 0.0,
+      "lr": 0.0003,
+      "reconstruction_weight": 30.0,
+      "dependency_weight": 0.0,
+      "coherence_weight": 0.0
+    },
+    {
+      "arm": "dense",
+      "model": "dense",
+      "atoms": 8192,
+      "k": 8192,
+      "fc_init": "xavier",
+      "weight_decay": 0.0,
+      "lr": 0.0001,
+      "reconstruction_weight": 3.0,
+      "dependency_weight": 0.0,
+      "coherence_weight": 0.0
+    },
+    {
+      "arm": "dense",
+      "model": "dense",
+      "atoms": 8192,
+      "k": 8192,
+      "fc_init": "xavier",
+      "weight_decay": 0.0,
+      "lr": 0.0001,
+      "reconstruction_weight": 10.0,
+      "dependency_weight": 0.0,
+      "coherence_weight": 0.0
+    },
+    {
+      "arm": "dense",
+      "model": "dense",
+      "atoms": 8192,
+      "k": 8192,
+      "fc_init": "xavier",
+      "weight_decay": 0.0,
+      "lr": 0.0001,
+      "reconstruction_weight": 30.0,
+      "dependency_weight": 0.0,
+      "coherence_weight": 0.0
+    },
+    {
+      "arm": "dense",
+      "model": "dense",
+      "atoms": 8192,
+      "k": 8192,
+      "fc_init": "xavier",
+      "weight_decay": 0.0,
+      "lr": 3e-05,
+      "reconstruction_weight": 3.0,
+      "dependency_weight": 0.0,
+      "coherence_weight": 0.0
+    },
+    {
+      "arm": "dense",
+      "model": "dense",
+      "atoms": 8192,
+      "k": 8192,
+      "fc_init": "xavier",
+      "weight_decay": 0.0,
+      "lr": 3e-05,
+      "reconstruction_weight": 10.0,
+      "dependency_weight": 0.0,
+      "coherence_weight": 0.0
+    },
+    {
+      "arm": "dense",
+      "model": "dense",
+      "atoms": 8192,
+      "k": 8192,
+      "fc_init": "xavier",
+      "weight_decay": 0.0,
+      "lr": 3e-05,
+      "reconstruction_weight": 30.0,
+      "dependency_weight": 0.0,
+      "coherence_weight": 0.0
+    }
+  ],
+  "epochs": 20,
+  "batch": 128,
+  "levels": [
+    "source",
+    "L090"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "run_root": "C:/Users/ericw/ai360_runs/R50-001",
+  "test_evaluation": "none (validation only)",
+  "timing_run": "lr1e-4_w10 source seed42"
+}

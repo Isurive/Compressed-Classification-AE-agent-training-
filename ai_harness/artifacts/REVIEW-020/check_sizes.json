@@ -1,0 +1,24 @@
+{
+  "r18_M2048": {
+    "deployed_head_params_M": 3.1,
+    "decoder_params_M": 1.049,
+    "linear_head_params_M": 0.513,
+    "best_pt_MB_est": 57.1,
+    "last_pt_MB_est": 96.6
+  },
+  "r50_M8192": {
+    "deployed_head_params_M": 24.98,
+    "decoder_params_M": 16.777,
+    "linear_head_params_M": 2.049,
+    "best_pt_MB_est": 194.2,
+    "last_pt_MB_est": 603.5
+  },
+  "r50_M2048": {
+    "deployed_head_params_M": 6.247,
+    "decoder_params_M": 4.194,
+    "linear_head_params_M": 2.049,
+    "best_pt_MB_est": 119.2,
+    "last_pt_MB_est": 227.7
+  },
+  "observed_r18_dense_best_pt_MB": 57.2
+}

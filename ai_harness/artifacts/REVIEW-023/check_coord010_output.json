@@ -1,0 +1,79 @@
+{
+ "removed_not_prefix": {
+  "ai_harness/artifacts/COORD-004/status.md": [
+   "- **Settled choices:** [DECISIONS.md](../../DECISIONS.md), \"Update, 2026-11-30\", \"Update, 2026-11-28\", \"Update, 2026-11-27\" and \"Current state, 2026-11-26\"."
+  ],
+  "ai_harness/artifacts/WRITE-001/report_draft.md": [
+   "> **Draft for the team, written by the AI agent `claude-orient-20261122-a` (task WRITE-001, 2026-11-26; revision 1 after [REVIEW-012](../REVIEW-012/report.md); revision 2, task WRITE-002, after REVIEW",
+   "- We train only the classification head on top of a frozen ResNet-18 pretrained on ImageNet [he2016deep†]. Our storage claim therefore covers the data used to train the head, not learning a full model",
+   "- **Pre-registration.** For the main experiments, the design and decision rule were recorded in a task ledger before the first run (SEED-001, MSWEEP-001, LR-001, LR-002, RETEST-001, WD-001, LOSSK-001,",
+   ">   - Rewrite sections 7.2, 7.3, 8 and 10, including the \"under 1 pp\" wording for level 80, which becomes \"a meaningful loss for every head\".",
+   "- **Absolute accuracy and the 98% target.** The proposal's stretch target of 98% absolute accuracy above 50:1 is not met. At level 80 (50.3:1) the heads reach about 48.4–49.1% on ImageNetV2; the origi",
+   "- **Code:** `src/` (the user's model code, unchanged) and the runners `run_grid.py`, `run_grid_xavier.py`, `run_ablation.py`, `run_seeds.py`, `run_msweep.py`, `run_lrcheck.py`, `run_lrcheck2.py`, `run"
+  ],
+  "ai_harness/DECISIONS.md": [
+   "Updated: 2026-11-30 (COORD-009); earlier text from 2026-11-28 (COORD-007), 2026-11-27 (COORD-005, COORD-006), 2026-11-26 (COORD-004), 2026-11-25 (COORD-003) and 2026-11-22 (COORD-001) is kept below as",
+   "## Update, 2026-11-30 (read this first, then \"Update, 2026-11-28\", \"Update, 2026-11-27\" and \"Current state, 2026-11-26\")"
+  ],
+  "ai_harness/RESEARCH_STATUS.md": [
+   "Updated: 2026-11-30 (COORD-009); the 2026-11-28 update is from COORD-007 and COORD-008, the 2026-11-27 update from COORD-005, with wording fixes in COORD-006. This is the coordinator's readable handof"
+  ]
+ },
+ "untraced_numbers": {
+  "ai_harness/artifacts/COORD-004/status.md": [],
+  "ai_harness/artifacts/WRITE-001/report_draft.md": [
+   "8,192"
+  ],
+  "ai_harness/DECISIONS.md": [],
+  "ai_harness/RESEARCH_STATUS.md": []
+ },
+ "evidence": {
+  "sanity18.json": {
+   "evidence": "5bb831139638aee851350ec5258fa1ccb7891fd5153cd11ecebe1395b6b6a657",
+   "runs": "5bb831139638aee851350ec5258fa1ccb7891fd5153cd11ecebe1395b6b6a657",
+   "equal": true
+  },
+  "reference.json": {
+   "evidence": "5df262201b53a7074afb228d92bfe0bf8d6e4443887591538544da854eb9ae7c",
+   "runs": "5df262201b53a7074afb228d92bfe0bf8d6e4443887591538544da854eb9ae7c",
+   "equal": true
+  },
+  "settings_val.json": {
+   "evidence": "f6144c4e9d11af1b922bac429cff0b3b00ad316ee7defbf8dd80248a4af95cbf",
+   "runs": "f6144c4e9d11af1b922bac429cff0b3b00ad316ee7defbf8dd80248a4af95cbf",
+   "equal": true
+  },
+  "settings_test.json": {
+   "evidence": "7a2c513817e8b72a700a8849263157a81586ccf6d070eba4b6eea0b854ecc16c",
+   "runs": "7a2c513817e8b72a700a8849263157a81586ccf6d070eba4b6eea0b854ecc16c",
+   "equal": true
+  }
+ },
+ "derived": {
+  "dense_M8192_deployed": 24980456,
+  "decoder_M8192": 16777216,
+  "linear_r50": 2049000,
+  "linear_r18": 513000,
+  "dense_M2048_r18": 3100136,
+  "ratio_r50": 12.191535383113713,
+  "ratio_r18": 6.043150097465887,
+  "w_eff_r50": 6.33,
+  "w_eff_r18": 8.57,
+  "w_equiv_on_r18": 7.386231038506418,
+  "var_ratio": 4.061611374407583,
+  "meansq_ratio": 3.9430523917995446,
+  "rms_ratio": 1.9857120616543438,
+  "gpu_min_training": 206.90000000000003,
+  "reference_json_keys": [
+   "S3_pass",
+   "S3_pool_source_top1",
+   "S4_pass",
+   "feature_scale",
+   "imagenetv2",
+   "key_digests",
+   "pool",
+   "split_digests",
+   "val_split_backbone_top1"
+  ]
+ }
+}

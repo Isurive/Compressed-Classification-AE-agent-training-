@@ -1,6 +1,6 @@
 # DRAFT: Training an image classifier on heavily JPEG-compressed images: how much storage can we save, and does a sparse dictionary help?
 
-> **Draft for the team, written by the AI agent `claude-orient-20261122-a` (task WRITE-001, 2026-11-26; revision 1 after [REVIEW-012](../REVIEW-012/report.md); revision 2, task WRITE-002, after REVIEW-012's cross-review; revision 3, task COORD-005, 2026-11-27, adds the weight-decay check WD-001 as section 7.4; revision 4, task COORD-006, wording fixes after REVIEW-015; revision 5, task COORD-007, 2026-11-28, adds the loss-weight and k re-tune LOSSK-001 as section 7.5; revision 6, task COORD-008, wording fixes; revision 7, task COORD-009, 2026-11-30, adds the fairness check FAIR-001 as section 7.6).**
+> **Draft for the team, written by the AI agent `claude-orient-20261122-a` (task WRITE-001, 2026-11-26; revision 1 after [REVIEW-012](../REVIEW-012/report.md); revision 2, task WRITE-002, after REVIEW-012's cross-review; revision 3, task COORD-005, 2026-11-27, adds the weight-decay check WD-001 as section 7.4; revision 4, task COORD-006, wording fixes after REVIEW-015; revision 5, task COORD-007, 2026-11-28, adds the loss-weight and k re-tune LOSSK-001 as section 7.5; revision 6, task COORD-008, wording fixes; revision 7, task COORD-009, 2026-11-30, adds the fairness check FAIR-001 as section 7.6; revision 8, task COORD-010, 2026-11-30, adds the frozen ResNet-50 check R50-001 as section 7.7; revision 9, task COORD-011, wording fixes).**
 > - **Sources:** every result comes from accepted, independently reviewed artifacts. The authoritative list is [`ai_harness/artifacts/COORD-004/status.md`](../COORD-004/status.md); per-task reports are linked in the text. Hardware and timing figures come from `WORK_SUMMARY.md` and the pilot reports; parameter counts and method details come from `src/`.
 > - **Layout:** sections 1–6 follow the order of `AI360_Project_Proposal_Template.tex`. Sections 7–10 (results, discussion, limitations, conclusion) are for the final report. The template limits the proposal to 4 pages, so the proposal version must be cut down from this.
 > - **Citations:** keys like `[nayak2023deep]` are BibTeX keys. Keys marked † are not in `references.bib` yet; proposed entries are in [`proposed_references.bib`](proposed_references.bib) and must be verified before use.
@@ -30,7 +30,7 @@ This is a deep-learning problem because the answer depends on what a learned rep
 2. Does a learned sparse-dictionary head reach higher accuracy, or lose less under compression, than a conventional linear head or a dense (non-sparse) head of the same width?
 
 **Scope.**
-- We train only the classification head on top of a frozen ResNet-18 pretrained on ImageNet [he2016deep†]. Our storage claim therefore covers the data used to train the head, not learning a full model from compressed data alone.
+- We train only the classification head on top of a frozen ResNet-18 pretrained on ImageNet [he2016deep†]; as a check on a stronger backbone, the storage test is repeated on a frozen ResNet-50 (section 7.7). Our storage claim therefore covers the data used to train the head, not learning a full model from compressed data alone.
 - Training images are compressed; all claims use the original ImageNetV2 test images, so the comparison measures training-storage savings rather than robustness to compressed inputs. A secondary score on ImageNetV2 compressed to the training level was recorded but is not used.
 
 ## 3. Related work and background
@@ -76,6 +76,8 @@ One laptop: NVIDIA RTX 3080 Ti Laptop GPU (16 GB), Intel i9-12900H, 32 GB RAM. E
 
 Because the backbone is frozen, features are extracted once per compression level and cached. This took about 31 minutes for 8 levels × 60,000 images, about 260 images/s, limited by CPU-bound JPEG encoding, decoding and resizing. One head-training run then takes roughly 30–40 seconds, so an 84-run experiment takes under an hour.
 
+The ResNet-50 check (section 7.7) took about 3.6 GPU-hours on the same laptop: 11 minutes of feature extraction for 3 levels, then 152 head-training runs (150 on ResNet-50 plus 2 ResNet-18 checks; about 25–30 s for a linear head and 2.3 minutes for the 8,192-unit dense head).
+
 ## 6. Model and methodology
 
 ### 6.1 Model and starting point
@@ -93,6 +95,7 @@ Because the backbone is frozen, features are extracted once per compression leve
 - **The dictionary.**
   - During training, a decoder with M unit-norm **atoms** (the dictionary) reconstructs the 512-d feature from the sparse code. It adds 1.05 M (M = 2048) or 2.10 M (M = 4096) training-only parameters and is not used at inference.
   - M is the number of available atoms; k is the number active per image.
+- **ResNet-50 check (section 7.7):** a frozen ResNet-50 (torchvision `IMAGENET1K_V1` weights, the same training recipe and preprocessing as the ResNet-18 weights) gives 2048-d features. The heads there are a linear head (2048 → 1,000; 2.05 M parameters) and a dense dictionary head with M = 8192, all atoms active (24.98 M parameters, plus a 16.8 M training-only decoder). No sparse head was run on ResNet-50.
 - **Starting point:** the user-written code in `src/` (`resnet18_sparse_ae.py`, `sparse_workflow.py`, `main.py`). Experiment runners were added as new files and the original files were not modified.
 
 ### 6.2 Training objective and optimization
@@ -114,6 +117,7 @@ Because the backbone is frozen, features are extracted once per compression leve
   - weight decay (1e-4 for linear, 0 for the dictionary heads).
 - **Follow-up re-tune ([LOSSK-001](../LOSSK-001/report.md), section 7.5):** for the sparse M2048 head only, the reconstruction weight and k were re-tuned at lr 1e-4 on validation, from w ∈ {0.1, 0.3, 1, 3} × k ∈ {256, 512, 1024}: w 3, k 512 was adopted. The other heads kept their settings until the fairness check below.
 - **Fairness check ([FAIR-001](../FAIR-001/report.md), section 7.6):** the linear and dense heads then got a comparable extra tuning round on validation: linear from lr {1e-3, 3e-4, 1e-4} × weight decay {0, 1e-5, 1e-4, 1e-3, 1e-2}, dense from reconstruction weight w ∈ {0.1, 0.3, 1, 3, 10}; the sparse head was also tried at w 10 (k 256, 512, 1024). Adopted: linear lr 3e-4 with weight decay 1e-3, dense w 10; the sparse head kept w 3, k 512.
+- **ResNet-50 check ([R50-001](../R50-001/report.md), section 7.7):** each head chose from 9 settings on validation: linear from lr {1e-3, 3e-4, 1e-4} × weight decay {1e-4, 1e-3, 1e-2}, dense from lr {3e-4, 1e-4, 3e-5} × reconstruction weight {3, 10, 30}. Adopted: linear lr 1e-4 with weight decay 1e-3; dense lr 3e-5 with w 30. Both are on an edge of their grid (the dense one in a corner).
 - **Follow-up check ([WD-001](../WD-001/report.md), section 7.4):** the two 2048-wide heads were also trained with cross-entropy only (reconstruction weight 1e-6, effectively off, as in ABL-001's cross-entropy-only setting) and with tuned weight decay instead. Weight decay was coupled L2 through Adam, on the encoder and classifier weights and biases. Learning rate, weight decay and budget were chosen on validation from 3 lr × 4 weight decays × {10, 20} epochs: lr 1e-4 (dense) and 3e-5 (sparse), weight decay 1e-3, 20 epochs for both.
 
 ### 6.3 Baselines and evaluation
@@ -127,7 +131,7 @@ Because the backbone is frozen, features are extracted once per compression leve
   - Comparisons are paired by seed: mean difference, paired-t 95% confidence interval and sign count.
   - A difference is **detected** if its CI excludes 0 and **meaningful** if, in addition, its mean is at least the tolerance.
   - Holm correction [holm1979simple†] is applied across each pre-registered test family.
-- **Pre-registration.** For the main experiments, the design and decision rule were recorded in a task ledger before the first run (SEED-001, MSWEEP-001, LR-001, LR-002, RETEST-001, WD-001, LOSSK-001, FAIR-001); for SEED-001, MSWEEP-001, RETEST-001, WD-001, LOSSK-001 and FAIR-001 this included the test family. The confirmatory experiments, RETEST-001, WD-001, LOSSK-001 and FAIR-001, used seeds 45–51, which were never used to choose learning rates, weight decay, the reconstruction weight or k. The validation choices of WD-001, LOSSK-001 and FAIR-001 were locked in the ledger before any of their ImageNetV2 runs.
+- **Pre-registration.** For the main experiments, the design and decision rule were recorded in a task ledger before the first run (SEED-001, MSWEEP-001, LR-001, LR-002, RETEST-001, WD-001, LOSSK-001, FAIR-001, R50-001); for SEED-001, MSWEEP-001, RETEST-001, WD-001, LOSSK-001, FAIR-001 and R50-001 this included the test family. The confirmatory experiments, RETEST-001, WD-001, LOSSK-001, FAIR-001 and R50-001, used seeds 45–51, which were never used to choose learning rates, weight decay, the reconstruction weight or k. The validation choices of WD-001, LOSSK-001, FAIR-001 and R50-001 were locked in the ledger before any of their ImageNetV2 runs.
 - **Independent review.** Each experiment was independently reviewed, with numbers recomputed from logs, before acceptance. Section 8 describes how this changed our conclusions.
 
 ### 6.4 Accuracy tolerance
@@ -144,7 +148,8 @@ Because the backbone is frozen, features are extracted once per compression leve
 >   - The level-90 costs and the sparse − linear and sparse − dense results are unchanged.
 >   - The weight-decay results (section 7.4) are unchanged: the dense gaps (−0.29, −0.35) are below 0.5 pp and the sparse gaps (−1.36, −1.34) are above 1.0 pp.
 >   - The re-tuned sparse head (section 7.5) becomes meaningfully better than its old setting (+0.58, on the point estimate only: CI down to +0.35). Its +0.60 over the old linear setting no longer counts as beating linear: after comparable tuning (section 7.6) sparse − linear is −0.20 pp, and its CI (upper end +0.08) excludes an advantage at either tolerance. The sparse − dense result of section 7.6 (−0.39) stays below 0.5 pp.
->   - Rewrite sections 7.2, 7.3, 8 and 10, including the "under 1 pp" wording for level 80, which becomes "a meaningful loss for every head".
+>   - On ResNet-50 (section 7.7) neither head's level-80 cost would hold on average (+0.73 and +0.54 pp), and the dense head's lead over linear (+0.70, CI lower end +0.55) would become meaningful.
+>   - Rewrite sections 7.2, 7.3, 7.7, 8 and 10, including the "under 1 pp" wording for level 80, which becomes "a meaningful loss for every head".
 
 ## 7. Results
 
@@ -271,6 +276,24 @@ Mean accuracy (source / level 80 / level 90, %): linear with weight decay 1e-3 4
 - **Compression cost** (exploratory): the re-tuned linear and dense heads lose 0.48 and 0.76 pp at level 80 and 1.45 and 1.90 pp at level 90; no head reduces the cost.
 - **Tuning effort** is now comparable but not identical: the grids differ in size and kind (weight decay for linear, reconstruction weight for the dictionary heads), and the dictionary heads' learning rate was not re-tuned jointly with the weight.
 
+### 7.7 Does the storage result hold on a bigger backbone? Frozen ResNet-50
+
+Every result so far used one backbone, ResNet-18. A pre-registered follow-up, [R50-001](../R50-001/report.md), repeated the storage test on a frozen ResNet-50 with torchvision's V1 weights, which were trained with the same recipe and preprocessing as our ResNet-18 weights. Everything else was kept: the same 45k/5k pool splits, ImageNetV2 test images, compression levels, batch size, Adam with a constant learning rate and 20 epochs. Its heads were a linear head and a dense dictionary head with 8,192 units (sections 6.1 and 6.2), each choosing from 9 settings on validation before the test. Before any ResNet-50 run, the new code reproduced earlier ResNet-18 runs exactly, and the untouched ResNet-50 scored 76.14% on our 50k pool (published: 76.13%).
+
+Accuracy lost relative to the same head trained on the original files (pp, mean [95% CI], 7 seeds, paired by seed):
+
+| Head (ResNet-50) | Level 80 (50:1) | Level 90 (86:1) | Accuracy, original files |
+| --- | --- | --- | --- |
+| Linear | 0.73 [0.46, 0.99] | 1.20 [0.96, 1.44] | 58.85% |
+| Dense, M = 8192 | 0.54 [0.42, 0.66] | 1.33 [1.19, 1.46] | 59.53% |
+
+- **The level-80 result holds on ResNet-50.** For both heads the whole confidence interval lies below 1 pp, the reading we declared in advance as "holds". For the linear head this is narrow: the interval's upper end is 0.99 pp, from 7 seeds. On ResNet-18 the comparably tuned linear head lost 0.48 pp at level 80 (section 7.6). At a 0.5 pp tolerance neither head's level-80 cost would hold on average.
+- **Level 90** costs more than 1 pp for both heads (1.20 and 1.33 pp), a little less than on ResNet-18 (1.45 and 1.90 pp, section 7.6).
+- **ResNet-50 is about 9 pp more accurate** than ResNet-18 at every level (linear +8.9 to +9.4 pp, exploratory), and the level-80 cost shows no detected change with the backbone. At level 90 the cost is clearly smaller on ResNet-50 only for the dense head, whose width also changed (2048 → 8192 units).
+- **The dense head is +0.70 pp [+0.55, +0.84] above linear** (pooled over the three levels, all 7 seeds, detected). That is below our 1 pp working tolerance (meaningful only at 0.5 pp). On ResNet-18 the comparable difference was +0.19 pp and not detected (section 7.6), but we did not test whether the difference changes between backbones. The dense head has about 12 times the linear head's parameters on ResNet-50 (about 6 times on ResNet-18), so the gain may come from capacity rather than the dictionary design. All its atoms are active, so it says nothing about sparsity, and the sparse head was not run on ResNet-50.
+- **Tuning caveats.** Both adopted settings sit on an edge of their grids (the dense head in a corner; on validation its median best epoch was 19 of 20), so the results are conditional on the grids. The reconstruction weight is not comparable across backbones: ResNet-50's features have about 4 times smaller per-element variance, so its w 30 corresponds in loss size to about w 7 on ResNet-18 (an inference from the feature variance).
+- **Scope.** The storage conclusion now rests on two frozen ResNets (18 and 50); that is more evidence than one backbone, but not a general law for CNNs.
+
 ## 8. Discussion: a head advantage that depended on the learning rate
 
 Our earlier experiments used Adam with lr 1e-3 for 10 epochs for every head. At that setting the sparse head beat the linear head by +0.97 pp [0.78, 1.15] on these same seeds, in all 7 seeds ([SEED-001](../SEED-001/report.md), pre-registered). Sparsity appeared to add +0.41 pp over the dense head.
@@ -285,25 +308,27 @@ The earlier measurements were correct as measured; the head comparison drawn fro
 
 The same lesson applies in the other direction. Re-tuning only the sparse head's reconstruction weight brought back a smaller advantage over linear, +0.60 pp (detected, below our 1 pp tolerance; section 7.5), after the sparse head had received more tuning than the baseline. Giving the linear and dense heads a comparable tuning round removed it (−0.20 pp, not detected; section 7.6).
 
-The storage result held up through the same process. At lr 1e-3 the costs were about 0.5–1.2 pp at level 80 and 1.5–2.3 pp at level 90; at tuned rates they are 0.53–0.85 pp and 1.51–2.19 pp.
+The storage result held up through the same process. At lr 1e-3 the costs were about 0.5–1.2 pp at level 80 and 1.5–2.3 pp at level 90; at tuned rates they are 0.53–0.85 pp and 1.51–2.19 pp. It also held on a frozen ResNet-50 (section 7.7): 0.73 pp (linear, narrowly) and 0.54 pp (dense) at level 80, with both confidence intervals below 1 pp.
 
 ## 9. Limitations
 
 - **Frozen pretrained backbone.** Only the head is trained on compressed images. The backbone learned from original ImageNet images, so we do not show that a model can be learned from compressed data alone. End-to-end fine-tuning is a different and larger claim.
+- **Two backbones.** Most results use ResNet-18; the storage result was repeated on ResNet-50 (section 7.7), both with torchvision's V1 weights. On ResNet-50 the adopted settings sit on grid edges, and its dense head's lead over linear is confounded with a 12-fold difference in parameters. Other architectures, and other pretrained weights for the same architecture, were not tested.
 - **One test set, reused.** ImageNetV2 was scored many times during the project, and its results guided which experiment we ran next, although no setting was tuned on it. Confidence intervals cover seed-to-seed variation on one fixed set of 10,000 images. The extra uncertainty from the choice of test images was not quantified; REVIEW-010's rough estimate (an inference, not measured) is about 0.2–0.3 pp per model pair, the same order as the smallest effects above.
 - **Confounded dictionary size.** The 4096-atom result changes M, k and the parameter count together, with no dense M4096 or parameter-matched control.
 - **Settings not re-tuned at the final learning rate:** initialization, and weight decay for the reconstruction-loss heads. Weight decay was tuned only for the cross-entropy-only heads of section 7.4, with coupled L2 (not AdamW), at M = 2048 only; the sparse one may be under-trained. The reconstruction weight and k were re-tuned for the sparse M2048 head (section 7.5), and the reconstruction weight for the dense head in the fairness check (section 7.6), with the dictionary heads' learning rate held fixed; the linear head's learning rate and weight decay were searched jointly there. Both dictionary heads were still improving at the largest weight tried (10). The M4096 head keeps weight 1 and its k.
 - **Comparable, not identical, tuning effort.** After section 7.6 the sparse M2048, dense and linear heads have each had an extra validation search, but the grids differ in size and kind, and the 4096-atom head had none. Head comparisons hold for reconstruction weights up to 10.
 - **Small per-class training set.** With 45 training images per class, results may differ from training on the full ImageNet training set (about 1,280 images per class on average; 1.28 M images).
-- **Absolute accuracy and the 98% target.** The proposal's stretch target of 98% absolute accuracy above 50:1 is not met. At level 80 (50.3:1) the heads reach about 48.4–49.1% on ImageNetV2; the original classifier, trained on the full 1.28 M-image ImageNet training set, reaches 57.28%. A different criterion, retention relative to each head's accuracy when trained on the original files, gives 98.3–98.9% at level 80.
+- **Absolute accuracy and the 98% target.** The proposal's stretch target of 98% absolute accuracy above 50:1 is not met. At level 80 (50.3:1) the heads reach about 48.4–49.1% on ImageNetV2; the original classifier, trained on the full 1.28 M-image ImageNet training set, reaches 57.28%. On ResNet-50 the heads reach 58.1–59.0% at level 80, against 63.14% for its original classifier. A different criterion, retention relative to each head's accuracy when trained on the original files, gives 98.3–98.9% at level 80 on ResNet-18 (98.8% and 99.1% on ResNet-50).
 - **One codec and one setting:** Pillow 13.0.0 JPEG with 4:2:0 chroma subsampling, encoded at each image's native resolution. The model sees 224-px centre crops of the decoded images. Other codecs, resolutions or encoders were not tested.
 - **Storage only.** Smaller files say nothing about GPU memory or training speed. With cached features, training compute is the same at every level.
 
 ## 10. Conclusion
 
-- **Storage.** Storing the training images as JPEG quality 20 shrinks them about 50-fold against raw pixels (50.3:1). That is 89.8% smaller than the original files, a saving that includes metadata stripped on re-encoding. A classifier head trained on them, on frozen ImageNet-pretrained ResNet-18 features, loses on average 0.53–0.85 pp of ImageNetV2 accuracy. The 95% CIs stay below 1 pp for the linear and dense heads but reach 1.08–1.17 pp for the sparse heads, so this is not an equivalence result. At quality 10 (86:1) it loses 1.5–2.2 pp.
+- **Storage.** Storing the training images as JPEG quality 20 shrinks them about 50-fold against raw pixels (50.3:1). That is 89.8% smaller than the original files, a saving that includes metadata stripped on re-encoding. A classifier head trained on them, on frozen ImageNet-pretrained ResNet-18 features, loses on average 0.53–0.85 pp of ImageNetV2 accuracy. The 95% CIs stay below 1 pp for the linear and dense heads but reach 1.08–1.17 pp for the sparse heads, so this is not an equivalence result. At quality 10 (86:1) it loses 1.5–2.2 pp. On a frozen ResNet-50 the result also holds at quality 20: 0.73 pp (linear, narrowly: CI upper end 0.99) and 0.54 pp (dense), both with the whole CI below 1 pp; quality 10 costs 1.2–1.3 pp there.
 - **Sparse dictionary.** With its original reconstruction weight, at properly tuned learning rates it does not beat a linear classifier (no detected difference), and no dictionary head is more tolerant of compression than the linear head. The M4096/k1024 head is slightly more accurate than the old linear setting (+0.6 pp pooled, below our tolerance); it doubles the available atoms, the active atoms and the parameters at once, so the cause is not identified. Re-tuning the 2048-atom head's reconstruction weight (1 → 3) made it +0.6 pp better than the old linear setting, but once the linear and dense heads got comparable tuning the sparse head was no better than linear (−0.20 pp, not detected) and slightly behind the re-tuned dense head (−0.39 pp, below our tolerance; dense was allowed a larger weight). The 4096-atom head's lead also disappears against the re-tuned linear head (post-hoc; its own weight was never re-tuned). With comparable tuning and reconstruction weights up to 10, we found no detected accuracy benefit from top-k sparsity (M = 2048; on validation it equals the dense head at each weight from 1 to 10).
 - **Reconstruction loss.** For the sparse head it is not replaceable by tuned weight decay within our grid and budget (−1.36 pp without it); for the dense head weight decay comes close but not all the way (−0.29 pp, detected, below our tolerance). A larger reconstruction weight helps the dictionary heads with or without sparsity (+1.06 pp for dense, w 1 → 10). Even so, no 2048-wide head is detectably better than a comparably tuned linear classifier on ImageNetV2 (dense w 10: +0.19 pp, not detected; sparse w 10 was not tested on ImageNetV2; sections 7.5 and 7.6), for weights up to 10.
+- **Bigger backbone.** On ResNet-50 a wide dense dictionary head (8,192 units, all active) is +0.70 pp above the linear head (detected; meaningful only at 0.5 pp). It has about 12 times the parameters, so this may be capacity, and it is not evidence for sparsity.
 - **Method.** An apparent 1-pp advantage of the sparse head at a shared learning rate (Adam 1e-3, 10 epochs) did not survive validation-chosen learning rates, mainly because the linear baseline had been under-tuned. A pre-registered re-test on ImageNetV2 confirmed this.
 
 ⚠ **TEAM:** adjust the conclusion wording if the tolerance changes (section 6.4).
@@ -324,7 +349,7 @@ The storage result held up through the same process. At lr 1e-3 the costs were a
 
 ## Appendix B. Reproducibility
 
-- **Code:** `src/` (the user's model code, unchanged) and the runners `run_grid.py`, `run_grid_xavier.py`, `run_ablation.py`, `run_seeds.py`, `run_msweep.py`, `run_lrcheck.py`, `run_lrcheck2.py`, `run_retest.py`, `run_wdcheck.py`, `run_losskcheck.py`, `run_fairness.py`.
+- **Code:** `src/` (the user's model code, unchanged) and the runners `run_grid.py`, `run_grid_xavier.py`, `run_ablation.py`, `run_seeds.py`, `run_msweep.py`, `run_lrcheck.py`, `run_lrcheck2.py`, `run_retest.py`, `run_wdcheck.py`, `run_losskcheck.py`, `run_fairness.py`, `run_r50.py`.
 - **Commands and runtimes:** `WORK_SUMMARY.md` section 4.
 - **Records:** every experiment's pre-registration (`task.json`), analysis script, logs and independent review are in `ai_harness/artifacts/<TASK>/`.
 - **Results tables:** `runs/<TASK>/results.csv`.
@@ -383,3 +408,11 @@ The storage result held up through the same process. At lr 1e-3 the costs were a
   - section 10: the "Sparse dictionary" and "Reconstruction loss" bullets; Appendix B: `run_fairness.py`.
   - No earlier number changed; the readings "re-tuned sparse beats linear at 0.5 pp" and "M4096 is ahead of linear" are superseded as head comparisons.
   - **Revised once after [REVIEW-019](../REVIEW-019/report.md)** (verdict revise, wording only, no number changed): B-2 (section 7.5's 0.5 pp reading marked superseded by 7.6; table row labeled weight decay 1e-4); B-3 (section 9: the linear head's weight decay is no longer listed as not re-tuned; its lr and weight decay were searched jointly); B-4 (section 6.4: the M4096 comparison is post-hoc against an un-re-tuned M4096, not "comparable tuning"); B-5 (section 7.6 "match on validation"; section 10 "no detected accuracy benefit from top-k sparsity" at M = 2048); O-1 (section 7.6 validation contrasts; section 10 notes sparse w 10 was not tested on ImageNetV2); O-2 (section 6.2 "main-experiment settings"); O-4 (section 6.4: five findings remain); O-5 (section 10: M4096 never re-tuned); O-6 (section 7.3: the old linear setting).
+- **Revision 8 (2026-11-30, task [COORD-010](../COORD-010/task.json); user: "Yes, update them")**, after the frozen ResNet-50 check R50-001 was accepted (REVIEW-021, cross-reviewed by `reviewer-20261130-h`). Numbers from R50-001's `analysis.md`, `analysis_val.md` and report; wording follows REVIEW-021 O-1 to O-5, with the cross-review's capacity-ratio correction:
+  - new **section 7.7**;
+  - section 2: scope; section 5: ResNet-50 compute; section 6.1: the ResNet-50 heads; section 6.2: its tuning grids; section 6.3: R50-001 added to the pre-registered and confirmatory experiments;
+  - section 6.4: the tolerance box covers section 7.7;
+  - section 8: a closing sentence; section 9: a two-backbones limitation and ResNet-50 absolute accuracy;
+  - section 10: the storage bullet and a new "Bigger backbone" bullet; Appendix B: `run_r50.py`.
+  - No earlier number or verdict changed.
+- **Revision 9 (2026-11-30, task [COORD-011](../COORD-011/task.json))**, wording only, no number changed, for [REVIEW-023](../REVIEW-023/report.md)'s optional points: O-1 (section 7.7: "per-element variance", not "per element"); O-2 (section 9: the 98.3–98.9% retention is ResNet-18's; ResNet-50's added); O-3 (section 8: "linear, narrowly"); O-4 (section 5: 150 of the 152 runs are on ResNet-50).

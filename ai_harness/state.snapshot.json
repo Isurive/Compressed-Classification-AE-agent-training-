@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-11-30T01:42:21+00:00",
+  "generated_at": "2026-11-30T22:11:24+00:00",
   "project_root": "C:\\Users\\ericw\\OneDrive\\Documents\\AI 360 (DeepLearning\\Final Project",
   "tasks": [
     {
@@ -3148,6 +3148,696 @@
       "created": "2026-11-30T01:31:32+00:00",
       "updated": "2026-11-30T01:41:34+00:00",
       "stale": false
+    },
+    {
+      "id": "REASON-003",
+      "spec": {
+        "id": "REASON-003",
+        "title": "Plan roadmap step 4: does the storage result hold on a frozen ResNet-50 backbone? (design only, no runs)",
+        "role": "reasoning",
+        "description": "User request (2026-11-30): 'yes draft the plan for the ResNet-50', answering the proposal in WORK_SUMMARY.md / chat to frame roadmap step 4 as 'does the storage result hold on a bigger backbone?'. Deliver plan.md: question and claims, design (backbone weights, levels, heads, widths, grids, seeds), code approach without editing the user's src/ files (ResNet-18 / 512-d is hard-coded in sparse_workflow.new_parts, run_grid.train_linear and the test predictor), sanity checks, pre-declared analysis and readings, resource plan (download, GPU time, disk), risks, and the decisions the user must make. No runs, downloads or GPU use in this task.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/REASON-003"
+        ],
+        "acceptance": [
+          "Plan states the claim it can and cannot support",
+          "Code approach checked against the actual src/ code",
+          "Analysis and readings pre-declared; resource plan concrete; user decisions listed"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/REASON-003/task.json",
+          "sha256": "8d3b59b960f46eaeba47080781af3e4e7addb10a1850be24ddc1ada31f2a4474",
+          "bytes": 1099
+        },
+        {
+          "path": "ai_harness/artifacts/REASON-003/plan.md",
+          "sha256": "da33364e4ff37fb0f1578b2a7b9b46c7b5ce3b25d5d9b5b4a19946e9ce0140bc",
+          "bytes": 22878
+        }
+      ],
+      "summary": "Revision 1 after REVIEW-020: B-1 headline rule (linear primary; weaker reading if heads differ), unadjusted CIs for readings, Holm reported only, S1 reworded, four-way readings; B-2 code table completed (rg.FEATURES, FrozenFeatures50, reference code, save patch) and scorer equivalence check; O-1..O-12 applied; new decision D4 (checkpoints outside OneDrive).",
+      "created": "2026-11-30T02:33:58+00:00",
+      "updated": "2026-11-30T02:50:11+00:00",
+      "stale": false
+    },
+    {
+      "id": "REVIEW-020",
+      "spec": {
+        "id": "REVIEW-020",
+        "title": "Independent review of REASON-003 (plan for the frozen ResNet-50 storage check)",
+        "role": "reviewer",
+        "description": "Submit-then-independent-review protocol for a design document (no runs). Check: (1) the claim scope: does the design isolate the backbone (same splits, seeds, levels, preprocessing, budget) and is what it can and cannot claim stated correctly? (2) the code-approach table in plan.md section 5 against the actual code in src/ (sparse_workflow.py new_parts / restore_predictor / evaluate / train, run_grid.py train_linear / predictor / test_run / extract / cmd_features / cache_for, baseline_head.FrozenFeatures, image_data.py transforms): is every ResNet-18 / 512-d hard-coding that would break listed, and is each workaround feasible without editing user src files? Are the sanity checks sufficient to catch a wrapper or pipeline error? (3) factual claims: torchvision ResNet-50 V1 weights (URL, size, top-1), transform equality with ResNet-18 V1, parameter counts, disk and time estimates (check against existing run timings in runs/FAIR-001 and runs/GRID-001/features). (4) the pre-declared analysis: are the families, Holm, tolerances and readings well defined and consistent with the project's earlier pre-registrations; is anything ambiguous that should be fixed before R50-001 is pre-registered (e.g. the 'holds' readings, the role of the ResNet-18 comparison, flags)? (5) equal tuning budgets and remaining confounds (width M, weight versions). (6) the decisions D0-D3 and recommendations. Read-only outside this folder; no training, GPU or downloads. Record a verdict on REASON-003.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/REVIEW-020"
+        ],
+        "acceptance": [
+          "Verdict on REASON-003 recorded with notes",
+          "Code-approach table checked against src/",
+          "Analysis plan checked for ambiguity"
+        ]
+      },
+      "state": "done",
+      "owner": "reviewer-20261130-e",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/REVIEW-020/task.json",
+          "sha256": "2bc900babdf43bc2257b377f475a52068658d6a367706285c0dbe97520c91049",
+          "bytes": 1858
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-020/report.md",
+          "sha256": "9ae6d37a52b77970771f76fe5a9c3a6265b6e1b41d66e570b8bedea545bc19cf",
+          "bytes": 21209
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-020/check_r18_pool.py",
+          "sha256": "0dbe23a4d4b933b54b9a6fe3d2bd1112f1ced9078608fa2ec0670c28729d3e22",
+          "bytes": 1621
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-020/check_r18_pool.json",
+          "sha256": "1276d22920388a5d04f9763206a20a7cbbd337cb3964a4f385033ab213c750db",
+          "bytes": 425
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-020/check_sizes.py",
+          "sha256": "bb0fa503d9fb2a3db5131633caee6cc960b319a83cb1366d6bc8ba73bed25b14",
+          "bytes": 1774
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-020/check_sizes.json",
+          "sha256": "130d9f29a97ff32c3e80f34e5075c575e507c92e7802de0b0e2c840a55fb011f",
+          "bytes": 611
+        }
+      ],
+      "summary": "Review of REASON-003: revise. B-1 section 4 readings do not decide the main claim (head combination rule, role of Holm family P vs CI-based holds readings, S1 'replicates' wording). B-2 new test scorer unverified (add exact re-scoring of FAIR-001 test rows) and code table misses run_grid.FEATURES, extract's .features()/eval requirement, cmd_reference's R18 teacher. Facts verified; R18 pipeline reproduces published 69.758% exactly on the 50k pool (O-1: tighten sanity 2 to ~0.1 pp). O-2..O-12 optional.",
+      "created": "2026-11-30T02:35:15+00:00",
+      "updated": "2026-11-30T02:54:00+00:00",
+      "stale": false
+    },
+    {
+      "id": "R50-001",
+      "spec": {
+        "id": "R50-001",
+        "title": "Roadmap step 4: does the storage result hold on a frozen ResNet-50 (V1)? Linear and dense M8192 heads, validation tuning, locked ImageNetV2 test",
+        "role": "engineer",
+        "description": "User approved (2026-11-29, 'ok lets get started on ResNet-50 then, can you not do something that would degrade the performance', then 'V1' and 'Train V1, but note V2 down as a potential extra'). Pre-registered before any download or run. Design: ai_harness/artifacts/REASON-003/plan.md revision 1 (accepted by REVIEW-020, cross-reviewed), sections 3-5, copied here with the user's decisions and the reviewers' optional points. USER DECISIONS: D0 go (ResNet-50 V1 weight download, resnet50-0676ba61.pth, 97.8 MiB, from download.pytorch.org into the torch hub cache, hash-checked by torchvision; about 3-3.5 h GPU); D1 M = 8192; D2 no sparse arm (this task says nothing about whether sparsity helps on ResNet-50); D3 V1 weights (IMAGENET1K_V1; V2 recorded in WORK_SUMMARY.md as an optional extra); D4 run folders and cached features outside OneDrive. QUESTION: does 'training the head on JPEG level 80 (q20) costs under 1 pp of ImageNetV2 top-1' hold on a frozen ResNet-50? Secondary: is the dense dictionary head detectably better than a tuned linear head on ResNet-50? Claim scope: only the head is trained on compressed images; backbone frozen and pretrained on original ImageNet-1K train. UNCHANGED FROM RETEST-001/FAIR-001: 50k ImageNet-1K val pool split per seed into 45k/5k by run_grid.pool_split (split digests must equal SEED-001's for seeds 45-51 and the FAIR-001 runs' for 42-44); ImageNetV2 matched-frequency 10k test, original files; levels source, L080 (q20), L090 (q10), validation images at the training level; batch 128, constant Adam lr, 20 epochs, per-epoch reseeding, best epoch by validation top-1 then lower CE; image_data.ImageView preprocessing (ResNet-50 V1 uses the same resize 256 / crop 224 / mean / std as ResNet-18 V1). BACKBONE: torchvision resnet50 IMAGENET1K_V1, fc replaced by Identity, frozen, eval mode; pooled 2048-d features extracted once per level (pool and test, levels source/L080/L090). HEADS: (L) linear 2048 -> 1000, CE only, coupled Adam weight decay, Xavier init; (D) dense dictionary head M = k = 8192, He encoder, Xavier fc, loss w * feature MSE + CE, dependency 0, coherence 0, no weight decay; 24.98 M deployed parameters (+16.8 M training-only decoder). PHASE A (validation only, no test data): seeds 42-44 x levels source/L090 = 6 cells; linear lr {1e-3, 3e-4, 1e-4} x wd {1e-4, 1e-3, 1e-2}; dense lr {3e-4, 1e-4, 3e-5} x w {3, 10, 30}; 9 x 6 = 54 runs per head, 108 total. Selection per head: c* = highest mean validation top-1 over the 6 cells, ties by lower mean CE; no switch rule (no incumbent). Flags (reported, do not change selection): 'lr edge', 'wd edge', 'w edge' if c* is on a grid edge; 'budget binds' if c*'s median best epoch >= 19. If dense c* has w 30 the dense result is stated as conditional on w <= 30. The selection is written to selected.json and locked in a separate submitted task R50-001S before any ImageNetV2 run. PHASE B: each head's locked setting trained on seeds 45-51 x source/L080/L090 (21 runs per head, 42 total); each best.pt scored once on ImageNetV2 at source (primary) and at the training level (exploratory). Reference: the untouched ResNet-50 classifier on ImageNetV2 at each level. PRE-DECLARED ANALYSIS: metric ImageNetV2-source top-1; paired by seed 45-51 (n 7, df 6, t 2.447); detected = 95% CI excludes 0; meaningful = detected and |mean| >= tolerance, reported at 1.0 pp (working) and 0.5 pp. Primary quantities P1 linear source - L080, P2 linear source - L090, P3 dense source - L080, P4 dense source - L090, each with mean, sd, unadjusted two-sided 95% CI, sign count, p and Holm-adjusted p over the four; Holm detection is reported for completeness and does not enter the readings. READINGS (level 80, each head's unadjusted two-sided 95% CI, so each verdict is a one-sided 2.5% statement), computed in this order: first per head at 1.0 pp, then the headline, then per head at 0.5 pp, then level 90: 'holds' = mean < 1.0 and CI upper < 1.0; 'holds on average, not shown' = mean < 1.0 and CI upper >= 1.0; 'does not hold on average' = mean >= 1.0 and CI lower < 1.0; 'shown not to hold' = CI lower >= 1.0. Each head gets its own reading, including negative ones (a head reading 'does not hold on average' or 'shown not to hold' is stated for that head). Headline rule: the headline states the linear head's reading with the dense reading beside it; if they differ, the write-up states the result per head and the one-line headline uses the weaker of the two (order: holds > holds on average, not shown > does not hold on average > shown not to hold), so both heads must pass and no multiplicity correction is needed. The same four readings are reported at 0.5 pp. Level 90 is described against the same heads on ResNet-18 (FAIR-001: linear 1.45, dense 1.90 pp) with the same readings at 1.0 pp, for information. SECONDARY FAMILY S (1 test): S1 dense - linear, pooled over the three levels as the per-seed mean of per-level differences; not detected -> 'no detected difference, as in the exploratory ResNet-18 comparison (dense w 10 - linear +0.19 [-0.14, +0.52]); not an equivalence result'; detected positive and meaningful -> 'on ResNet-50 the wider dictionary head beats linear'; anything else described as measured; capacity (25 M vs 2 M parameters) disclosed. CHECKS REPORTED: split digests; 20-epoch histories; instability count (dense: training loss rising > 5% between consecutive epochs); per head in phase B median selected epoch and runs selecting epoch >= 19 or <= 2, 'budget binds' flag; per source-level run, the recorded validation backbone_top1 must equal the untouched ResNet-50 classifier's accuracy on that seed's 5k validation split computed from the cached features, allowing device-level ties of at most 2 images (0.04 pp). EXPLORATORY (labeled, uncorrected): backbone effect R50 - R18 per head and level against FAIR-001's linear lr3e-4_wd1e-3 and dense w10 test runs on the same seeds, levels and splits; cost difference cost(R50) - cost(R18) per head and level paired by seed; retention; gap to the untouched ResNet-50 classifier; top-5; training-level evaluation; per-level head differences. Phase A report: every setting's mean, sd, sign count against c*, marginal means, flags. CODE: new wrapper src/run_r50.py with a backbone switch (resnet18 | resnet50); user src/ files unchanged and imported. It (1) sets run_grid.FEATURES per backbone (resnet18: runs/GRID-001/features, read only; resnet50: C:/Users/ericw/ai360_runs/R50-001/features, where the ResNet-50 features are written once and read by every run); (2) own FrozenFeatures50 extractor (resnet50 V1, fc = Identity, requires_grad False, eval, features() method, train() override keeping eval) reusing run_grid.extract / pool_split / keys_digest / evaluation_split, storing the same fields (features, labels, level, keys_digest, classes) so run_grid.cache_for validates the cache; pool and test key digests must equal those stored with the ResNet-18 features; (3) own reference code (untouched fc on cached pool and ImageNetV2 features via reference_ids and run_grid.score); (4) temporarily replaces sparse_workflow.new_parts during each dictionary call (backbone built with its weights before the SparseDictionaryAE(width, M, k, ...), same RNG order as the original; backbone fc as teacher), restored in finally; (5) a copy of run_grid.train_linear with the input width read from the backbone and the selected backbone's teacher, otherwise line-for-line the same, with lr and epochs passed as arguments; (6) own head-only scorer: rebuilds only the head from best.pt (encoder, center, fc and k, or the linear weights), computes codes with resnet18_sparse_ae.sparse_codes, scores with run_grid.score; rows go to runs/R50-001/results.csv in run_grid's RESULT_FIELDS format; (7) temporarily replaces sparse_workflow.atomic_torch_save during each dictionary call: skips writes to last.pt and drops backbone.* keys from best.pt, restored in finally. Each done.json records backbone, feature_width, run_root and run_dir relative to run_root (not relative to the project ROOT, so an outside folder works). STORAGE (D4): run folders (best.pt, done.json, history) and cached features under C:/Users/ericw/ai360_runs/R50-001 (outside OneDrive); done.json copies, results.csv, settings, sanity and reference JSON in runs/R50-001 (project, git-ignored except results.csv and settings.json); logs and analysis in ai_harness/artifacts/R50-001. PHASE 0 SANITY (before any ResNet-50 training; the ResNet-50 runs stop if any fails): S1 training-path equivalence on ResNet-18 with every patch active: the wrapper's linear trainer and dictionary path reproduce FAIR-001 val/linear/lr3e-4_wd1e-3/source/seed42 and val/dense/w10/source/seed42 exactly (val top-1, best epoch, val CE, split digest and the full 20-epoch validation history); the stripped dense best.pt's non-backbone tensors equal FAIR-001's best.pt tensors exactly and both score identically on ImageNetV2 source with the head-only scorer. S2 scorer equivalence on ResNet-18 (GPU, as FAIR-001): the head-only scorer re-scores FAIR-001 test checkpoints linear lr3e-4_wd1e-3 and dense w10, seed 45, trained at source and at L080, at their evaluation levels, and reproduces runs/FAIR-001/results.csv: top-1 and top-5 exactly, CE exactly or within 1e-6 absolute. S3 feature sanity: the untouched ResNet-50 classifier on the cached pool source features gives 76.13% within 0.1 pp (torchvision's published 76.130), else stop; also reported at L080, L090 and on ImageNetV2 (reference); per-element feature variance (mean over dimensions of the per-dimension variance over the 50k pool, and mean squared value) for both backbones at source. S4 splits: one digest per seed, equal to the existing ones; pool and test key digests equal the ResNet-18 caches'. S5 timing: the first ResNet-50 training run is the phase-A run dense lr1e-4_w10 source seed42 (it counts as one of the 54 dense runs, not an extra); its time and the revised total are reported before the rest of phase A. RUN COUNT: 2 ResNet-18 sanity runs + 108 phase-A + 42 phase-B = 152 training runs. Runs resumable at run granularity (done runs skipped; a partial run is deleted and redone, recorded in the log). DISCLOSURES: for the dense head the backbone and width change together (M 2048 -> 8192; deployed head 3.1 M -> 25.0 M parameters), so dense backbone and cost differences are backbone-plus-width effects; the ResNet-18 comparison heads came from FAIR-001's different grids (linear 15 settings incl. wd 0 and 1e-5; dense w at fixed lr 1e-4); the tuning knobs differ in kind (weight decay for linear, reconstruction weight for dense); the w scale is not comparable across backbones; seeds 45-51 and ImageNetV2 have been used many times and the design was chosen knowing the ResNet-18 results; checkpoint I/O is reduced by the save patch; two backbones are not a general law ('on two frozen ResNets (18 and 50)').",
+        "depends_on": [],
+        "write_paths": [
+          "src/run_r50.py",
+          "runs/R50-001",
+          "ai_harness/artifacts/R50-001"
+        ],
+        "acceptance": [
+          "task.json and ledger add predate the weight download and the first run",
+          "Phase 0 sanity S1-S4 pass before any ResNet-50 training; S5 timing reported",
+          "No ImageNetV2 data touched in phase A (only phase-0 references and checks); selection locked in R50-001S before phase B",
+          "108/108 phase-A runs and 42/42 phase-B runs with 20-epoch histories; one split digest per seed",
+          "Report applies the pre-declared selection, flags, readings (in the stated order), headline rule, S1 and checks; exploratory labeled; disclosures stated",
+          "User src/ unchanged; harness.py check passes"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/R50-001/report.md",
+          "sha256": "c4c5e8dbe4c0b18c84df092abc8c65739a5180407e07884d9f73041be16c2df2",
+          "bytes": 13351
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/task.json",
+          "sha256": "15d61eda14e03add32b8fac7733938dae87b04211de59e9055d7e225b87c75e7",
+          "bytes": 11893
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/analyze_val.py",
+          "sha256": "3a7b2d8443c96075415d4be2f843b245c8e4ff2259da0ebaed2d894da09520ec",
+          "bytes": 12121
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/analysis_val.md",
+          "sha256": "9ee9c6bc9583f2a3b019131e228b70d053bd4712c2cdb75c01a25fe25ce575e0",
+          "bytes": 3841
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/analysis_val.json",
+          "sha256": "5e956d828efcb070bdf3d952c1b8fd91764aeb991d949ddb4b181d36084f2e3f",
+          "bytes": 19090
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/selected.json",
+          "sha256": "3803bfe0150c5cb0582edcea0971807adbb30e4328bf2efe76c9e6c969f67591",
+          "bytes": 1077
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/analyze.py",
+          "sha256": "cf75d5cc133031e1c92ac960bed1c9138b8e44baa83e1a052f3a9bac000c2c7d",
+          "bytes": 15903
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/analysis.md",
+          "sha256": "9cca997daadb7038f4b61e3c2d01cb460bcef22766b82de2ecaaa2ad43d5acdc",
+          "bytes": 4415
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/analysis.json",
+          "sha256": "7c9b196907ceb772751d0e45cdbfb84846bc16fdadbee14d86ea6c82611fdd44",
+          "bytes": 18104
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/timing.md",
+          "sha256": "36bf8737e173f7e43a5a0b16ab9530477ca0afa929a764ffca4820759a8aec9b",
+          "bytes": 592
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/sanity18_log.txt",
+          "sha256": "5b13e00ed16126b50be16a644c363df546f3e66251cf5a5f1f8b34ab9424945d",
+          "bytes": 18859
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/features_log.txt",
+          "sha256": "6604450dde5e99f73e0fea0641b0eac533d6d6e7f82504fcc77294a1e9f645de",
+          "bytes": 4645
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/reference_log.txt",
+          "sha256": "005b9ba29ba69dc3320e606283e08113b6e1b4932484b9df9f000964fe074b90",
+          "bytes": 4067
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/timing_log.txt",
+          "sha256": "c8ede15ff9bd7ac241cfbe4609d7cc2d7ded503719f134f1ad9eae933280d664",
+          "bytes": 10103
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/val_log.txt",
+          "sha256": "58c50fa990b14eae01a9f3c670abce2385e37ed3d98cfff3c70c700ef766c1d0",
+          "bytes": 521275
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001/test_log.txt",
+          "sha256": "62b114cd6dd4ff0ded5b21353e54ebe15dabf1c32e4309598580703e8a650527",
+          "bytes": 205799
+        },
+        {
+          "path": "src/run_r50.py",
+          "sha256": "831e36ebf600f6ce3078a5c3fc6e027444c9157e7012a8d1298014a282e96a68",
+          "bytes": 27210
+        },
+        {
+          "path": "runs/R50-001/results.csv",
+          "sha256": "48f1bf9349eef68f656cff86825f804125bd945f349baee92031a5b0d79b73f3",
+          "bytes": 16918
+        },
+        {
+          "path": "runs/R50-001/sanity18.json",
+          "sha256": "5bb831139638aee851350ec5258fa1ccb7891fd5153cd11ecebe1395b6b6a657",
+          "bytes": 4537
+        },
+        {
+          "path": "runs/R50-001/reference.json",
+          "sha256": "5df262201b53a7074afb228d92bfe0bf8d6e4443887591538544da854eb9ae7c",
+          "bytes": 4065
+        }
+      ],
+      "summary": "Frozen ResNet-50 V1: level-80 storage cost holds for both heads (linear +0.73 [+0.46,+0.99], dense M8192 +0.54 [+0.42,+0.66]); L090 1.20/1.33; S1 dense-linear +0.70 [+0.55,+0.84] detected (meaningful at 0.5 pp only, capacity caveat). 152 runs; phase 0 sanity passed; lock R50-001S before phase B.",
+      "created": "2026-11-30T04:54:43+00:00",
+      "updated": "2026-11-30T08:48:53+00:00",
+      "stale": false
+    },
+    {
+      "id": "R101-001",
+      "spec": {
+        "id": "R101-001",
+        "title": "Training-storage replication on frozen ResNet-101 V1 with validation-locked linear and dense heads on the school GPU",
+        "role": "engineer",
+        "description": "Prepare locally and execute on the Linux GPU only. Replicate the accepted REASON-003 revision 1 design and the R50-001 pre-registration on frozen torchvision ResNet-101 V1. The main question is whether training a head at JPEG level 80 (q20) costs under 1.0 percentage point on original ImageNetV2. The secondary question compares a tuned dense dictionary head with a tuned linear head. Only the head learns from these training images. Implementation, gates, analyses and chronology below are part of this registration.",
+        "depends_on": [],
+        "write_paths": [
+          "src/run_r101.py",
+          "runs/R101-001",
+          "ai_harness/artifacts/R101-001"
+        ],
+        "registration_timing": "Prepared before any R101 execution or download for this task. R50 phase A was already underway: 31 validation completion-record filenames existed at initial inspection. The R50 design, code and supplied expected digests were used. No R50 fitted-head accuracy, validation rankings, selected settings or test outcomes were inspected in preparing this design. Registration before all R50 results was already impossible.",
+        "backbone": "torchvision resnet101 IMAGENET1K_V1 (resnet101-63fe2227.pth, about 170.5 MB). Frozen in eval mode, fc = Identity for 2048-d extraction; untouched fc retained for references. Same V1 resize 256, crop 224, RGB normalization and image pipeline as R18 and R50.",
+        "protocol": "UNCHANGED FROM RETEST-001/FAIR-001: 50k ImageNet-1K val pool split per seed into 45k/5k by run_grid.pool_split (split digests must equal SEED-001's for seeds 45-51 and the FAIR-001 runs' for 42-44); ImageNetV2 matched-frequency 10k test, original files; levels source, L080 (q20), L090 (q10), validation images at the training level; batch 128, constant Adam lr, 20 epochs, per-epoch reseeding, best epoch by validation top-1 then lower CE; image_data.ImageView preprocessing (ResNet-101 V1 uses the same resize 256 / crop 224 / mean / std as ResNet-18 V1).",
+        "heads_and_validation": "HEADS: (L) linear 2048 -> 1000, CE only, coupled Adam weight decay, Xavier init; (D) dense dictionary head M = k = 8192, He encoder, Xavier fc, loss w * feature MSE + CE, dependency 0, coherence 0, no weight decay; 24.98 M deployed parameters (+16.8 M training-only decoder). PHASE A (validation only, no test data): seeds 42-44 x levels source/L090 = 6 cells; linear lr {1e-3, 3e-4, 1e-4} x wd {1e-4, 1e-3, 1e-2}; dense lr {3e-4, 1e-4, 3e-5} x w {3, 10, 30}; 9 x 6 = 54 runs per head, 108 total. Selection per head: c* = highest mean validation top-1 over the 6 cells, ties by lower mean CE; no switch rule (no incumbent). Flags (reported, do not change selection): 'lr edge', 'wd edge', 'w edge' if c* is on a grid edge; 'budget binds' if c*'s median best epoch >= 19. If dense c* has w 30 the dense result is stated as conditional on w <= 30.",
+        "phase_B": "PHASE B: each head's locked setting trained on seeds 45-51 x source/L080/L090 (21 runs per head, 42 total); each best.pt scored once on ImageNetV2 at source (primary) and at the training level (exploratory). Reference: the untouched ResNet-101 classifier on ImageNetV2 at each level.",
+        "analysis": "PRE-DECLARED ANALYSIS: metric ImageNetV2-source top-1; paired by seed 45-51 (n 7, df 6, t 2.447); detected = 95% CI excludes 0; meaningful = detected and |mean| >= tolerance, reported at 1.0 pp (working) and 0.5 pp. Primary quantities P1 linear source - L080, P2 linear source - L090, P3 dense source - L080, P4 dense source - L090, each with mean, sd, unadjusted two-sided 95% CI, sign count, p and Holm-adjusted p over the four; Holm detection is reported for completeness and does not enter the readings. READINGS (level 80, each head's unadjusted two-sided 95% CI, so each verdict is a one-sided 2.5% statement), computed in this order: first per head at 1.0 pp, then the headline, then per head at 0.5 pp, then level 90: 'holds' = mean < 1.0 and CI upper < 1.0; 'holds on average, not shown' = mean < 1.0 and CI upper >= 1.0; 'does not hold on average' = mean >= 1.0 and CI lower < 1.0; 'shown not to hold' = CI lower >= 1.0. Each head gets its own reading, including negative ones (a head reading 'does not hold on average' or 'shown not to hold' is stated for that head). Headline rule: the headline states the linear head's reading with the dense reading beside it; if they differ, the write-up states the result per head and the one-line headline uses the weaker of the two (order: holds > holds on average, not shown > does not hold on average > shown not to hold), so both heads must pass and no multiplicity correction is needed. The same four readings are reported at 0.5 pp. Level 90 is described against the same heads on ResNet-18 (FAIR-001: linear 1.45, dense 1.90 pp) with the same readings at 1.0 pp, for information. SECONDARY FAMILY S (1 test): S1 dense - linear, pooled over the three levels as the per-seed mean of per-level differences; not detected -> 'no detected difference, as in the exploratory ResNet-18 comparison (dense w 10 - linear +0.19 [-0.14, +0.52]); not an equivalence result'; detected positive and meaningful -> 'on ResNet-101 the wider dictionary head beats linear'; anything else described as measured; capacity (25 M vs 2 M parameters) disclosed. CHECKS REPORTED: split digests; 20-epoch histories; instability count (dense: training loss rising > 5% between consecutive epochs); per head in phase B median selected epoch and runs selecting epoch >= 19 or <= 2, 'budget binds' flag; per source-level run, the recorded validation backbone_top1 must equal the untouched ResNet-101 classifier's accuracy on that seed's 5k validation split computed from the cached features, allowing device-level ties of at most 2 images (0.04 pp). EXPLORATORY (labeled, uncorrected): backbone effect R101 - R18 per head and level against FAIR-001's linear lr3e-4_wd1e-3 and dense w10 test runs on the same seeds, levels and splits; cost difference cost(R101) - cost(R18) per head and level paired by seed; retention; gap to the untouched ResNet-101 classifier; top-5; training-level evaluation; per-level head differences. Phase A report: every setting's mean, sd, sign count against c*, marginal means, flags. Also report R101 minus R50 top-1 by head and level, and cost(R101) minus cost(R50) by head for L080 and L090, paired by seed against R50-001S's locked configurations. These are exploratory; they do not enter the headline, the primary readings or S1.",
+        "phase_zero": {
+          "S1": "Retrain the FAIR-001 R18 source/seed42 linear lr3e-4_wd1e-3 and dense w10 (lr1e-4, M=k=2048). Match split digest exactly, compare all epochs 1–20, allow at most 0.5 pp absolute best-epoch validation top-1 difference per run. Report maximum per-epoch absolute top-1 and CE differences and identify identical histories. Require the stripped dense checkpoint to contain the expected head keys, no backbone.* and to run through the head-only scorer. Report best epochs, CE, tensor equality and score equality as diagnostics.",
+          "S2": "Re-score four FAIR-001 R18 test checkpoints at seed45 (linear/dense by source/L080) on their six original evaluation rows. On each 10k row, top-1 and top-5 may differ by at most two images and absolute CE by at most 1e-4.",
+          "S3": "Untouched ResNet-101 V1 pool-source top-1 within 0.1 pp of weights.meta['_metrics']['ImageNet-1K']['acc@1'] (77.374%). Record pool and ImageNetV2 reference at source/L080/L090 and mean per-dimension feature variance and mean square on pool source for R18 and R101.",
+          "S4": "Compare pool/test key digests at each level and the 10 seed split digests (42–51) with expected_digests.json, plus label ordering, class list and feature dimensions against the transferred R18 source caches.",
+          "S5": "Time the first phase-A dense run at lr1e-4, w10, source, seed42. It counts toward the 108 runs. Save the measured time and estimated dense training subtotal. Any failed phase stops the launcher; env.json records software, CUDA, GPU and run root."
+        },
+        "implementation": "Patch run_grid.FEATURES, sparse_workflow.new_parts and atomic_torch_save as in R50. Keep original torch RNG ordering, linear trainer, head-only scorer using resnet18_sparse_ae.sparse_codes, 20 epochs and batch 128. Leave imported source unchanged. 2 R18 sanity runs + 108 validation runs + 42 test runs. Features and checkpoints use <run-root>/R101-001; default <project>/runs. Small outputs use runs/R101-001. Each done.json stores UTC finished_at, run_root, relative run_dir, backbone and feature_width. Mirror only to a different path. Omit last.pt, strip backbone from dense best.pt, prune validation best.pt after completion is recorded. Keep sanity and test checkpoints on the server. Completed runs are skipped and partial runs restart from epoch one.",
+        "lock_protocol": "After analyze_val.py, lock.py records UTC time, SHA-256 of selected.json, analysis_val.md, analyze_val.py and run_r101.py, plus observed absence of the project results.csv and project and scratch test directories. It publishes the lock once. The launcher verifies the original lock on resumption. Phase B requires selected.json, matching selected-file digest and the original run root. The coordinator will create R101-001S on the desktop after return, explicitly recording that the original server lock preceded testing and the ledger entry followed. Local analysis reads the archived selection.",
+        "disclosures": [
+          "run on a different GPU and software stack than R18/R50; cross-device scores and timing may differ. Planned target is an 8 GB RTX 3070 Ti within a 24-hour allocation; feasibility is unmeasured.",
+          "Backbone was pretrained on original ImageNet-1K train. Only downstream head-training storage is tested. Source/L080/L090 byte accounting uses the same dataset and JPEG pipeline as R18/R50.",
+          "Dense R101 vs R18 changes backbone and width together (M 2048 to 8192, 3.1 M to 25.0 M deployed parameters). R101 and R50 dense widths are equal. Linear has about 2 M deployed parameters; dense capacity can explain head differences.",
+          "FAIR-001 used other grids (15 linear settings including wd 0 and 1e-5, dense w at fixed lr). Linear tunes weight decay, dense tunes reconstruction loss; w scales can vary across features. No sparse arm and no support here for a sparsity benefit.",
+          "Prior experiments reused ImageNetV2 and seeds 45–51; R18 outcomes informed the design. The R50 chronology is disclosed separately. Findings are specific to the tested frozen ResNets.",
+          "Checkpoint I/O and disk usage reflect head-only saves, omitted last.pt and phase-A pruning. Histories and completion records persist. The unattended lock replaces a pre-test local ledger submission."
+        ],
+        "sha256": {
+          "src/run_r101.py": "c5c2f006df972e33d92c445df45e0da030ab912aacd547e84d348be2f4c9e5b7",
+          "ai_harness/artifacts/R101-001/analyze.py": "28383b44455b71ff208b81bc70d141bf08588ba01dabf5810fe5137ad0994477",
+          "ai_harness/artifacts/R101-001/analyze_val.py": "2079105e3e4b96c3d20c5f972f035742bb957ae736261d689ea367daf9e22f31",
+          "ai_harness/artifacts/R101-001/expected_digests.json": "8497387a7519405759fb961f8daf61cfb7c845bca5d2e849e9f36ae9a06ea67e",
+          "ai_harness/artifacts/R101-001/lock.py": "7a0edd484e4aa085cc34f5015dda36e34c94cfad4d39c7ea4615ec967a5ccce0",
+          "ai_harness/artifacts/R101-001/run_server.sh": "1f32634058b755f946e674ffcffafc709210733aa11151d81e584ff428bda9e2",
+          "ai_harness/artifacts/R101-001/SERVER_README.md": "fa6dd5ec69607e5bd248fa5c1ffffe97cf710741eb12767807242fe48454a5be",
+          "ai_harness/artifacts/R101-001/upload-list.txt": "65f01cd3bf7268875350adc3b2d16292832b9aba0c1635a3f4f6ac6220839fbc"
+        },
+        "acceptance": [
+          "Execution pending after local preparation and coordinator package review; no training or downloads on the desktop.",
+          "Registered hashes verify; S1–S4 pass before R101 training; S5 is the first counted validation run.",
+          "108 complete 20-epoch validation records, 42 complete 20-epoch phase-B records, expected split hashes, locked selection and 70 paired evaluation rows (source and training-level evaluations coincide at source).",
+          "Verify the server lock chronology and archive selected.json locally as R101-001S. Apply pre-declared flags, readings, weaker-head headline, S1, labeled exploratory comparisons and disclosures.",
+          "Return small evidence and phase logs, preserve user and R50 files and submit only after server execution and analysis."
+        ]
+      },
+      "state": "active",
+      "owner": "codex-20261130-a",
+      "artifacts": [],
+      "summary": "",
+      "created": "2026-11-30T05:56:32+00:00",
+      "updated": "2026-11-30T06:33:40+00:00",
+      "stale": true
+    },
+    {
+      "id": "R101-FLEET-001",
+      "spec": {
+        "id": "R101-FLEET-001",
+        "role": "engineer",
+        "title": "Optional multi-workstation execution of the registered R101 grid",
+        "description": "Document the agent handoff first. Implement and verify an optional SSH execution package for 10 or 15 explicitly selected Linux GPU hosts. Preserve the R101 registration, numerical protocol, existing upload and selection barrier. Preparation only, no remote jobs or local GPU use.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/R101-FLEET-001"
+        ],
+        "acceptance": [
+          "Agent plan precedes implementation; practical setup, quotas, SM versus whole-run scheduling and restart procedure documented.",
+          "Central feature preparation, disjoint validation/test work, integrity and selection lock verification, complete deterministic merge, measurable scheduling/timing, support for 10 and 15 GPUs.",
+          "Offline checks cover coverage, balancing, invalid/duplicate/missing input, resumability and lock ordering. Actual remote throughput remains unmeasured."
+        ]
+      },
+      "state": "review",
+      "owner": "claude-20261130-fleet",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/R101-FLEET-001/report.md",
+          "sha256": "151440ba58f7611fdcfeab3656addc9bcf802123731ec58e2f99e24c8c7efd77",
+          "bytes": 8425
+        },
+        {
+          "path": "ai_harness/artifacts/R101-FLEET-001/AGENT_PLAN.md",
+          "sha256": "3ec83ec38c0dacce9b04c48d204ed2cee9c629fd72c1507fa7426a657dba2520",
+          "bytes": 8307
+        },
+        {
+          "path": "ai_harness/artifacts/R101-FLEET-001/RUNBOOK.md",
+          "sha256": "a60470f812edf271ea82219363beab43adc3fa218ecfbe031eb0932077e4c553",
+          "bytes": 6938
+        },
+        {
+          "path": "ai_harness/artifacts/R101-FLEET-001/fleet.py",
+          "sha256": "2bbddb98cac0ddccb668f5a3ad2ea2b731159f1695d59cba74bd874248695172",
+          "bytes": 33758
+        },
+        {
+          "path": "ai_harness/artifacts/R101-FLEET-001/worker.py",
+          "sha256": "fbae61b4c8535d15fa504b08ea9583bd2ea91796500e31daa0c813ae1ca3ddd0",
+          "bytes": 12712
+        },
+        {
+          "path": "ai_harness/artifacts/R101-FLEET-001/grid.py",
+          "sha256": "3523dd20cf93dbf614363ce82fdae03525046952033692db2f48af25720e80f1",
+          "bytes": 4768
+        },
+        {
+          "path": "ai_harness/artifacts/R101-FLEET-001/dispatch.py",
+          "sha256": "d2bdb0a8c6b415f707ec9ad69655e087a3811380bbda53d794e58c9219467d12",
+          "bytes": 8235
+        },
+        {
+          "path": "ai_harness/artifacts/R101-FLEET-001/test_fleet.py",
+          "sha256": "96045161e33f601e04b7724aac154db86a29b67edc456cf88309d77d6b2e6333",
+          "bytes": 10972
+        }
+      ],
+      "summary": "Recovered from stopped Codex session. Per user requirements: any number of user-chosen machines, changeable during the run, machines step aside for other users. Dynamic per-fit queue keeps the registered 150 fits, barrier, lock and checks. Offline tests, WSL full dry run and a real 4-machine dry run (add/remove/stop/resume) pass; no real training run.",
+      "created": "2026-11-30T06:34:51+00:00",
+      "updated": "2026-11-30T08:54:32+00:00",
+      "stale": false
+    },
+    {
+      "id": "R50-001S",
+      "spec": {
+        "id": "R50-001S",
+        "title": "Selection lock for R50-001 phase B (copy of the phase-A selection, submitted before any ResNet-50 ImageNetV2 run)",
+        "role": "engineer",
+        "description": "Pre-registered in R50-001 task.json: 'The selection is written to selected.json and locked in a separate submitted task R50-001S before any ImageNetV2 run.' Phase 0 passed (S1/S2 on ResNet-18 identical to FAIR-001 after fixing a row-count bug in the S2 check; S3 untouched ResNet-50 76.144% on the pool vs published 76.130; S4 all digests equal; S5 timing 128 s per dense run). Phase A finished: 108/108 validation-only runs, 20-epoch histories, one split digest per seed equal to FAIR-001's, backbone_top1 check max difference 0 images, no test data touched (no results.csv, no test run folder). analyze_val.py (written before any ResNet-50 result) applied the pre-declared rule: linear c* = lr1e-4_wd1e-3 (69.89% mean val top-1; flag 'lr edge'); dense M8192 c* = lr3e-5_w30 (70.63%; flags 'lr edge', 'w edge', 'budget binds' (median best epoch 19); the dense result is stated as conditional on w <= 30 and on the lr grid). Flags do not change the selection (pre-declared); the grid is not extended. 15 dense runs flagged unstable, all at lr 3e-4 (none in c*). Phase B therefore trains linear lr1e-4_wd1e-3 and dense lr3e-5_w30 on seeds 45-51 x source/L080/L090 (42 runs). This task holds byte copies of R50-001's selected.json, analysis_val.md/json and analyze_val.py so their hashes are fixed in the ledger before phase B starts.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/R50-001S"
+        ],
+        "acceptance": [
+          "Files are byte copies of R50-001's phase-A outputs",
+          "Submitted before the first phase-B run (runs/R50-001/results.csv absent at submit time)",
+          "selected.json matches the pre-declared rule applied to the phase-A runs"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/R50-001S/selected.json",
+          "sha256": "3803bfe0150c5cb0582edcea0971807adbb30e4328bf2efe76c9e6c969f67591",
+          "bytes": 1077
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001S/analysis_val.md",
+          "sha256": "9ee9c6bc9583f2a3b019131e228b70d053bd4712c2cdb75c01a25fe25ce575e0",
+          "bytes": 3841
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001S/analysis_val.json",
+          "sha256": "5e956d828efcb070bdf3d952c1b8fd91764aeb991d949ddb4b181d36084f2e3f",
+          "bytes": 19090
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001S/analyze_val.py",
+          "sha256": "3a7b2d8443c96075415d4be2f843b245c8e4ff2259da0ebaed2d894da09520ec",
+          "bytes": 12121
+        },
+        {
+          "path": "ai_harness/artifacts/R50-001S/task.json",
+          "sha256": "bd4fe996ec63916e5000fdfe3e635dd9c81764092f6b3ff97d21c3f3fd6ee5a4",
+          "bytes": 1823
+        }
+      ],
+      "summary": "Phase-A selection lock for R50-001: linear lr1e-4_wd1e-3 (lr edge), dense M8192 lr3e-5_w30 (lr edge, w edge, budget binds). Byte copies of R50-001 phase-A outputs, submitted before any ImageNetV2 run (results.csv absent).",
+      "created": "2026-11-30T07:40:38+00:00",
+      "updated": "2026-11-30T08:48:53+00:00",
+      "stale": false
+    },
+    {
+      "id": "REVIEW-021",
+      "spec": {
+        "id": "REVIEW-021",
+        "title": "Independent review of R50-001 (frozen ResNet-50 V1 storage check: phase 0 sanity, phase A selection, ImageNetV2 test) and its selection lock R50-001S",
+        "role": "reviewer",
+        "description": "Submit-then-independent-review protocol. Check: (1) timing: R50-001 task.json and ledger add predate the weight download and first run (ledger created time vs features_log/sanity18 file times); analyze_val.py and analyze.py were written before any ResNet-50 training result (they were saved during feature extraction; judge from file times vs the first phase-A done.json); the R50-001S submit (2026-11-30T07:40:38Z) precedes runs/R50-001/settings_test.json and the first phase-B run; the S2 row-count bug fix and rerun (sanity18_log.txt) are disclosed and harmless. (2) R50-001S files are byte-identical to R50-001's selected.json, analysis_val.md/json, analyze_val.py. (3) src/run_r50.py implements the pre-registered code plan (rg.FEATURES switch, FrozenFeatures50, patched new_parts with backbone-before-SAE order, train_linear copy, head-only scorer via sparse_codes, save patch skipping last.pt and stripping backbone.*), and analyze_val.py / analyze.py implement the pre-registered rules exactly (c* rule, flags, readings and their order, headline weaker-of-two, Holm not entering readings, S1 reading, checks). (4) Independently recompute without importing the task's scripts: phase-A c* per head from runs/R50-001/val/**/done.json; P1-P4 and S1 (mean, CI) and the readings from runs/R50-001/results.csv; S3 (76.144) from runs/R50-001/reference.json; spot-check exploratory R50-R18 numbers against runs/FAIR-001/results.csv. (5) No test data touched in phase A; user src/ files unchanged (git status/diff of src/; src/run_r101.py belongs to another agent and is out of scope). (6) Judge whether the report's readings and caveats are adequate, especially: the linear 'holds' resting on a CI upper end of +0.99; the grid-edge flags on both selected settings (dense corner lr3e-5_w30, budget binds in phase A); the S1 dense-linear +0.70 result vs ResNet-18's +0.19 and the capacity/width caveat; the w-scale (feature variance) inference; cost(R50)-cost(R18) comparisons across different grids. Read-only outside this folder; no training or GPU (CPU re-scoring of a few best.pt files from C:/Users/ericw/ai360_runs/R50-001 is allowed if useful). Record a verdict on R50-001S and on R50-001.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/REVIEW-021"
+        ],
+        "acceptance": [
+          "Verdicts on R50-001S and R50-001 recorded with notes citing the checks",
+          "Selections, P1-P4 and S1 independently recomputed",
+          "Timing and the S2 fix verified"
+        ]
+      },
+      "state": "done",
+      "owner": "reviewer-20261130-g",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/REVIEW-021/report.md",
+          "sha256": "356bc04ddcb7cedf7198f8d648ac97c5cead5b6e06210a1859ddd23e524a698d",
+          "bytes": 21237
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-021/recompute.py",
+          "sha256": "fb92a3dc298fce4ff796c29553f1c8c7438895204ce5ad97c40fb85e81231c4d",
+          "bytes": 17067
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-021/recompute.json",
+          "sha256": "ab9616a437a9da58161c0ed6f4f264ea3ceac65b4ca1d427afe845a02aeaee2c",
+          "bytes": 13916
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-021/recompute_stdout.txt",
+          "sha256": "926c6730515e13db681e5ace01af77d804a4e9276a2dc0b437758b06525a9500",
+          "bytes": 11925
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-021/check_s1.py",
+          "sha256": "3df2662ab8fe84bbd2d9fa4ff6a55ae5e62e19b357984cdac87f61382732b420",
+          "bytes": 2527
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-021/check_s1_output.json",
+          "sha256": "2c5240243eccb5cfac34dd9894e0a6c63bdd67ff720b53d7a23b88ede6d210bf",
+          "bytes": 1489
+        }
+      ],
+      "summary": "R50-001S accept, R50-001 accept; timing, S2 fix, code plan and rules verified; selections, P1-P4, S1, S3 and exploratory recomputed independently and matched; 8 optional wording/caveat points.",
+      "created": "2026-11-30T08:42:06+00:00",
+      "updated": "2026-11-30T08:53:59+00:00",
+      "stale": false
+    },
+    {
+      "id": "REVIEW-022",
+      "spec": {
+        "id": "REVIEW-022",
+        "title": "Independent review of R101-FLEET-001 (dynamic multi-machine execution package for the registered R101 grid)",
+        "role": "reviewer",
+        "description": "Review report.md, AGENT_PLAN.md, RUNBOOK.md, fleet.py, worker.py, grid.py, dispatch.py, test_fleet.py against the user's requirements in report.md section 2 (any number of user-chosen machines, changeable during the run, step aside for other users, cap 25) and the unchanged R101-001 registration (task.json, lock.py, analyze_val.py, src/run_r101.py; read-only). Check: every registered fit (108 validation + 42 test) trained and collected exactly once; stale or duplicate copies from abandoned machines cannot enter results; validation -> pre-test evidence -> selection -> lock -> test ordering including machines removed before the lock; receipt and checksum checks in Fleet.collect; the 70-row merge; resume; the simulate/dry-run guard; anything that could change numerical results versus the single-machine runner. Re-run test_fleet.py on Windows and the WSL e2e dry run if available. No lin-machine access, no GPU, no edits to the reviewed artifacts. Record a verdict on R101-FLEET-001.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/REVIEW-022"
+        ],
+        "acceptance": [
+          "Verdict on R101-FLEET-001 recorded with a note citing the review report",
+          "Exactly-once coverage, stale-copy exclusion and lock ordering checked against the code",
+          "Offline tests re-run and results recorded"
+        ]
+      },
+      "state": "active",
+      "owner": "review-20261130-fleet",
+      "artifacts": [],
+      "summary": "",
+      "created": "2026-11-30T09:11:52+00:00",
+      "updated": "2026-11-30T09:11:53+00:00",
+      "stale": true
+    },
+    {
+      "id": "COORD-010",
+      "spec": {
+        "id": "COORD-010",
+        "title": "Add R50-001 (frozen ResNet-50 storage check) to the status page, DECISIONS.md, RESEARCH_STATUS.md and the draft write-up",
+        "role": "coordinator",
+        "description": "User approved (2026-11-30, 'Yes, update them', answering 'Add R50-001 to the status page and draft write-up?'). R50-001 and R50-001S were accepted after REVIEW-021 (reviewer-20261130-g), cross-reviewed by reviewer-20261130-h. Integrate them: COORD-004/status.md revision 7 (A scope note; new B8; D items; new E2e with REVIEW-021's points; F links; revision log); WRITE-001/report_draft.md revision 8 (new section 7.7; sections 2, 5, 6.1, 6.2, 6.3, 6.4 box, 8, 9, 10 and Appendix B); DECISIONS.md new update section for R50-001 including the user's D0-D4 choices and V2 as an optional extra; RESEARCH_STATUS.md new update section. Wording requirements from the reviews: REVIEW-021 O-1 (linear level-80 'holds, narrowly', CI upper +0.99, n = 7; ResNet-18 linear L080 cost 0.48), O-2 as corrected by the cross-review (capacity ratio about 12x on ResNet-50 vs about 6x on ResNet-18, since the ResNet-18 linear head is 0.51 M; the change in dense - linear between backbones is untested), O-3 (S1: 'detected, +0.70 pp; meaningful at 0.5 pp but below the 1.0 pp working tolerance'; not 'beats linear'), O-4 (w x per-element variance 6.3 vs 8.6; feature MSE is a per-element mean), O-5 (level-90 backbone cost difference: clear only for dense, which also changed width; linear's does not survive Holm over the four cost differences), O-6 (REASON-003 plan's '4 re-scorings' should be 6), O-7/O-8 as process notes. Git-ignored R50-001 evidence (sanity18.json, reference.json, settings_val.json, settings_test.json) copied byte-for-byte to COORD-010/evidence. Numbers only from R50-001's analysis.md / analysis_val.md / report.md, runs/R50-001/*.json and REVIEW-021; no new computation except where labeled.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/COORD-004/status.md",
+          "ai_harness/artifacts/WRITE-001/report_draft.md",
+          "ai_harness/DECISIONS.md",
+          "ai_harness/RESEARCH_STATUS.md",
+          "ai_harness/artifacts/COORD-010"
+        ],
+        "acceptance": [
+          "Every number traceable to R50-001 artifacts or REVIEW-021",
+          "REVIEW-021 O-1 to O-5 wording applied (O-2 with the cross-review correction)",
+          "No earlier number or verdict changed",
+          "harness.py check passes"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/COORD-010/report.md",
+          "sha256": "74ee75af9fc888ed8f93c51ed054928007dbadfb57e6c0271219f35af369d814",
+          "bytes": 4928
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-010/task.json",
+          "sha256": "ece2db71b33d4a4dd5acc9b087a91dd1784e5ff9b5cde14fefc223c72ecdad47",
+          "bytes": 2341
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-010/evidence/sanity18.json",
+          "sha256": "5bb831139638aee851350ec5258fa1ccb7891fd5153cd11ecebe1395b6b6a657",
+          "bytes": 4537
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-010/evidence/reference.json",
+          "sha256": "5df262201b53a7074afb228d92bfe0bf8d6e4443887591538544da854eb9ae7c",
+          "bytes": 4065
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-010/evidence/settings_val.json",
+          "sha256": "f6144c4e9d11af1b922bac429cff0b3b00ad316ee7defbf8dd80248a4af95cbf",
+          "bytes": 4460
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-010/evidence/settings_test.json",
+          "sha256": "7a2c513817e8b72a700a8849263157a81586ccf6d070eba4b6eea0b854ecc16c",
+          "bytes": 1506
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-004/status.md",
+          "sha256": "5fa5de10e3adbd92feea55cd3d7054444dbb329f56e8a2a8b92a79c83237dd6c",
+          "bytes": 57256
+        },
+        {
+          "path": "ai_harness/artifacts/WRITE-001/report_draft.md",
+          "sha256": "2282d043e30432160dfc7f8d8166d1d391760ef7b55a35f953db731225b4a319",
+          "bytes": 55311
+        },
+        {
+          "path": "ai_harness/DECISIONS.md",
+          "sha256": "e0741c1bef853160013df0f60e6d62067204873c3b5112c7d44ecf295dd66a82",
+          "bytes": 26799
+        },
+        {
+          "path": "ai_harness/RESEARCH_STATUS.md",
+          "sha256": "6a55381eeafb01ee918141285142134a3653c6a986ab8d75a52610cc2a682a14",
+          "bytes": 18530
+        }
+      ],
+      "summary": "R50-001 integrated: status.md revision 7 (B8, D, E2e, F), draft revision 8 (section 7.7 and pointers), DECISIONS and RESEARCH_STATUS updates; REVIEW-021 O-1..O-5 wording applied with the cross-review's 12x vs 6x correction; evidence copies.",
+      "created": "2026-11-30T09:12:17+00:00",
+      "updated": "2026-11-30T09:19:56+00:00",
+      "stale": false
+    },
+    {
+      "id": "REVIEW-023",
+      "spec": {
+        "id": "REVIEW-023",
+        "title": "Independent review of COORD-010 (R50-001 added to status.md revision 7, draft revision 8, DECISIONS.md, RESEARCH_STATUS.md)",
+        "role": "reviewer",
+        "description": "Submit-then-independent-review protocol. Check: (1) every number in the new or changed text (status.md header, A note, B8, D items, E2e, F, revision log; draft sections 2, 5, 6.1-6.4, 7.7, 8, 9, 10, Appendix B, revision log; DECISIONS 'Update, 2026-11-30 (ResNet-50)' and change log; RESEARCH_STATUS 'Update 2026-11-30 (later)') traces to R50-001's analysis.md / analysis_val.md / report.md, runs/R50-001/reference.json, REVIEW-021 or FAIR-001; (2) REVIEW-021's O-1 to O-5 wording is applied, O-2 with the cross-review's correction (about 12x on ResNet-50 vs about 6x on ResNet-18), and 'beats linear' is not used for dense - linear; (3) no earlier number or verdict changed (git diff HEAD of the four files shows only COORD-010's changes, since the last commit predates R50-001); (4) internal consistency between the four files and with WORK_SUMMARY.md Step 18; (5) COORD-010/evidence files are byte copies of runs/R50-001's; (6) wording: no overstated claims (general law, sparsity, the level-90 backbone comparison, the narrow linear reading). Read-only outside this folder; no training or GPU. Record a verdict on COORD-010.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/REVIEW-023"
+        ],
+        "acceptance": [
+          "Verdict on COORD-010 recorded with notes citing the checks",
+          "Numbers in the new text traced",
+          "Review wording requirements checked"
+        ]
+      },
+      "state": "done",
+      "owner": "reviewer-20261130-i",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/REVIEW-023/report.md",
+          "sha256": "30ea2ed5b8d07067e024d0ab3b96ee095871f5326c27495f73b37a8e0f2f72f3",
+          "bytes": 10950
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-023/check_coord010.py",
+          "sha256": "567130a3e0cffc538142c6bbbb9f5383973857bce711ec35050a62b4d83078c8",
+          "bytes": 4419
+        },
+        {
+          "path": "ai_harness/artifacts/REVIEW-023/check_coord010_output.json",
+          "sha256": "bee81db815f7472b4daeb875d30fb3cf5fb17c612dab056c9a4369bf97440c03",
+          "bytes": 3932
+        }
+      ],
+      "summary": "COORD-010 accept; all numbers traced, O-1..O-5 applied (12x vs 6x), diff append-only, evidence byte-identical; 8 optional wording points.",
+      "created": "2026-11-30T09:16:13+00:00",
+      "updated": "2026-11-30T09:25:05+00:00",
+      "stale": false
+    },
+    {
+      "id": "COORD-011",
+      "spec": {
+        "id": "COORD-011",
+        "title": "Wording fixes after REVIEW-023 (status.md revision 8, draft revision 9, DECISIONS.md)",
+        "role": "coordinator",
+        "description": "REVIEW-023 (reviewer-20261130-i) accepted COORD-010 with no blocking points and 8 optional points. Apply O-1 to O-7, wording only, no number changed: draft section 7.7 'per-element variance' (O-1); draft section 9 retention range labelled ResNet-18 with ResNet-50's 98.8 / 99.1% added (O-2, from R50-001 analysis.md retention 98.76 / 99.09); draft section 8 'linear, narrowly' (O-3); draft section 5 '150 on ResNet-50 plus 2 ResNet-18 checks' (O-4); DECISIONS dense-vs-linear row 'change from ResNet-18's +0.19 is untested' (O-5); DECISIONS V1 row described as the plan's recommendation chosen by the user (O-6); status E2e capacity row precise (O-7). O-8 concerns WORK_SUMMARY.md (outside the ledger) and was applied there. Revision-log entries added.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/COORD-004/status.md",
+          "ai_harness/artifacts/WRITE-001/report_draft.md",
+          "ai_harness/DECISIONS.md",
+          "ai_harness/artifacts/COORD-011"
+        ],
+        "acceptance": [
+          "O-1 to O-7 applied as wording only",
+          "No number changed except the added ResNet-50 retention figures, traceable to R50-001 analysis.md",
+          "harness.py check passes"
+        ]
+      },
+      "state": "done",
+      "owner": "claude-orient-20261122-a",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/COORD-011/report.md",
+          "sha256": "25e61fa13c6ec9fa447defa6d601df4e352dece83e0a78eaf2c3063b153fd1b1",
+          "bytes": 1461
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-011/task.json",
+          "sha256": "65031f6f5fb37ae3e539e1b48eb90ee58f2613340da9d21ba2b52b71e2d4feaa",
+          "bytes": 1286
+        },
+        {
+          "path": "ai_harness/artifacts/COORD-004/status.md",
+          "sha256": "008767f036de2f3e3fbf0680b5efa5c2fdc7a8958f1fdb14a4252065c1764928",
+          "bytes": 57665
+        },
+        {
+          "path": "ai_harness/artifacts/WRITE-001/report_draft.md",
+          "sha256": "aa5f4a10b7cd93e2d1a08515902a8e76601c59f5dbb671210d6ede75290dcb35",
+          "bytes": 55880
+        },
+        {
+          "path": "ai_harness/DECISIONS.md",
+          "sha256": "cb2f19fd8951efc7da587407f3eaabf6cfa82f7e17a9e6498e264f19d3bbfcf9",
+          "bytes": 27197
+        }
+      ],
+      "summary": "Wording fixes O-1..O-7 from REVIEW-023: status.md rev 8, draft rev 9, DECISIONS change log; no number changed except added ResNet-50 retention 98.8/99.1.",
+      "created": "2026-11-30T09:22:22+00:00",
+      "updated": "2026-11-30T09:25:11+00:00",
+      "stale": false
+    },
+    {
+      "id": "REVIEW-024",
+      "spec": {
+        "id": "REVIEW-024",
+        "title": "Independent review of COORD-011 (wording fixes after REVIEW-023), with a cross-review of REVIEW-023",
+        "role": "reviewer",
+        "description": "(1) Cross-review REVIEW-023 (reviewer-20261130-i's review of COORD-010): spot-check its number tracing (at least status.md B8's P1-P4 and S1 rows and draft section 7.7's table against ai_harness/artifacts/R50-001/analysis.md), its claim that COORD-010's diff only extends earlier lines, and its evidence-hash claim; record a verdict on REVIEW-023. (2) Review COORD-011: each of REVIEW-023's O-1 to O-7 is applied as described in COORD-011/report.md, wording only; the only added numbers (ResNet-50 retention 98.8% and 99.1%) match R50-001 analysis.md (98.76, 99.09); no other number changed (compare with the files as hashed at the COORD-010 submit, e.g. via git diff HEAD and the COORD-010 report); revision-log entries present; record a verdict on COORD-011. Read-only outside this folder; no training or GPU.",
+        "depends_on": [],
+        "write_paths": [
+          "ai_harness/artifacts/REVIEW-024"
+        ],
+        "acceptance": [
+          "Verdicts on REVIEW-023 and COORD-011 recorded with notes",
+          "O-1 to O-7 checked",
+          "REVIEW-023 spot-checks done"
+        ]
+      },
+      "state": "done",
+      "owner": "reviewer-20261130-j",
+      "artifacts": [
+        {
+          "path": "ai_harness/artifacts/REVIEW-024/report.md",
+          "sha256": "2ce74bfd3b33972e5a36974ae28ecd09c9ae68ebe6a07d2322a9bb9cdcfa5b87",
+          "bytes": 5344
+        }
+      ],
+      "summary": "REVIEW-023 accept (spot-checks of B8 P1-P4, S1 and draft 7.7 match analysis.md; evidence hashes identical; diff claim right in substance). COORD-011 accept (O-1..O-7 applied; reversing its edits reproduces COORD-010 hashes byte for byte; only added numbers 98.8/99.1 = 98.76/99.09). 2 optional points.",
+      "created": "2026-11-30T09:22:32+00:00",
+      "updated": "2026-11-30T09:27:22+00:00",
+      "stale": false
     }
   ],
   "events": [
@@ -5206,6 +5896,406 @@
       "agent": "reviewer-20261130-d",
       "detail": "Cross-review of REVIEW-019: accept. check_numbers.py runs (stdlib, t 2.4469 own beta), does not import posthoc.py, reproduces M4096-lin wd1e-3 -0.15 [-0.41,+0.11] 2/7, M4096-dense w10 -0.34 [-0.64,-0.04] 2/7, dense-lin +0.19 [-0.14,+0.52] 4/7, M4096-sparse w3 +0.05 [-0.20,+0.30] 3/7, F1 -0.20, F2 -0.39, K2 +0.60, +0.80, +1.06, +0.65, +0.63, split digests equal, M4096 done.json w1 k1024. My own throwaway recompute from runs/*/results.csv (filters by run_dir head names, hard-coded t) matches all of these plus sparse-lin L090 -0.43 [-0.78,-0.07], M4096-lin L090 -0.54, costs lin 0.48/1.45, dense 0.76/1.90, sparse 0.66/1.88, head means. B-1..B-5 were real (B-1 sign confirmed numerically; B-2/B-3 confirmed against HEAD text) and are fixed in current files; numbers on all removed diff lines still present; harness check ok. Sweep: no contradiction on sparse vs linear/dense, M4096, w, tolerance. Findings, none blocking: F-1 (low, review accuracy) O-2 mislocated: the 'Main-experiment settings' line (draft line 104) sits under 6.2 (heading line 98; also 6.2 in HEAD), so COORD-009's report is right and the re-review note's 'trivia' (and its '6.1') is wrong. F-2 (low) check_numbers.py docstring/report say heads are chosen by CSV columns not run_dir, but sparse_w3 uses 'w3_k512' in run_dir; harmless (LOSSK test phase has one head, 21 rows). F-3 (advisory) B-5's own suggested wording 'equal/equals the dense head at each w from 1 to 10' (DECISIONS, draft 10, B7) is mildly strong: validation diffs 0.00/0.06/0.02 pp, only w10 has a CI (+0.02 [-0.08,+0.12]); 'within 0.06 pp' would be exact. F-4 (advisory) draft 6.4's level-90 'dictionary heads lose 0.5-0.7 pp more than linear' is vs the old linear setting; vs re-tuned heads it is about 0.43-0.45 pp; consistent with the box's section-7.3 scope but could say so. F-5 (advisory, pre-existing) status D 'still not re-tuned' omits dictionary heads' weight decay, which draft 9 lists. Revise then accept were both sound.",
       "at": "2026-11-30T01:41:34+00:00"
+    },
+    {
+      "seq": 258,
+      "task": "REASON-003",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T02:33:58+00:00"
+    },
+    {
+      "seq": 259,
+      "task": "REASON-003",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "reasoning",
+      "at": "2026-11-30T02:33:58+00:00"
+    },
+    {
+      "seq": 260,
+      "task": "REASON-003",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Plan for roadmap step 4: frozen ResNet-50 (V1) storage check. Linear + dense M8192 heads, 9-setting validation grids each, locked selection, ImageNetV2 seeds 45-51 x source/L080/L090; primary family = storage costs (Holm over 4), secondary dense - linear. New wrapper src/run_r50.py (no src edits) with ResNet-18 equivalence sanity checks. ~2.5-3 h GPU, 97.8 MB download. Decisions D0-D3 for the user.",
+      "at": "2026-11-30T02:35:15+00:00"
+    },
+    {
+      "seq": 261,
+      "task": "REVIEW-020",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T02:35:15+00:00"
+    },
+    {
+      "seq": 262,
+      "task": "REVIEW-020",
+      "action": "claim",
+      "agent": "reviewer-20261130-e",
+      "detail": "reviewer",
+      "at": "2026-11-30T02:35:29+00:00"
+    },
+    {
+      "seq": 263,
+      "task": "REASON-003",
+      "action": "review-revise",
+      "agent": "reviewer-20261130-e",
+      "detail": "Revise (2 blocking, both small). Design isolates the backbone well; facts verified (R50 V1 URL/76.13/25.56M/97.78 MiB; V1 transforms identical to R18 V1; head params; disk). R18 pipeline reproduces published 69.758% exactly on the 50k pool. B-1: section 4 readings ambiguous for pre-registration: no rule for the main claim across the two heads (linear 'primary' vs readings 'of each head'), role of Holm family P vs CI-based 'holds' readings (adjusted or not) unstated, S1 'replicates' refers to an exploratory R18 result. B-2: the new test scorer (produces the primary metric) is covered by no sanity check; add exact re-scoring of FAIR-001 test rows. Code table also omits run_grid.FEATURES (cache_for/pool_features/test_features), extract needing a .features()/eval wrapper (bare torchvision resnet50 fails), and cmd_reference's R18 teacher. Optional: tighten sanity-2 tolerance to ~0.1 pp, I/O and OneDrive note (last.pt ~0.6 GB per epoch), timing likely at/above upper end, width/selection confounds in R18 comparison, FAIR-001 costs as L090 comparator, instability/epoch checks, D3 V2 also changes resize. Full report: ai_harness/artifacts/REVIEW-020/report.md",
+      "at": "2026-11-30T02:43:52+00:00"
+    },
+    {
+      "seq": 264,
+      "task": "REVIEW-020",
+      "action": "submit",
+      "agent": "reviewer-20261130-e",
+      "detail": "Review of REASON-003: revise. B-1 section 4 readings do not decide the main claim (head combination rule, role of Holm family P vs CI-based holds readings, S1 'replicates' wording). B-2 new test scorer unverified (add exact re-scoring of FAIR-001 test rows) and code table misses run_grid.FEATURES, extract's .features()/eval requirement, cmd_reference's R18 teacher. Facts verified; R18 pipeline reproduces published 69.758% exactly on the 50k pool (O-1: tighten sanity 2 to ~0.1 pp). O-2..O-12 optional.",
+      "at": "2026-11-30T02:47:37+00:00"
+    },
+    {
+      "seq": 265,
+      "task": "REASON-003",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Revision 1 after REVIEW-020: B-1 headline rule (linear primary; weaker reading if heads differ), unadjusted CIs for readings, Holm reported only, S1 reworded, four-way readings; B-2 code table completed (rg.FEATURES, FrozenFeatures50, reference code, save patch) and scorer equivalence check; O-1..O-12 applied; new decision D4 (checkpoints outside OneDrive).",
+      "at": "2026-11-30T02:49:10+00:00"
+    },
+    {
+      "seq": 266,
+      "task": "REASON-003",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-e",
+      "detail": "Re-review of revision 1 (REVIEW-020 follow-up): accept. B-1 fixed: four-way reading table is exhaustive and mutually exclusive; unadjusted two-sided 95% CI per head stated; Holm reported only; headline = weaker of linear/dense readings (intersection-union, so no multiplicity correction needed, correctly argued); S1 reworded. B-2 fixed: rg.FEATURES, FrozenFeatures50 (eval, features()), own reference code and scorer via sparse_codes with k from best.pt; new sanity check 2 re-scores FAIR-001 rows exactly. Save patch is feasible: _fit looks up atomic_torch_save in sparse_workflow globals at call time (lines 457/461; 435 is resume-only), last.pt is read only on caller-supplied resume, torch.save consumes no RNG, and the wrapper's post-run read of best.pt needs only protocol/epoch/validation, which are kept. Optional remarks for the R50-001 pre-registration (non-blocking): (1) D4: a run_dir outside ROOT breaks the run_dir.relative_to(ROOT) pattern used in run_fairness/run_grid summaries; store absolute or external-root-relative paths, and state where the features are written and read (the table says runs/R50-001/features, while section 6 says features are 'copied' into the project). (2) The per-run backbone_top1 'must equal' check can flip on GPU-vs-CPU argmax near-ties; compute it the same way (same device and batching) or allow a difference of up to 1 image. (3) Check 5's timing run is a third training run; count it or fix its config/seed and say whether it is reused as a phase-A run. (4) Optionally also score one save-patched (backbone-stripped) best.pt from check 1 with the scorer, to cover the stripped format before phase B. (5) The 'weaker reading' order is implied by the table order; state it explicitly. Verdict on file: REVIEW-020/report.md (revision 0); this note covers revision 1.",
+      "at": "2026-11-30T02:50:11+00:00"
+    },
+    {
+      "seq": 267,
+      "task": "REVIEW-020",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-f",
+      "detail": "Cross-review of REVIEW-020 (and REASON-003 rev 1): accept. Verified: (a) both check scripts re-run on CPU reproduce check_r18_pool.json and check_sizes.json byte-for-byte in values (69.758 pool source = published; 65.278/58.242; 57.28 V2; R18/R50 V1 transforms equal; 2.049/24.980/16.777/6.247 M params; best.pt 194.2 and last.pt 603.5 MB est; observed R18 dense best.pt 57.2 MB). (b) Code claims checked in src: sw._fit writes best.pt (l.457) and last.pt (l.461) every epoch, reads last.pt only via caller resume (l.362 is an existence check); atomic_torch_save is imported by name into sparse_workflow globals (l.20) so patching sw.atomic_torch_save works; rg.extract calls model.features() (l.73); pool_features/test_features read module-global rg.FEATURES at call time (l.87,94); restore_predictor and rg.predictor hard-code resnet18 / Linear(512); new_parts hard-codes resnet18 + SAE(512); Settings.validate, LatentClassifier and the fold-cache path of _fit have no width check and never run the backbone forward, so a resnet50 new_parts replacement is feasible. (c) Own CPU check: a head-only scorer (sparse_codes(f,center,encoder,k) with k from best.pt; linear from head) re-scores FAIR-001 seed45 linear lr3e-4_wd1e-3 and dense w10 (source, L080; 6 rows) with top-1 and top-5 identical to runs/FAIR-001/results.csv; per-run backbone_top1 recomputed from cached features equals the recorded 0.6996 (seed42). B-1 and B-2 were real and are fixed; section 4 four-way table is exhaustive and mutually exclusive; weaker-of-two headline is a valid intersection-union rule for Holds. Findings (none blocking): F-1 low: sanity check 2 says exact CE, but CE is device-dependent (my CPU re-score: 2.2231670044 vs recorded 2.2231670654); pre-register same device/batching as FAIR-001 (cuda, rg.score) or a CE tolerance of about 1e-6, top-1/top-5 exact. F-2 low: the no-multiplicity argument covers only the positive Holds direction; a headline of Shown not to hold or Does not hold on average taken as the min over two heads is a union claim (up to about 2 x 2.5 pct); state negative readings per head (name the head) in R50-001. F-3 info: Holds rule mean<1 is implied by upper<1 (redundant, harmless). F-4 info: all reference runs for checks 1-2 and the 70 fair-test rows needed for the exploratory backbone comparison exist. F-5 info: reviewer-e remarks 1-5 stand and should be folded into the R50-001 pre-registration. No leakage, wrong code assumption, infeasible patch or resource risk found beyond those.",
+      "at": "2026-11-30T02:54:00+00:00"
+    },
+    {
+      "seq": 268,
+      "task": "R50-001",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T04:54:43+00:00"
+    },
+    {
+      "seq": 269,
+      "task": "R50-001",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "engineer",
+      "at": "2026-11-30T04:54:43+00:00"
+    },
+    {
+      "seq": 270,
+      "task": "R101-001",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T05:56:32+00:00"
+    },
+    {
+      "seq": 271,
+      "task": "R101-001",
+      "action": "claim",
+      "agent": "codex-20261130-a",
+      "detail": "engineer",
+      "at": "2026-11-30T05:56:40+00:00"
+    },
+    {
+      "seq": 272,
+      "task": "R101-001",
+      "action": "heartbeat",
+      "agent": "codex-20261130-a",
+      "detail": "Heartbeat",
+      "at": "2026-11-30T06:33:40+00:00"
+    },
+    {
+      "seq": 273,
+      "task": "R101-FLEET-001",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T06:34:51+00:00"
+    },
+    {
+      "seq": 274,
+      "task": "R101-FLEET-001",
+      "action": "claim",
+      "agent": "codex-20261130-fleet",
+      "detail": "engineer",
+      "at": "2026-11-30T06:35:07+00:00"
+    },
+    {
+      "seq": 275,
+      "task": "R50-001S",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T07:40:38+00:00"
+    },
+    {
+      "seq": 276,
+      "task": "R50-001S",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "engineer",
+      "at": "2026-11-30T07:40:38+00:00"
+    },
+    {
+      "seq": 277,
+      "task": "R50-001S",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Phase-A selection lock for R50-001: linear lr1e-4_wd1e-3 (lr edge), dense M8192 lr3e-5_w30 (lr edge, w edge, budget binds). Byte copies of R50-001 phase-A outputs, submitted before any ImageNetV2 run (results.csv absent).",
+      "at": "2026-11-30T07:40:38+00:00"
+    },
+    {
+      "seq": 278,
+      "task": "R101-FLEET-001",
+      "action": "recover",
+      "agent": "coordinator",
+      "detail": "Previous owner: codex-20261130-fleet. Coordinator confirms prior writer stopped. User reported on 2026-11-30 that the Codex session (codex-20261130-fleet) ran out of tokens and has stopped. Its five files are preserved unchanged and were inspected first. The user asked Claude to continue the task with new requirements: any number of user-chosen machines, changeable during the run, and machines that step aside when other users are active.",
+      "at": "2026-11-30T08:15:32+00:00"
+    },
+    {
+      "seq": 279,
+      "task": "R101-FLEET-001",
+      "action": "claim",
+      "agent": "claude-20261130-fleet",
+      "detail": "engineer",
+      "at": "2026-11-30T08:15:33+00:00"
+    },
+    {
+      "seq": 280,
+      "task": "R101-FLEET-001",
+      "action": "heartbeat",
+      "agent": "claude-20261130-fleet",
+      "detail": "Heartbeat",
+      "at": "2026-11-30T08:19:08+00:00"
+    },
+    {
+      "seq": 281,
+      "task": "R101-FLEET-001",
+      "action": "heartbeat",
+      "agent": "claude-20261130-fleet",
+      "detail": "Heartbeat",
+      "at": "2026-11-30T08:26:20+00:00"
+    },
+    {
+      "seq": 282,
+      "task": "R50-001",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Frozen ResNet-50 V1: level-80 storage cost holds for both heads (linear +0.73 [+0.46,+0.99], dense M8192 +0.54 [+0.42,+0.66]); L090 1.20/1.33; S1 dense-linear +0.70 [+0.55,+0.84] detected (meaningful at 0.5 pp only, capacity caveat). 152 runs; phase 0 sanity passed; lock R50-001S before phase B.",
+      "at": "2026-11-30T08:41:41+00:00"
+    },
+    {
+      "seq": 283,
+      "task": "REVIEW-021",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T08:42:06+00:00"
+    },
+    {
+      "seq": 284,
+      "task": "REVIEW-021",
+      "action": "claim",
+      "agent": "reviewer-20261130-g",
+      "detail": "reviewer",
+      "at": "2026-11-30T08:42:20+00:00"
+    },
+    {
+      "seq": 285,
+      "task": "R50-001S",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-g",
+      "detail": "REVIEW-021: the 4 lock files (selected.json, analysis_val.md/json, analyze_val.py) are byte-identical to R50-001's and equal the ledger hashes. Submit 07:40:38Z precedes settings_test.json (07:40:49Z), results.csv and test/ (07:41:27Z) and the first phase-B run. Independent recomputation from 108 val done.json: linear c* lr1e-4_wd1e-3 69.893% (lr edge), dense c* lr3e-5_w30 70.627% (lr edge, w edge, budget binds, median epoch 19); no tie; flags equal; digests equal FAIR-001; 15 unstable (all lr 3e-4); backbone_top1 max diff 0 images. Scripts: ai_harness/artifacts/REVIEW-021/recompute.py.",
+      "at": "2026-11-30T08:48:53+00:00"
+    },
+    {
+      "seq": 286,
+      "task": "R50-001",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-g",
+      "detail": "REVIEW-021: no blocking issues. Timing OK: task.json/ledger add 04:54:4xZ before the weight download (04:58:45Z) and the first run; the analysis scripts written 04:59Z/05:00Z, before the first R50 result (05:13Z), never modified; the S2 row-count fix (run_r50.py last written 04:58:17Z) is disclosed and harmless (rerun differs only in S2_pass; all 6 rows matched). The code implements the 7 plan items; the scripts implement the c*/flags/readings/order/headline/Holm/S1/checks rules. Independently recomputed (own t via incomplete beta): P1 +0.727 [+0.465,+0.989], P2 +1.199 [+0.958,+1.439], P3 +0.540 [+0.416,+0.664], P4 +1.326 [+1.190,+1.462], readings and headline 'holds'; S1 +0.699 [+0.554,+0.843]; S3 76.144 recomputed from the features + fc on CPU; R50-R18 exploratory matches FAIR-001; 4 best.pt re-scored on CPU match results.csv; S1 sanity histories/tensors equal FAIR-001; src/ unchanged; harness check ok. Optional: 'holds, narrowly' for linear; S1 capacity ratio 12x vs 1.5x and 'beats linear' only at 0.5 pp; soften the linear L090 cost-difference inference (not Holm-significant); effective-w arithmetic.",
+      "at": "2026-11-30T08:48:53+00:00"
+    },
+    {
+      "seq": 287,
+      "task": "REVIEW-021",
+      "action": "submit",
+      "agent": "reviewer-20261130-g",
+      "detail": "R50-001S accept, R50-001 accept; timing, S2 fix, code plan and rules verified; selections, P1-P4, S1, S3 and exploratory recomputed independently and matched; 8 optional wording/caveat points.",
+      "at": "2026-11-30T08:51:41+00:00"
+    },
+    {
+      "seq": 288,
+      "task": "REVIEW-021",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-h",
+      "detail": "Accept. Own code (scratchpad, no task imports): P1 +0.727 [0.465,0.989], P2 +1.199 [0.958,1.439], P3 +0.540 [0.416,0.664], P4 +1.326 [1.190,1.462], S1 +0.699 [0.554,0.843] (t 2.447, 7/7) from runs/R50-001/results.csv; Holm p and R18 cost diffs/Holm (0.0045/0.10/0.15/0.15) match. Phase-A c* from 108 val done.json: linear lr1e-4_wd1e-3 69.893/CE 1.39039, dense lr3e-5_w30 70.627/CE 1.25836, medep 19; = selected.json. R50-001S submit 07:40:38Z < settings_test.json 07:40:49Z < first test done.json 07:41:27Z; lock files byte-identical; scripts/run_r50.py precede first val done.json 05:13:07Z; src diff empty. One factual error, non-blocking (optional O-2/section 6 only): ResNet-18 linear head is nn.Linear(512,1000) = 0.513 M params, not 2.05 M, so the R18 dense/linear capacity ratio is ~6x (3.10/0.513), not ~1.5x; R50 is ~12x. 'Much stronger confound on R50' is overstated (about 2x the ratio); conclusion that the S1 jump cannot be attributed to the backbone stands. Do not carry the 1.5x figure into status/draft. Verdicts on R50-001S and R50-001 justified; no optional point should have been blocking. O-8: the 'coordinator' add events are by claude-orient-20261122-a, who is both coordinator and R50 engineer - benign.",
+      "at": "2026-11-30T08:53:59+00:00"
+    },
+    {
+      "seq": 289,
+      "task": "R101-FLEET-001",
+      "action": "submit",
+      "agent": "claude-20261130-fleet",
+      "detail": "Recovered from stopped Codex session. Per user requirements: any number of user-chosen machines, changeable during the run, machines step aside for other users. Dynamic per-fit queue keeps the registered 150 fits, barrier, lock and checks. Offline tests, WSL full dry run and a real 4-machine dry run (add/remove/stop/resume) pass; no real training run.",
+      "at": "2026-11-30T08:54:32+00:00"
+    },
+    {
+      "seq": 290,
+      "task": "REVIEW-022",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T09:11:52+00:00"
+    },
+    {
+      "seq": 291,
+      "task": "REVIEW-022",
+      "action": "claim",
+      "agent": "review-20261130-fleet",
+      "detail": "reviewer",
+      "at": "2026-11-30T09:11:53+00:00"
+    },
+    {
+      "seq": 292,
+      "task": "COORD-010",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T09:12:17+00:00"
+    },
+    {
+      "seq": 293,
+      "task": "COORD-010",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "coordinator",
+      "at": "2026-11-30T09:12:17+00:00"
+    },
+    {
+      "seq": 294,
+      "task": "COORD-010",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "R50-001 integrated: status.md revision 7 (B8, D, E2e, F), draft revision 8 (section 7.7 and pointers), DECISIONS and RESEARCH_STATUS updates; REVIEW-021 O-1..O-5 wording applied with the cross-review's 12x vs 6x correction; evidence copies.",
+      "at": "2026-11-30T09:15:36+00:00"
+    },
+    {
+      "seq": 295,
+      "task": "REVIEW-023",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T09:16:13+00:00"
+    },
+    {
+      "seq": 296,
+      "task": "REVIEW-023",
+      "action": "claim",
+      "agent": "reviewer-20261130-i",
+      "detail": "reviewer",
+      "at": "2026-11-30T09:16:27+00:00"
+    },
+    {
+      "seq": 297,
+      "task": "COORD-010",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-i",
+      "detail": "Accept, no blocking points. (1) Every number in the new text of status.md rev 7 (header, A, B8, D, E2e, F, log), draft rev 8 (2, 5, 6.1-6.4, 7.7, 8, 9, 10, App B, log), DECISIONS (ResNet-50) and RESEARCH_STATUS (later) traced by hand to R50-001 analysis/analysis_val/report, reference.json, REVIEW-021 (Holm 0.0045/0.10) and its cross-review, FAIR-001 and the REASON-003 plan; params recomputed 24.98M/2.05M/3.10M/0.51M, decoder 16.78M, ratios 12.2x/6.0x, w-eff 6.33/8.57, w equiv 7.39, GPU 207 min training + 11 extraction. (2) O-1..O-5 applied (O-2 with 12x vs 6x); 'beats linear' appears only in E2e as the corrected wording. (3) git diff -U0 HEAD: every removed line is an extended line, no earlier number changed. (4) Four files consistent with each other and WORK_SUMMARY Step 18; harness check ok. (5) COORD-010/evidence SHA-256 = runs/R50-001. (6) No overstatement. Optional: draft 7.7/WS 'features about 4x smaller per element' -> per-element variance (magnitude ~2x); draft 9 retention 98.3-98.9 now follows the R50 sentence (R50: 98.8/99.1); draft 8 add 'narrowly'; draft 5 152 runs incl. 2 R18 sanity; DECISIONS add 'change untested' and attribute V1 rationale to plan D3; E2e O-7 row nit; WORK_SUMMARY (not COORD-010's) top bullet 'beats linear', stale section-7 'Next', 'best epoch usually the last'. Check script: ai_harness/artifacts/REVIEW-023/check_coord010.py (+ _output.json).",
+      "at": "2026-11-30T09:19:56+00:00"
+    },
+    {
+      "seq": 298,
+      "task": "REVIEW-023",
+      "action": "submit",
+      "agent": "reviewer-20261130-i",
+      "detail": "COORD-010 accept; all numbers traced, O-1..O-5 applied (12x vs 6x), diff append-only, evidence byte-identical; 8 optional wording points.",
+      "at": "2026-11-30T09:21:20+00:00"
+    },
+    {
+      "seq": 299,
+      "task": "COORD-011",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T09:22:22+00:00"
+    },
+    {
+      "seq": 300,
+      "task": "COORD-011",
+      "action": "claim",
+      "agent": "claude-orient-20261122-a",
+      "detail": "coordinator",
+      "at": "2026-11-30T09:22:22+00:00"
+    },
+    {
+      "seq": 301,
+      "task": "COORD-011",
+      "action": "submit",
+      "agent": "claude-orient-20261122-a",
+      "detail": "Wording fixes O-1..O-7 from REVIEW-023: status.md rev 8, draft rev 9, DECISIONS change log; no number changed except added ResNet-50 retention 98.8/99.1.",
+      "at": "2026-11-30T09:22:22+00:00"
+    },
+    {
+      "seq": 302,
+      "task": "REVIEW-024",
+      "action": "add",
+      "agent": "coordinator",
+      "detail": "Added task specification",
+      "at": "2026-11-30T09:22:32+00:00"
+    },
+    {
+      "seq": 303,
+      "task": "REVIEW-024",
+      "action": "claim",
+      "agent": "reviewer-20261130-j",
+      "detail": "reviewer",
+      "at": "2026-11-30T09:22:46+00:00"
+    },
+    {
+      "seq": 304,
+      "task": "REVIEW-023",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-j",
+      "detail": "Cross-review (REVIEW-024): spot-checks confirm. Status B8 P1-P4 (means, CIs, 7/7, Holm p, readings at 1.0/0.5 pp), S1 +0.70 [+0.55,+0.84] and per-level values, and draft 7.7 table (0.73/1.20/0.54/1.33 with CIs; 58.85/59.53) match R50-001 analysis.md; 69.89/70.63, median epoch 19, 15 unstable match analysis_val.md/report; 76.144 and variances 0.211/0.857 match reference.json; param counts and 12.19x/6.04x ratios rounded correctly. Evidence copies byte-identical (4/4 SHA-256 recomputed). REVIEW-023 artifacts match its ledger hashes. Diff claim substantively right: every removed line's text and numbers survive in its replacement; wording nit: the DECISIONS old 2026-11-30 heading and the draft 6.3 lists were reworded (pointer replaced, 'and' moved), not strictly extended, which REVIEW-023's own bullets and script ('removed_not_prefix') reflect. No substantive error.",
+      "at": "2026-11-30T09:25:05+00:00"
+    },
+    {
+      "seq": 305,
+      "task": "COORD-011",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-j",
+      "detail": "REVIEW-024: current status.md, draft and DECISIONS match COORD-011's ledger hashes; RESEARCH_STATUS unchanged since COORD-010. Reversing exactly the edits listed in COORD-011/report.md (O-1..O-7 plus revision-log lines and header clauses) reproduces the COORD-010 SHA-256 of all three files byte-for-byte (status 5fa5de10..., draft 2282d043..., DECISIONS e0741c1b...), so nothing else changed. O-1..O-7 applied as described. Only added numbers: 98.8% / 99.1% = R50-001 analysis.md retention 98.76 / 99.09; '+0.19 pp' (DECISIONS) and '150 ... plus 2' are restatements already in B7/B8 and R50-001. O-6 'chosen by the user after the trade-off was explained' is supported by WORK_SUMMARY section 7 (Step 18 decisions, item 7). Optional: DECISIONS 'Accepted results' row still says status.md 'now at revision 7' (now 8, wording only); draft revision-9 log says 'no number changed' while also adding ResNet-50's retention (the COORD-011 report states the exception correctly). harness check ok.",
+      "at": "2026-11-30T09:25:11+00:00"
+    },
+    {
+      "seq": 306,
+      "task": "REVIEW-024",
+      "action": "submit",
+      "agent": "reviewer-20261130-j",
+      "detail": "REVIEW-023 accept (spot-checks of B8 P1-P4, S1 and draft 7.7 match analysis.md; evidence hashes identical; diff claim right in substance). COORD-011 accept (O-1..O-7 applied; reversing its edits reproduces COORD-010 hashes byte for byte; only added numbers 98.8/99.1 = 98.76/99.09). 2 optional points.",
+      "at": "2026-11-30T09:26:22+00:00"
+    },
+    {
+      "seq": 307,
+      "task": "REVIEW-024",
+      "action": "review-accept",
+      "agent": "reviewer-20261130-k",
+      "detail": "Cross-review accept. O-1..O-7 all present in current status.md (E2e row, rev-8 log/header), report_draft.md (s5 L79, s7.7 L294, s8 L311, s9 L322, rev-9 log/header) and DECISIONS.md (rows L12, L14; change-log L162). Current hashes equal COORD-011 ledger hashes; RESEARCH_STATUS equals COORD-010 hash. 98.8/99.1 = analysis.md L68 98.76/99.09. 150 = 108 + 42 (R50-001 report L31-35); O-6 supported by WORK_SUMMARY L605. O-a (DECISIONS L11 still 'revision 7') and O-b (rev-9 log 'no number changed' beside the added retention) accurate. No wrong claims; trivial: variance ratio is 4.07 at full precision (0.8575/0.2105), 4.06 is from rounded values. Non-blocking observation outside REVIEW-024's scope: draft s9's ResNet-18 98.3-98.9% is RETEST-001 means, while R50-001 analysis gives ResNet-18 at FAIR-001 settings 99.03/98.48; the mix of sources could be named. REVIEW-024 file hash matches ledger; harness check ok.",
+      "at": "2026-11-30T09:27:22+00:00"
     }
   ]
 }
