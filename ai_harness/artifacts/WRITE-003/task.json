@@ -1,0 +1,4 @@
+{"id": "WRITE-003", "title": "Draft backbone comparison report: ResNet-18 / 34 / 50 accuracy, storage cost and compute cost", "role": "coordinator",
+ "description": "User request (2026-11-30): formulate the report for backbones 18, 34 and 50, their accuracy and their performance vs compute/resource cost. Draft at ai_harness/artifacts/WRITE-003/backbone_report.md, compiled from FAIR-001, R34-001, R50-001, BENCH-001 and GRID-001; ResNet-18 cost CIs and readings recomputed on the same footing and labeled post hoc. To be submitted for review after REVIEW-026 accepts R34-001 and BENCH-001.",
+ "depends_on": [], "write_paths": ["ai_harness/artifacts/WRITE-003"],
+ "acceptance": ["Every number traceable to an accepted artifact or labeled recomputation", "Readings and caveats consistent with the source reports", "Open items listed"]}

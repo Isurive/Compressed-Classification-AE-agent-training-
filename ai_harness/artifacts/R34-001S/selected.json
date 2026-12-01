@@ -1,0 +1,39 @@
+{
+  "task": "R34-001",
+  "backbone": "resnet34 IMAGENET1K_V1",
+  "linear": {
+    "c_star": "lr3e-4_wd1e-3",
+    "flags": [],
+    "mean_val_top1": 0.6608666666666667,
+    "mean_val_ce": 1.501578497250875,
+    "median_best_epoch": 16.5,
+    "config": {
+      "arm": "linear",
+      "model": "linear",
+      "atoms": 0,
+      "k": 0,
+      "fc_init": "xavier",
+      "weight_decay": 0.001,
+      "lr": 0.0003
+    }
+  },
+  "dense": {
+    "c_star": "lr1e-4_w10",
+    "flags": [],
+    "mean_val_top1": 0.6667333333333334,
+    "mean_val_ce": 1.4107006966590883,
+    "median_best_epoch": 15.5,
+    "config": {
+      "arm": "dense",
+      "model": "dense",
+      "atoms": 2048,
+      "k": 2048,
+      "fc_init": "xavier",
+      "weight_decay": 0.0,
+      "lr": 0.0001,
+      "reconstruction_weight": 10.0,
+      "dependency_weight": 0.0,
+      "coherence_weight": 0.0
+    }
+  }
+}

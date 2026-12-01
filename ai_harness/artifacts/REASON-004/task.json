@@ -1,0 +1,4 @@
+{"id": "REASON-004", "title": "Plan: frozen ResNet-50 V2 (new training recipe) storage check with linear, dense and sparse dictionary heads", "role": "reasoning",
+ "description": "User request (2026-11-30): try ResNet-50 with the new training recipe to see whether dictionary learning vs not changes the compressed vs uncompressed result. Plan only: design, pre-declared analysis (families P and H), phase 0 checks incl. a sparse-path equivalence check against LOSSK-001, resources and user decisions E1-E3. Nothing run or downloaded.",
+ "depends_on": [], "write_paths": ["ai_harness/artifacts/REASON-004"],
+ "acceptance": ["Design isolates the backbone recipe as far as possible and states what it cannot", "Analysis pre-declared with readings", "Resources and user decisions explicit"]}

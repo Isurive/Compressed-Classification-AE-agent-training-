@@ -1,0 +1,51 @@
+﻿torchvision 0.26.0+cu128
+
+ResNet50_Weights.IMAGENET1K_V1: url=https://download.pytorch.org/models/resnet50-0676ba61.pth
+  metrics: {'ImageNet-1K': {'acc@1': 76.13, 'acc@5': 92.862}} num_params: 25557032 file_size MB: 97.781
+  recipe: https://github.com/pytorch/vision/tree/main/references/classification#resnet
+  docs: These weights reproduce closely the results of the paper using a simple training recipe.
+  transforms: ImageClassification(
+    crop_size=[224]
+    resize_size=[256]
+    mean=[0.485, 0.456, 0.406]
+    std=[0.229, 0.224, 0.225]
+    interpolation=InterpolationMode.BILINEAR
+)
+
+ResNet50_Weights.IMAGENET1K_V2: url=https://download.pytorch.org/models/resnet50-11ad3fa6.pth
+  metrics: {'ImageNet-1K': {'acc@1': 80.858, 'acc@5': 95.434}} num_params: 25557032 file_size MB: 97.79
+  recipe: https://github.com/pytorch/vision/issues/3995#issuecomment-1013906621
+  docs: These weights improve upon the results of the original paper by using TorchVision's `new training recipe <https://pytorch.org/blog/how-to-train-state-of-the-art-models-using-torchvision-latest-primitives/>`_.
+  transforms: ImageClassification(
+    crop_size=[224]
+    resize_size=[232]
+    mean=[0.485, 0.456, 0.406]
+    std=[0.229, 0.224, 0.225]
+    interpolation=InterpolationMode.BILINEAR
+)
+
+ResNet18_Weights.IMAGENET1K_V1: url=https://download.pytorch.org/models/resnet18-f37072fd.pth
+  metrics: {'ImageNet-1K': {'acc@1': 69.758, 'acc@5': 89.078}} num_params: 11689512 file_size MB: 44.661
+  recipe: https://github.com/pytorch/vision/tree/main/references/classification#resnet
+  docs: These weights reproduce closely the results of the paper using a simple training recipe.
+  transforms: ImageClassification(
+    crop_size=[224]
+    resize_size=[256]
+    mean=[0.485, 0.456, 0.406]
+    std=[0.229, 0.224, 0.225]
+    interpolation=InterpolationMode.BILINEAR
+)
+
+LOSSK-001 reference: {'head': 'sparse-M2048-w3_k512', 'model': 'sparse', 'atoms': 2048, 'k': 512, 'fc_init': 'xavier', 'weight_decay': 0.0, 'lr': 0.0001, 'reconstruction_weight': 3.0, 'dependency_weight': 0.0, 'coherence_weight': 0.0, 'epochs': 20, 'train_level': 'source', 'seed': 42, 'phase': 'lossk-val', 'split_digest': '2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f', 'best_epoch': 13, 'val_top1': 0.6582, 'val_ce': 1.442682218360901, 'run_dir': 'runs/LOSSK-001/val/w3_k512/source/seed42', 'train_seconds': 49.2}
+  history epochs: 20 keys: ['epoch', 'train_ce', 'train_loss', 'train_mse', 'train_top1', 'val_ce', 'val_top1']
+  files: ['.training.lock', 'best.pt', 'done.json']
+
+R50V2-001: 27 phase-A configs; heads ('linear', 'dense', 'sparse'); atoms 8192; sparse_k 2048
+  linear: 9 configs; tags ['lr1e-3_wd1e-4', 'lr1e-3_wd1e-3', 'lr1e-3_wd1e-2', 'lr3e-4_wd1e-4', 'lr3e-4_wd1e-3', 'lr3e-4_wd1e-2', 'lr1e-4_wd1e-4', 'lr1e-4_wd1e-3', 'lr1e-4_wd1e-2']; M/k [(0, 0)]
+  dense: 9 configs; tags ['lr3e-4_w3', 'lr3e-4_w10', 'lr3e-4_w30', 'lr1e-4_w3', 'lr1e-4_w10', 'lr1e-4_w30', 'lr3e-5_w3', 'lr3e-5_w10', 'lr3e-5_w30']; M/k [(8192, 8192)]
+  sparse: 9 configs; tags ['lr3e-4_w3_k2048', 'lr3e-4_w10_k2048', 'lr3e-4_w30_k2048', 'lr1e-4_w3_k2048', 'lr1e-4_w10_k2048', 'lr1e-4_w30_k2048', 'lr3e-5_w3_k2048', 'lr3e-5_w10_k2048', 'lr3e-5_w30_k2048']; M/k [(8192, 2048)]
+  lock: ai_harness\artifacts\R50V2-001S\selected.json
+  EXT: C:\Users\ericw\ai360_runs\R50V2-001  OUT: runs\R50V2-001
+  timing cfg: lr1e-4_w10 dense
+  R18 sparse check cfg tag: lr1e-4_w3_k512
+  sanity18 checks only linear+dense? True

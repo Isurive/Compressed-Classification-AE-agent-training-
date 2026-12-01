@@ -1,0 +1,220 @@
+resnet18 {"weights": "ResNet18_Weights.IMAGENET1K_V1", "published_top1": 69.758, "published_gflops": 1.814, "weight_file_mb": 44.661, "num_params_with_fc": 11689512, "feature_width": 512, "backbone_params_without_fc": 11176512, "batch": 128, "median_batch_seconds": 0.04818814998725429, "images_per_second": 2656.2547023252782, "peak_gpu_mib": 900.6865234375}
+resnet34 {"weights": "ResNet34_Weights.IMAGENET1K_V1", "published_top1": 73.314, "published_gflops": 3.664, "weight_file_mb": 83.275, "num_params_with_fc": 21797672, "feature_width": 512, "backbone_params_without_fc": 21284672, "batch": 128, "median_batch_seconds": 0.08477384998695925, "images_per_second": 1509.899574216462, "peak_gpu_mib": 940.1591796875}
+resnet50 {"weights": "ResNet50_Weights.IMAGENET1K_V1", "published_top1": 76.13, "published_gflops": 4.089, "weight_file_mb": 97.781, "num_params_with_fc": 25557032, "feature_width": 2048, "backbone_params_without_fc": 23508032, "batch": 128, "median_batch_seconds": 0.15179404994705692, "images_per_second": 843.2478087556406, "peak_gpu_mib": 1437.91162109375}
+resnet50_v2_weights {"weights": "ResNet50_Weights.IMAGENET1K_V2", "published_top1": 80.858, "published_gflops": 4.089, "weight_file_mb": 97.79, "num_params_with_fc": 25557032}
+resnet101 {"weights": "ResNet101_Weights.IMAGENET1K_V1", "published_top1": 77.374, "published_gflops": 7.801, "weight_file_mb": 170.511, "num_params_with_fc": 44549160, "feature_width": 2048, "backbone_params_without_fc": 42500160, "batch": 128, "median_batch_seconds": 0.2775914000812918, "images_per_second": 461.10938581856493, "peak_gpu_mib": 1510.8349609375}
+resnet152 {"weights": "ResNet152_Weights.IMAGENET1K_V1", "published_top1": 78.312, "published_gflops": 11.514, "weight_file_mb": 230.434, "num_params_with_fc": 60192808, "feature_width": 2048, "backbone_params_without_fc": 58143808, "batch": 128, "median_batch_seconds": 0.40371094999136403, "images_per_second": 317.0585291351104, "peak_gpu_mib": 1570.46142578125}
+{
+  "device": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+  "torch": "2.11.0+cu128",
+  "archs": {
+    "resnet18": {
+      "weights": "ResNet18_Weights.IMAGENET1K_V1",
+      "published_top1": 69.758,
+      "published_gflops": 1.814,
+      "weight_file_mb": 44.661,
+      "num_params_with_fc": 11689512,
+      "feature_width": 512,
+      "backbone_params_without_fc": 11176512,
+      "batch": 128,
+      "median_batch_seconds": 0.04818814998725429,
+      "images_per_second": 2656.2547023252782,
+      "peak_gpu_mib": 900.6865234375,
+      "extraction_seconds": {
+        "pool_source": {
+          "seconds": 118.2,
+          "images": 50000,
+          "file_mib": 98.1
+        },
+        "pool_L080": {
+          "seconds": 166.7,
+          "images": 50000,
+          "file_mib": 98.1
+        },
+        "pool_L090": {
+          "seconds": 217.8,
+          "images": 50000,
+          "file_mib": 98.1
+        },
+        "test_source": {
+          "seconds": 41.1,
+          "images": 10000,
+          "file_mib": 19.6
+        },
+        "test_L080": {
+          "seconds": 48.7,
+          "images": 10000,
+          "file_mib": 19.6
+        },
+        "test_L090": {
+          "seconds": 66.0,
+          "images": 10000,
+          "file_mib": 19.6
+        }
+      },
+      "head_training_seconds": {
+        "dense": {
+          "runs": 45,
+          "median_seconds": 46.9
+        },
+        "linear": {
+          "runs": 93,
+          "median_seconds": 19.5
+        },
+        "sparse": {
+          "runs": 18,
+          "median_seconds": 44.6
+        }
+      }
+    },
+    "resnet34": {
+      "weights": "ResNet34_Weights.IMAGENET1K_V1",
+      "published_top1": 73.314,
+      "published_gflops": 3.664,
+      "weight_file_mb": 83.275,
+      "num_params_with_fc": 21797672,
+      "feature_width": 512,
+      "backbone_params_without_fc": 21284672,
+      "batch": 128,
+      "median_batch_seconds": 0.08477384998695925,
+      "images_per_second": 1509.899574216462,
+      "peak_gpu_mib": 940.1591796875,
+      "extraction_seconds": {
+        "pool_source": {
+          "seconds": 139.5,
+          "images": 50000,
+          "file_mib": 98.1
+        },
+        "pool_L080": {
+          "seconds": 177.0,
+          "images": 50000,
+          "file_mib": 98.1
+        },
+        "pool_L090": {
+          "seconds": 168.5,
+          "images": 50000,
+          "file_mib": 98.1
+        },
+        "test_source": {
+          "seconds": 43.6,
+          "images": 10000,
+          "file_mib": 19.6
+        },
+        "test_L080": {
+          "seconds": 50.7,
+          "images": 10000,
+          "file_mib": 19.6
+        },
+        "test_L090": {
+          "seconds": 49.1,
+          "images": 10000,
+          "file_mib": 19.6
+        }
+      },
+      "head_training_seconds": {
+        "dense": {
+          "runs": 75,
+          "median_seconds": 48.2
+        },
+        "linear": {
+          "runs": 75,
+          "median_seconds": 25.2
+        }
+      }
+    },
+    "resnet50": {
+      "weights": "ResNet50_Weights.IMAGENET1K_V1",
+      "published_top1": 76.13,
+      "published_gflops": 4.089,
+      "weight_file_mb": 97.781,
+      "num_params_with_fc": 25557032,
+      "feature_width": 2048,
+      "backbone_params_without_fc": 23508032,
+      "batch": 128,
+      "median_batch_seconds": 0.15179404994705692,
+      "images_per_second": 843.2478087556406,
+      "peak_gpu_mib": 1437.91162109375,
+      "extraction_seconds": {
+        "pool_source": {
+          "seconds": 152.2,
+          "images": 50000,
+          "file_mib": 391.0
+        },
+        "pool_L080": {
+          "seconds": 187.0,
+          "images": 50000,
+          "file_mib": 391.0
+        },
+        "pool_L090": {
+          "seconds": 169.1,
+          "images": 50000,
+          "file_mib": 391.0
+        },
+        "test_source": {
+          "seconds": 52.9,
+          "images": 10000,
+          "file_mib": 78.2
+        },
+        "test_L080": {
+          "seconds": 48.8,
+          "images": 10000,
+          "file_mib": 78.2
+        },
+        "test_L090": {
+          "seconds": 46.2,
+          "images": 10000,
+          "file_mib": 78.2
+        }
+      },
+      "head_training_seconds": {
+        "dense": {
+          "runs": 75,
+          "median_seconds": 138.8
+        },
+        "linear": {
+          "runs": 75,
+          "median_seconds": 27.4
+        }
+      }
+    },
+    "resnet50_v2_weights": {
+      "weights": "ResNet50_Weights.IMAGENET1K_V2",
+      "published_top1": 80.858,
+      "published_gflops": 4.089,
+      "weight_file_mb": 97.79,
+      "num_params_with_fc": 25557032,
+      "extraction_seconds": null,
+      "head_training_seconds": null
+    },
+    "resnet101": {
+      "weights": "ResNet101_Weights.IMAGENET1K_V1",
+      "published_top1": 77.374,
+      "published_gflops": 7.801,
+      "weight_file_mb": 170.511,
+      "num_params_with_fc": 44549160,
+      "feature_width": 2048,
+      "backbone_params_without_fc": 42500160,
+      "batch": 128,
+      "median_batch_seconds": 0.2775914000812918,
+      "images_per_second": 461.10938581856493,
+      "peak_gpu_mib": 1510.8349609375,
+      "extraction_seconds": null,
+      "head_training_seconds": null
+    },
+    "resnet152": {
+      "weights": "ResNet152_Weights.IMAGENET1K_V1",
+      "published_top1": 78.312,
+      "published_gflops": 11.514,
+      "weight_file_mb": 230.434,
+      "num_params_with_fc": 60192808,
+      "feature_width": 2048,
+      "backbone_params_without_fc": 58143808,
+      "batch": 128,
+      "median_batch_seconds": 0.40371094999136403,
+      "images_per_second": 317.0585291351104,
+      "peak_gpu_mib": 1570.46142578125,
+      "extraction_seconds": null,
+      "head_training_seconds": null
+    }
+  }
+}

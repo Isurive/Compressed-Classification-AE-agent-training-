@@ -1,0 +1,14 @@
+torchvision 0.26.0+cu128
+ResNet18_Weights.IMAGENET1K_V1: url=resnet18-f37072fd.pth acc@1=69.758 GFLOPs=1.814 file_MB=44.661 params=11689512 params_without_fc=11176512 resize=[256] crop=[224] antialias=True
+ResNet34_Weights.IMAGENET1K_V1: url=resnet34-b627a593.pth acc@1=73.314 GFLOPs=3.664 file_MB=83.275 params=21797672 params_without_fc=21284672 resize=[256] crop=[224] antialias=True
+ResNet50_Weights.IMAGENET1K_V1: url=resnet50-0676ba61.pth acc@1=76.13 GFLOPs=4.089 file_MB=97.781 params=25557032 params_without_fc=23508032 resize=[256] crop=[224] antialias=True
+ResNet50_Weights.IMAGENET1K_V2: url=resnet50-11ad3fa6.pth acc@1=80.858 GFLOPs=4.089 file_MB=97.79 params=25557032 params_without_fc=23508032 resize=[232] crop=[224] antialias=True
+ResNet101_Weights.IMAGENET1K_V1: url=resnet101-63fe2227.pth acc@1=77.374 GFLOPs=7.801 file_MB=170.511 params=44549160 params_without_fc=42500160 resize=[256] crop=[224] antialias=True
+ResNet152_Weights.IMAGENET1K_V1: url=resnet152-394f9c45.pth acc@1=78.312 GFLOPs=11.514 file_MB=230.434 params=60192808 params_without_fc=58143808 resize=[256] crop=[224] antialias=True
+
+ImageView source lines mentioning transform:
+            self.transform = ResNet18_Weights.IMAGENET1K_V1.transforms()
+        def __getitem__(self, row):
+                    tensor = self.transform(model_image(image, self.level))
+
+LOSSK-001 w3_k512 source seed45 rows: [('imagenetv2', '0.499', '0.7428', '2.269682604980469')]

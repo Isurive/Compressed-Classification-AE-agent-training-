@@ -1,0 +1,149 @@
+{
+  "backbone": "resnet34 IMAGENET1K_V1",
+  "published_top1": 0.7331399999999999,
+  "pool": {
+    "source": {
+      "top1": 0.73284,
+      "top5": 0.91416,
+      "ce": 1.081209267578125
+    },
+    "L080": {
+      "top1": 0.68936,
+      "top5": 0.88934,
+      "ce": 1.2692540576171876
+    },
+    "L090": {
+      "top1": 0.62732,
+      "top5": 0.8476,
+      "ce": 1.5737714685058595
+    }
+  },
+  "imagenetv2": {
+    "source": {
+      "top1": 0.6096,
+      "top5": 0.8262,
+      "ce": 1.736625732421875
+    },
+    "L080": {
+      "top1": 0.5536,
+      "top5": 0.7859,
+      "ce": 2.0310574951171874
+    },
+    "L090": {
+      "top1": 0.4901,
+      "top5": 0.7287,
+      "ce": 2.4079782958984377
+    }
+  },
+  "val_split_backbone_top1": {
+    "42": 0.7322,
+    "43": 0.7388,
+    "44": 0.7274,
+    "45": 0.7262,
+    "46": 0.7286,
+    "47": 0.734,
+    "48": 0.7342,
+    "49": 0.7348,
+    "50": 0.7332,
+    "51": 0.7284
+  },
+  "split_digests": {
+    "42": {
+      "digest": "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f",
+      "fair001": [
+        "2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f"
+      ],
+      "equal": true
+    },
+    "43": {
+      "digest": "36aa0b4f4e44fac2f15342deb2dd2627a318f57e35ec2a59b59e25a900e3adcd",
+      "fair001": [
+        "36aa0b4f4e44fac2f15342deb2dd2627a318f57e35ec2a59b59e25a900e3adcd"
+      ],
+      "equal": true
+    },
+    "44": {
+      "digest": "6b92e94b1eb1e0d669c43e9919d521c0ae192ec3120e0d3de9b284d8b0b3f1fa",
+      "fair001": [
+        "6b92e94b1eb1e0d669c43e9919d521c0ae192ec3120e0d3de9b284d8b0b3f1fa"
+      ],
+      "equal": true
+    },
+    "45": {
+      "digest": "0be6fea656fb9e9a9f4eda43c1baa12938a2ab8a9fef79f8b201aaf4db3b72f4",
+      "fair001": [
+        "0be6fea656fb9e9a9f4eda43c1baa12938a2ab8a9fef79f8b201aaf4db3b72f4"
+      ],
+      "equal": true
+    },
+    "46": {
+      "digest": "b39a40f853869525e7459fb7bdead6f9d54b2fb91ed6a1cc226177dda8bc7aed",
+      "fair001": [
+        "b39a40f853869525e7459fb7bdead6f9d54b2fb91ed6a1cc226177dda8bc7aed"
+      ],
+      "equal": true
+    },
+    "47": {
+      "digest": "291561f4f617e96b55cf91270cdaf1806691c4965eb2c08ff6ba61b42d4adcd0",
+      "fair001": [
+        "291561f4f617e96b55cf91270cdaf1806691c4965eb2c08ff6ba61b42d4adcd0"
+      ],
+      "equal": true
+    },
+    "48": {
+      "digest": "73a48b19bfe7594d2b5049130a31581f1e5aea5cadb0e9b8f5359623e6981f8e",
+      "fair001": [
+        "73a48b19bfe7594d2b5049130a31581f1e5aea5cadb0e9b8f5359623e6981f8e"
+      ],
+      "equal": true
+    },
+    "49": {
+      "digest": "0c6ab9391249a9300195b9b715ce46fa830a60aa50075fdc750afc7755481b37",
+      "fair001": [
+        "0c6ab9391249a9300195b9b715ce46fa830a60aa50075fdc750afc7755481b37"
+      ],
+      "equal": true
+    },
+    "50": {
+      "digest": "43e247090ac6612094b83d0aaa04fcbe0cc09971abfc7b05dbfbda381ec1ff00",
+      "fair001": [
+        "43e247090ac6612094b83d0aaa04fcbe0cc09971abfc7b05dbfbda381ec1ff00"
+      ],
+      "equal": true
+    },
+    "51": {
+      "digest": "91f11cd372e2b21cc9928566095090af6a678b278cd67f03b0bfe9068b1376f8",
+      "fair001": [
+        "91f11cd372e2b21cc9928566095090af6a678b278cd67f03b0bfe9068b1376f8"
+      ],
+      "equal": true
+    }
+  },
+  "key_digests": {
+    "pool": {
+      "new": "137ece051b5e20b6ed4c594834564527c33764af8d30a2b79668513b5a3fcd17",
+      "r18": "137ece051b5e20b6ed4c594834564527c33764af8d30a2b79668513b5a3fcd17",
+      "equal": true
+    },
+    "test": {
+      "new": "459e159787637ce497f9b0a9a30d82af27e52400c1348e0cbd55d8ce3008665a",
+      "r18": "459e159787637ce497f9b0a9a30d82af27e52400c1348e0cbd55d8ce3008665a",
+      "equal": true
+    }
+  },
+  "feature_scale": {
+    "resnet18": {
+      "dim": 512,
+      "mean_per_dim_variance": 0.8574864457080811,
+      "mean_square": 1.7312998279059864
+    },
+    "resnet34": {
+      "dim": 512,
+      "mean_per_dim_variance": 0.9339976045251583,
+      "mean_square": 1.8667284692798634
+    }
+  },
+  "S3_pool_source_top1": 0.73284,
+  "S3_pass": true,
+  "S4_pass": true
+}

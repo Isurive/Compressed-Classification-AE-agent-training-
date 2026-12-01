@@ -1,0 +1,91 @@
+## Means (ImageNetV2-source top-1, %)
+R18 linear: 49.71 / 49.22 / 48.26
+R18 dense: 50.14 / 49.38 / 48.24
+R34 linear: 54.64 / 54.00 / 53.22
+R34 dense: 55.24 / 54.47 / 53.77
+R50 linear: 58.85 / 58.12 / 57.65
+R50 dense: 59.53 / 58.99 / 58.20
+
+## Storage cost (source - level), paired by seed
+R18 linear L080: +0.484 [+0.199, +0.770] 7/7 holds
+R18 linear L090: +1.449 [+1.170, +1.727] 7/7 
+R18 dense L080: +0.760 [+0.490, +1.030] 7/7 holds on average, not shown
+R18 dense L090: +1.901 [+1.646, +2.157] 7/7 
+R34 linear L080: +0.637 [+0.404, +0.871] 7/7 holds
+R34 linear L090: +1.421 [+1.281, +1.561] 7/7 
+R34 dense L080: +0.776 [+0.499, +1.053] 7/7 holds on average, not shown
+R34 dense L090: +1.471 [+1.190, +1.753] 7/7 
+R50 linear L080: +0.727 [+0.465, +0.989] 7/7 holds
+R50 linear L090: +1.199 [+0.958, +1.439] 7/7 
+R50 dense L080: +0.540 [+0.416, +0.664] 7/7 holds
+R50 dense L090: +1.326 [+1.190, +1.462] 7/7 
+
+## Dense - linear pooled (per-seed mean of per-level differences)
+R18: +0.189 [-0.139, +0.516] 4/7
+R34: +0.537 [+0.298, +0.776] 7/7
+R50: +0.699 [+0.554, +0.843] 7/7
+
+## Cost differences between backbones (pp; L080 and L090)
+cost(R34) - cost(R18) linear L080: +0.153 [-0.332, +0.638] 5/7
+cost(R34) - cost(R18) linear L090: -0.027 [-0.388, +0.334] 4/7
+cost(R34) - cost(R18) dense L080: +0.016 [-0.443, +0.475] 4/7
+cost(R34) - cost(R18) dense L090: -0.430 [-0.898, +0.038] 1/7
+cost(R34) - cost(R50) linear L080: -0.090 [-0.509, +0.329] 3/7
+cost(R34) - cost(R50) linear L090: +0.223 [-0.075, +0.520] 6/7
+cost(R34) - cost(R50) dense L080: +0.236 [-0.152, +0.623] 5/7
+cost(R34) - cost(R50) dense L090: +0.146 [-0.250, +0.542] 3/7
+cost(R50) - cost(R18) linear L080: +0.243 [-0.081, +0.567] 6/7
+cost(R50) - cost(R18) linear L090: -0.250 [-0.473, -0.027] 0/7
+cost(R50) - cost(R18) dense L080: -0.220 [-0.472, +0.032] 2/7
+cost(R50) - cost(R18) dense L090: -0.576 [-0.817, -0.334] 0/7
+
+## Backbone gains (difference of means, pp)
+R34 - R18 linear: +4.93 / +4.78 / +4.96
+R34 - R18 dense: +5.10 / +5.09 / +5.53
+R50 - R34 linear: +4.21 / +4.12 / +4.43
+R50 - R34 dense: +4.29 / +4.52 / +4.43
+R50 - R18 linear: +9.14 / +8.90 / +9.39
+R50 - R18 dense: +9.39 / +9.61 / +9.97
+
+## Retention at L080 (%)
+('R18', 'linear'): L080 99.03  L090 97.09
+('R18', 'dense'): L080 98.48  L090 96.21
+('R34', 'linear'): L080 98.83  L090 97.40
+('R34', 'dense'): L080 98.60  L090 97.34
+('R50', 'linear'): L080 98.76  L090 97.96
+('R50', 'dense'): L080 99.09  L090 97.77
+
+## Gap to untouched classifier at source (pp)
+R18 linear: 7.57 (reference 57.28)
+R18 dense: 7.14 (reference 57.28)
+R34 linear: 6.32 (reference 60.96)
+R34 dense: 5.72 (reference 60.96)
+R50 linear: 4.29 (reference 63.14)
+R50 dense: 3.61 (reference 63.14)
+
+## R50 at L080 vs R18 at source, same head
+linear: 58.12 - 49.71 = 8.42
+dense: 58.99 - 50.14 = 8.85
+
+## Head parameter counts
+linear 512: 513,000; linear 2048: 2,049,000
+dense 512/M2048: 3,100,136; dense 2048/M8192: 24,980,456
+
+## BENCH-001 throughput and per-doubling gains
+{"resnet18": 2656.3, "resnet34": 1509.9, "resnet50": 843.2, "resnet101": 461.1, "resnet152": 317.1}
+R18->R34 ratio 1.759, gain 4.78, per doubling 5.87
+R34->R50 ratio 1.791, gain 4.12, per doubling 4.90
+R18->R50 ratio 3.150
+
+## Median head-training seconds from done.json
+R18 FAIR-001 linear n=93 median 19.5; dense n=45 median 46.9
+R34 linear n=75 median 25.2; dense n=75 median 48.2; sanity18 n=2; sum all runs 1.54 h
+R50 linear n=75 median 27.4; dense n=75 median 138.8; sanity18 n=2; sum all runs 3.46 h
+R18 estimate (75 linear + 75 dense medians + 2 sanity at pooled median): 1.40 h; 75+75 only: 1.38 h
+
+## Section 5.3 estimate (input-side, per run)
+20 epochs x full 50k pass: 39.3 min; 20 x 45k share: 35.4 min; ratio to dense median 45x, to linear median 109x
+
+## Feature cache sizes
+512-d pool 50k fp32: 97.7 MiB; 2048-d: 390.6 MiB; L080 train45k 615,578,103 B = 587.1 MiB; ratios 0.166 / 0.665
+storage: 615,578,103 / 6,040,232,194 -> saving 89.8%

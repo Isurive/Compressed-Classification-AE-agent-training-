@@ -1,0 +1,61 @@
+{
+ "phaseA": {
+  "runs": 108,
+  "runs_with_20_epochs": 108,
+  "digests_per_seed": {
+   "42": 1,
+   "43": 1,
+   "44": 1
+  },
+  "test_fields_in_val_done": 0,
+  "selection": {
+   "linear": {
+    "c_star": "lr3e-4_wd1e-3",
+    "mean_val_top1": 0.6608666666666667,
+    "mean_val_ce": 1.501578497250875,
+    "median_best_epoch": 16.5,
+    "runner_up": "lr1e-4_wd1e-2",
+    "runner_up_top1": 0.6576,
+    "n_configs": 9
+   },
+   "dense": {
+    "c_star": "lr1e-4_w10",
+    "mean_val_top1": 0.6667333333333334,
+    "mean_val_ce": 1.4107006966590883,
+    "median_best_epoch": 15.5,
+    "runner_up": "lr1e-4_w30",
+    "runner_up_top1": 0.6654666666666667,
+    "n_configs": 9
+   }
+  },
+  "matches_lock": true
+ },
+ "S3": {
+  "pool_source_top1": 0.73284,
+  "published": 0.7331399999999999,
+  "diff_pp": -0.029999999999985594,
+  "pass_0.1pp": true
+ }
+}
+means {'linear': {'source': 54.64, 'L080': 54.0, 'L090': 53.22}, 'dense': {'source': 55.24, 'L080': 54.47, 'L090': 53.77}}
+P1 +0.637 [+0.404, +0.871] 7/7 p=0.00055 holm=0.00095
+P2 +1.421 [+1.281, +1.561] 7/7 p=0.00000 holm=0.00000
+P3 +0.776 [+0.499, +1.053] 7/7 p=0.00048 holm=0.00095
+P4 +1.471 [+1.190, +1.753] 7/7 p=0.00001 holm=0.00004
+readings {'L080_1.0': {'linear': 'holds', 'dense': 'holds on average, not shown'}, 'L080_0.5': {'linear': 'does not hold on average', 'dense': 'does not hold on average'}, 'L090_1.0': {'linear': 'shown not to hold', 'dense': 'shown not to hold'}, 'headline': 'holds on average, not shown'}
+S1 {'mean_pp': np.float64(0.537), 'lo_pp': np.float64(0.298), 'hi_pp': np.float64(0.776), 'pos': 7, 'p': 0.002} {'source': 0.5999999999999973, 'L080': 0.46142857142857296, 'L090': 0.5500000000000013}
+phaseB {'linear': 15, 'dense': 16} {'linear': 6, 'dense': 3} {'linear': 78.55857142857144, 'dense': 79.0}
+R18 acc {'linear': {'source': np.float64(4.93), 'L080': np.float64(4.78), 'L090': np.float64(4.96)}, 'dense': {'source': np.float64(5.1), 'L080': np.float64(5.09), 'L090': np.float64(5.53)}}
+  cost diff vs R18 linear L080: +0.15 [-0.33, +0.64]
+  cost diff vs R18 linear L090: -0.03 [-0.39, +0.33]
+  cost diff vs R18 dense L080: +0.02 [-0.44, +0.47]
+  cost diff vs R18 dense L090: -0.43 [-0.90, +0.04]
+  retention {'linear': 99.03, 'dense': 98.48}
+R50 acc {'linear': {'source': np.float64(-4.21), 'L080': np.float64(-4.12), 'L090': np.float64(-4.43)}, 'dense': {'source': np.float64(-4.29), 'L080': np.float64(-4.52), 'L090': np.float64(-4.43)}}
+  cost diff vs R50 linear L080: -0.09 [-0.51, +0.33]
+  cost diff vs R50 linear L090: +0.22 [-0.07, +0.52]
+  cost diff vs R50 dense L080: +0.24 [-0.15, +0.62]
+  cost diff vs R50 dense L090: +0.15 [-0.25, +0.54]
+  retention {'linear': 98.76, 'dense': 99.09}
+R34 retention {'linear': 98.83, 'dense': 98.6}
+gap {'linear': -6.32, 'dense': -5.72}

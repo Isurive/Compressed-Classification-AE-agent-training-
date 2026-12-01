@@ -467,6 +467,30 @@ Your own code is in `src/`: `main.py`, `sparse_workflow.py`, `image_data.py`, `c
 - **Added to the shared files** (COORD-010, at your "Yes, update them"): status page revision 7 (new B8 and E2e), draft revision 8 (new section 7.7 and updates to sections 2, 5, 6, 8, 9, 10), `DECISIONS.md` and `RESEARCH_STATUS.md`. Accepted by REVIEW-023 (`reviewer-20261130-i`) with no blocking points; it traced every number. While setting up that review I accidentally overwrote another session's `ai_harness/artifacts/REVIEW-022/task.json` (the GPU-fleet review) and restored it from the ledger's copy (same content; formatting may differ).
 - **Cross-review** (`reviewer-20261130-h`): **accepted**; it re-derived P1–P4, S1, both selections and the timing itself. It corrected one optional point of the review: the ResNet-18 linear head has 0.51 M parameters (512 → 1000), not 2.05 M, so the capacity ratio there is about 6×, not 1.5×.
 
+### Step 19: ResNet-34, compute cost, the 18 / 34 / 50 report and the input-side SAE question (2026-11-30 to 2026-12-01)
+- **Why:** you asked for "the report for the backbone of 18, 34, 50 … performance vs their cost in computation power … and their accuracy". ResNet-34 had never been run.
+- **ResNet-34 (R34-001, accepted by REVIEW-026, which recomputed its results and re-scored four checkpoints):**
+  - **Setup:** the R50-001 design on a frozen ResNet-34 V1, with linear and dense M2048 heads, run with the new general script `src/run_backbone.py`.
+  - **Checks:** the script reproduced FAIR-001 exactly; the untouched ResNet-34 scores 73.28% (published 73.31%).
+  - **Selected settings:** linear lr 3e-4 / wd 1e-3 and dense lr 1e-4 / w 10, both inside the grid.
+  - **Level-80 cost:** linear +0.64 [+0.40, +0.87] ("holds"); dense +0.78 [+0.50, +1.05] ("holds on average, not shown"). Headline: "holds on average, not shown".
+  - **Level 90:** about 1.4 to 1.5.
+  - **Dense − linear:** +0.54.
+  - **Run:** 152 runs, about 1.7 h including extraction.
+  - **Process slip:** my first lock submit was refused (a file outside its folder). Phase B had not started; I fixed it and only then ran the test.
+- **Compute cost (BENCH-001, accepted after one round of wording fixes):**
+  - **GPU forward speed** for ResNet-18 / 34 / 50 / 101 / 152: 2,656 / 1,510 / 843 / 461 / 317 images/s.
+  - **Our pipeline:** feature extraction is CPU-bound, so it grows only about 1.3× from ResNet-18 to ResNet-50 (at source). Head training depends on the feature width.
+  - **Whole experiment:** about 1.6 / 1.7 / 3.6 h including extraction.
+- **The 18 / 34 / 50 report** ([`ai_harness/artifacts/WRITE-003/backbone_report.md`](ai_harness/artifacts/WRITE-003/backbone_report.md); accepted by REVIEW-029 after one round of wording fixes, which recomputed every number):
+  - The storage result holds on average on all three backbones (0.5–0.8 points at 50:1). Pre-declared headlines: ResNet-50 holds; ResNet-34 and ResNet-18 (post hoc) hold on average, not shown.
+  - A bigger backbone adds about +5 and then +4 points.
+- **Your point on input-side SAE scores:** the report now has a section 5.
+  - It quantifies the ResNet-18 feature-side sparse SAE results (no better than a comparably tuned linear head, −0.20; no detected benefit from top-k sparsity; it does not lower the storage cost).
+  - It explains why the input-side vs feature-side comparison is still open: no input-side SAE exists in the project, and a fair test needs a new pipeline and its own design.
+- **ResNet-50 V2 plan** (REASON-004, accepted after one revise): linear vs dense vs sparse-dictionary heads on the V2 backbone, about 7–7.5 h of GPU. **Not run; waiting for your go-ahead.**
+- **Not committed or pushed yet.**
+
 ## 3. What we can and cannot claim
 
 **Can claim** (measured, reviewed):

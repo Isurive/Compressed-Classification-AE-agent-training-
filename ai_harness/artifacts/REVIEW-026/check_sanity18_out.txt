@@ -1,0 +1,4 @@
+linear/lr3e-4_wd1e-3 summary equal: True history equal: True epochs: 20 {'split_digest': '2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f', 'best_epoch': 15, 'val_top1': 0.6548, 'val_ce': 1.5350045692443848}
+   linear head tensors equal: True epoch 15 15
+dense/lr1e-4_w10 summary equal: True history equal: True epochs: 20 {'split_digest': '2bbb411f2b9dcda3f5372d8956415e4bf89d31e6bc9f26f7ef39119dcb4b858f', 'best_epoch': 13, 'val_top1': 0.6584, 'val_ce': 1.4789149417877199}
+   dense head tensors equal (stripped vs FAIR non-backbone): True keys ['center', 'encoder.bias', 'encoder.weight', 'fc.bias', 'fc.weight'] k 2048 2048 epoch 13 13
